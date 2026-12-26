@@ -25,6 +25,14 @@ model User {
     attempts      Attempt[]
     redeemedCodes ActivationCode[]
     payments      PaymentRequest[]
+    events        Event[]
+    // "Mon concours": the exam the student prepares and its date
+    goalDate       DateTime?
+    goalCategoryId String?
+    goalCategory   Category?      @relation("GoalCategory", fields: [goalCategoryId], references: [id], onDelete: SetNull)
+    reviewItems    ReviewItem[]
+    studyDays      StudyDay[]
+    dailyAnswers   DailyAnswer[]
 }
 
 // A ministry that organises competitive exams, e.g. Ministry of Economy and Finance
@@ -75,6 +83,7 @@ model Category {
     grade       Grade    @relation(fields: [gradeId], references: [id], onDelete: Restrict)
     exams       Exam[]
     lessons     Lesson[]
+    goalUsers   User[]   @relation("GoalCategory")
 
     @@index([ministryId])
     @@index([gradeId])
@@ -110,6 +119,8 @@ model Question {
     answer      Int // index of the correct option
     explanation String @default("")
     order       Int    @default(0)
+    reviewItems  ReviewItem[]
+    dailyAnswers DailyAnswer[]
 
     @@index([examId])
 }
@@ -220,4 +231,61 @@ model Setting {
     key       String   @id
     value     String
     updatedAt DateTime @updatedAt
+}
+
+// Anonymous product analytics for the conversion funnel. visitorId is a random id kept in a
+// first-party cookie; no IP address or user agent is stored.
+model Event {
+    id        String   @id @default(cuid())
+    type      String // "visit" | "paywall_open"
+    visitorId String
+    userId    String?
+    user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+    path      String?
+    createdAt DateTime @default(now())
+
+    @@index([type, createdAt])
+    @@index([userId])
+}
+
+// "Mes erreurs": a missed question comes back for review (Leitner boxes 1..5) until mastered
+model ReviewItem {
+    id         String   @id @default(cuid())
+    userId     String
+    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    questionId String
+    question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+    box        Int      @default(1) // 6 = mastered
+    dueAt      DateTime @default(now())
+    wrongCount Int      @default(1)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@unique([userId, questionId])
+    @@index([userId, dueAt])
+}
+
+// One row per student and day with any study activity (exam, review, question of the day): streaks
+model StudyDay {
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    day    String // YYYY-MM-DD, Morocco time
+    count  Int    @default(1)
+
+    @@id([userId, day])
+}
+
+// Answer to the question of the day (one per student and day)
+model DailyAnswer {
+    userId     String
+    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    day        String
+    questionId String
+    question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+    choice     Int
+    correct    Boolean
+    createdAt  DateTime @default(now())
+
+    @@id([userId, day])
+    @@index([day, questionId])
 }

@@ -9,6 +9,7 @@ import {
   GraduationCap,
   KeyRound,
   Receipt,
+  TrendingUp,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -27,6 +28,7 @@ import { api } from "~/trpc/react";
 
 const NAV = [
   { href: "/admin", label: "نظرة عامة", icon: LayoutDashboard },
+  { href: "/admin/conversion", label: "التحويل", icon: TrendingUp },
   { href: "/admin/users", label: "المستخدمون", icon: Users },
   { href: "/admin/payments", label: "الأداءات", icon: Receipt },
   { href: "/admin/codes", label: "رموز التفعيل", icon: KeyRound },

@@ -9,6 +9,7 @@ import { Modal } from "~/components/modal";
 import { Button, ButtonLink, Input } from "~/components/ui";
 import { cn, fmtMAD } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import { track } from "~/components/visit-tracker";
 
 type Plan = { id: string; name: string; priceMad: number; durationDays: number };
 
@@ -336,7 +337,14 @@ export function SubscribeButton({ plan, signedIn, highlighted }: { plan: Plan; s
   }
   return (
     <>
-      <Button variant={highlighted ? "primary" : "outline"} className="mt-6 w-full" onClick={() => setOpen(true)}>
+      <Button
+        variant={highlighted ? "primary" : "outline"}
+        className="mt-6 w-full"
+        onClick={() => {
+          setOpen(true);
+          track("paywall_open");
+        }}
+      >
         اشترك
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title={`الاشتراك · ${plan.name}`}>

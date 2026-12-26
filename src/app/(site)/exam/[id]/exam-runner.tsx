@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, GraduationCap, Loader2, RotateCcw, Send, Timer, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, GraduationCap, Loader2, RotateCcw, Send, Timer, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Modal } from "~/components/modal";
+import { ShareScore } from "~/components/share-score";
 import { Badge, Button, ButtonLink, Card, Progress } from "~/components/ui";
 import { LANG_LABEL, cn, scoreTone, shuffle } from "~/lib/utils";
 import { api, type RouterOutputs } from "~/trpc/react";
@@ -207,10 +208,22 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
                 {result.score >= 16 ? "نتيجة ممتازة" : result.score >= 12 ? "نتيجة جيدة، واصل" : result.score >= 10 ? "قريب من المعدل" : "تحتاج إلى مراجعة هذا المحور"}
               </h1>
               <p className="mt-2 text-muted">{result.correct} إجابات صحيحة من {result.total} · أفضل نقطة لك {result.best}/20</p>
+              {result.rank && (
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700">
+                  <Trophy className="size-4" />أفضل من {result.rank.beatPct}٪ من {result.rank.others} مترشحا في هذا الامتحان
+                </p>
+              )}
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button onClick={restart}><RotateCcw className="size-4" />أعد المحاولة</Button>
+                {result.score >= 10 && <ShareScore score={result.score} title={exam.title} track={exam.track.name} beatPct={result.rank?.beatPct ?? null} />}
                 <ButtonLink href={`/tracks/${exam.track.slug}`} variant="outline">امتحانات أخرى</ButtonLink>
               </div>
+              {result.toReview > 0 && (
+                <Link href="/review" className="mt-4 flex items-center gap-2 rounded-xl bg-bad-soft p-3 text-sm hover:underline">
+                  <Brain className="size-4 shrink-0 text-bad" />
+                  أضفنا {result.toReview} {result.toReview === 1 ? "سؤالا" : "أسئلة"} إلى «أخطائي»: ستعود في الوقت المناسب حتى تتقنها.
+                </Link>
+              )}
             </div>
           </div>
         </Card>

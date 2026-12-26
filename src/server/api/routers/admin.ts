@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { parseOptions } from "~/server/access";
+import { conversionReport } from "~/server/conversion";
 import { getPaymentSettings, paymentSettingsSchema, savePaymentSettings } from "~/server/payments";
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
@@ -359,6 +360,11 @@ export const adminRouter = createTRPCRouter({
       await ctx.db.activationCode.createMany({ data: list.map((code) => ({ code, planId: input.planId, note: input.note || null })) });
       return list;
     }),
+  // ───────────── Conversion funnel ─────────────
+  conversion: adminProcedure
+    .input(z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]) }))
+    .query(({ ctx, input }) => conversionReport(ctx.db, input.days)),
+
   // ───────────── Bank-transfer payments ─────────────
   paymentSettings: adminProcedure.query(() => getPaymentSettings()),
   savePaymentSettings: adminProcedure.input(paymentSettingsSchema).mutation(async ({ input }) => {

@@ -1,6 +1,6 @@
 import {
   ArrowLeft, BadgeCheck, BookOpen, CalendarDays, CheckCircle2, ClipboardList, Crown, Flame, GraduationCap,
-  ListChecks, Play, RotateCcw, Sparkles, Target, Timer, TrendingDown, TrendingUp, Trophy,
+  Brain, Flag, ListChecks, Lock, Medal, Play, RotateCcw, Sparkles, Star, Sun, Target, Timer, TrendingDown, TrendingUp, Trophy,
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,6 +13,9 @@ import { cn, daysLeft, fmtDate, fmtDateTime, scoreTone } from "~/lib/utils";
 import { activeSubscription } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { badges as badgeList, bestStreakFrom, MASTERED_BOX, streakFrom } from "~/server/study";
+import { DailyQuestion } from "./daily-question";
+import { GoalCard, type GoalProps } from "./goal-card";
 
 export const metadata = { title: "لوحة التحكم" };
 
@@ -26,7 +29,8 @@ export default async function Dashboard() {
   if (!session?.user) redirect("/login?callbackUrl=/dashboard");
   const uid = session.user.id;
 
-  const [sub, attempts] = await Promise.all([
+  const today0 = new Date();
+  const [sub, attempts, me, studyDays, reviewDue, reviewLearning, reviewMastered, dailyToday, dailyRight, categories] = await Promise.all([
     activeSubscription(uid),
     db.attempt.findMany({
       where: { userId: uid },
@@ -39,6 +43,21 @@ export default async function Dashboard() {
           },
         },
       },
+    }),
+    db.user.findUnique({
+      where: { id: uid },
+      select: { goalDate: true, goalCategory: { select: { id: true, name: true, slug: true, ministry: { select: { shortName: true } } } } },
+    }),
+    db.studyDay.findMany({ where: { userId: uid }, select: { day: true } }),
+    db.reviewItem.count({ where: { userId: uid, box: { lt: MASTERED_BOX }, dueAt: { lte: today0 } } }),
+    db.reviewItem.count({ where: { userId: uid, box: { lt: MASTERED_BOX } } }),
+    db.reviewItem.count({ where: { userId: uid, box: MASTERED_BOX } }),
+    db.dailyAnswer.findUnique({ where: { userId_day: { userId: uid, day: dayKey(today0) } } }),
+    db.dailyAnswer.count({ where: { userId: uid, correct: true } }),
+    db.category.findMany({
+      where: { published: true, ministry: { published: true } },
+      orderBy: [{ ministry: { order: "asc" } }, { grade: { order: "asc" } }, { order: "asc" }],
+      select: { id: true, name: true, ministry: { select: { shortName: true } }, grade: { select: { shortName: true } } },
     }),
   ]);
 
@@ -60,13 +79,11 @@ export default async function Dashboard() {
   const perDay = new Map<string, number>();
   for (const a of attempts) perDay.set(dayKey(a.createdAt), (perDay.get(dayKey(a.createdAt)) ?? 0) + 1);
   const today = new Date();
-  let streak = 0;
-  for (let i = 0; i < 400; i++) {
-    const k = dayKey(new Date(today.getTime() - i * 86_400_000));
-    if (perDay.has(k)) streak++;
-    else if (i > 0 || streak > 0) break; // today may still be empty
-  }
-  const activeDays = [...perDay.keys()].filter((k) => k >= dayKey(new Date(today.getTime() - 29 * 86_400_000))).length;
+  // Any study counts for the streak: exams, error review, question of the day
+  const studied = new Set([...perDay.keys(), ...studyDays.map((d) => d.day)]);
+  const streak = streakFrom(studied);
+  const bestStreak = bestStreakFrom(studied);
+  const activeDays = [...studied].filter((k) => k >= dayKey(new Date(today.getTime() - 29 * 86_400_000))).length;
 
   // Specialties the user works on
   const specMap = new Map<string, { cat: (typeof attempts)[number]["exam"]["category"]; scores: number[]; last: Date }>();
@@ -98,6 +115,45 @@ export default async function Dashboard() {
         take: 4,
         select: { id: true, title: true, durationMin: true, category: { select: { name: true, ministry: { select: { shortName: true, icon: true, logo: true } } } } },
       });
+
+  // ───────── "Mon concours" ─────────
+  const todayK = dayKey(today);
+  const goalCat = me?.goalCategory ?? null;
+  const goalKey = me?.goalDate ? dayKey(me.goalDate) : null;
+  const goalDaysLeft = goalKey ? Math.round((Date.parse(goalKey) - Date.parse(todayK)) / 86_400_000) : null;
+  let progress: GoalProps["progress"] = null;
+  let goalNext: { id: string; title: string } | null = null;
+  if (goalCat) {
+    const [total, firstNew] = await Promise.all([
+      db.exam.count({ where: { categoryId: goalCat.id, published: true } }),
+      db.exam.findFirst({ where: { categoryId: goalCat.id, published: true, id: { notIn: [...best.keys()] } }, orderBy: { order: "asc" }, select: { id: true, title: true } }),
+    ]);
+    const mine = [...best.values()].filter((b) => b.exam.category.id === goalCat.id);
+    progress = { done: mine.length, total, mean: mine.length ? round1(mine.reduce((s, b) => s + b.score, 0) / mine.length) : null };
+    const weakest = mine.sort((a, b) => a.score - b.score)[0];
+    goalNext = firstNew ?? (weakest ? { id: weakest.exam.id, title: weakest.exam.title } : null);
+  }
+  const pace = progress && goalDaysLeft && goalDaysLeft > 0 ? Math.ceil((progress.total - progress.done) / Math.max(1, goalDaysLeft / 7)) : null;
+  const examToday = attempts.some((a) => dayKey(a.createdAt) === todayK);
+  const todayExam = goalNext ?? recommended;
+  const tasks: GoalProps["tasks"] = [
+    { label: "سؤال اليوم", hint: dailyToday ? (dailyToday.correct ? "أجبت بشكل صحيح" : "أجبت، راجع التصحيح") : "دقيقة واحدة لتبدأ يومك", done: !!dailyToday, href: "#daily" },
+    {
+      label: reviewDue ? `راجع أخطاءك (${reviewDue})` : "راجع أخطاءك",
+      hint: reviewDue ? `${reviewDue} سؤالا حان وقت مراجعته` : reviewLearning ? "لا شيء مستحق الآن" : "تُضاف أخطاؤك هنا تلقائيا بعد كل امتحان",
+      done: reviewDue === 0,
+      href: "/review",
+    },
+    { label: "امتحان اليوم", hint: examToday ? "أنجزت امتحانا اليوم" : (todayExam?.title ?? "اختر امتحانا من تخصصك"), done: examToday, href: todayExam ? `/exam/${todayExam.id}` : "/ministries" },
+  ];
+  const goalProps: GoalProps = {
+    goal: { date: goalKey, daysLeft: goalDaysLeft, category: goalCat ? { id: goalCat.id, name: goalCat.name, slug: goalCat.slug, ministry: goalCat.ministry.shortName } : null },
+    progress,
+    pace,
+    tasks,
+    categories: categories.map((c) => ({ id: c.id, name: c.name, ministry: c.ministry.shortName, grade: c.grade.shortName })),
+  };
+  const myBadges = badgeList({ exams: best.size, attempts: attempts.length, bestScore: bestAll, streak, bestStreak, mastered: reviewMastered, dailyRight });
 
   const firstName = (session.user.name ?? "").split(" ")[0] || "طالب";
   const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
@@ -154,6 +210,8 @@ export default async function Dashboard() {
           <Kpi icon={<ClipboardList className="size-5" />} label="امتحانات منجزة" value={`${best.size}`} tone="brand" foot={`${attempts.length} محاولة في المجموع`} />
           <Kpi icon={<ListChecks className="size-5" />} label="أسئلة مجاب عنها" value={`${answered}`} tone="brand" foot={answered ? `${Math.round((correct / answered) * 100)}% إجابات صحيحة` : "ابدأ أول امتحان"} />
         </div>
+
+        <div className="mt-6"><GoalCard {...goalProps} /></div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* ───────── Main column ───────── */}
@@ -212,6 +270,33 @@ export default async function Dashboard() {
 
           {/* ───────── Side column ───────── */}
           <div className="space-y-6">
+            <div id="daily" className="scroll-mt-24"><DailyQuestion /></div>
+
+            <Link href="/review" className="ring-glow block rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-xl bg-bad-soft text-bad"><Brain className="size-5" /></span>
+                <div className="flex-1">
+                  <p className="font-semibold">أخطائي</p>
+                  <p className="text-xs text-muted">{reviewLearning ? `${reviewLearning} سؤالا قيد المراجعة · ${reviewMastered} متقن` : "كل سؤال تخطئ فيه يعود حتى تتقنه"}</p>
+                </div>
+                {reviewDue > 0 ? <span className="rounded-full bg-bad px-2.5 py-1 text-sm font-bold text-white tabular-nums">{reviewDue}</span> : <ArrowLeft className="size-4 text-muted" />}
+              </div>
+            </Link>
+
+            <Card className="p-5">
+              <SectionHead title="شاراتي" text={`${myBadges.filter((b) => b.earned).length} من ${myBadges.length}`} icon={<Medal className="size-4" />} />
+              <ul className="grid grid-cols-4 gap-2">
+                {myBadges.map((b) => (
+                  <li key={b.id} title={`${b.label}: ${b.hint}`} className="flex flex-col items-center gap-1 text-center">
+                    <span className={cn("grid size-11 place-items-center rounded-2xl", b.earned ? "bg-sun-soft text-warn" : "bg-subtle text-muted/50")}>
+                      {b.earned ? <BadgeIcon name={b.icon} /> : <Lock className="size-4" />}
+                    </span>
+                    <span className={cn("text-[11px] leading-tight", b.earned ? "font-medium" : "text-muted")}>{b.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+
             {sub ? (
               <Card className="p-5">
                 <div className="flex items-center gap-3">
@@ -290,6 +375,11 @@ export default async function Dashboard() {
 }
 
 /* ───────────────────────── Pieces ───────────────────────── */
+
+function BadgeIcon({ name }: { name: string }) {
+  const I = { flag: Flag, medal: Medal, star: Star, flame: Flame, crown: Crown, brain: Brain, sun: Sun }[name] ?? Star;
+  return <I className="size-5" />;
+}
 
 function Pill({ children }: { children: ReactNode }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 ring-1 ring-white/20">{children}</span>;

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { canAccess, to20 } from "~/server/access";
 import { getPaymentSettings } from "~/server/payments";
+import { markStudy, percentileFor, recordExamAnswers } from "~/server/study";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
 
 export const authRouter = createTRPCRouter({
@@ -89,7 +90,17 @@ export const examRouter = createTRPCRouter({
         where: { userId: ctx.session.user.id, examId: exam.id },
         _max: { score: true },
       });
-      return { results, correct, total: results.length, score, best: best._max.score ?? score };
+      // Review deck, streak and ranking never block the result
+      let rank: { beatPct: number; others: number } | null = null;
+      try {
+        await recordExamAnswers(ctx.db, ctx.session.user.id, results);
+        await markStudy(ctx.db, ctx.session.user.id);
+        rank = await percentileFor(ctx.db, exam.id, ctx.session.user.id, best._max.score ?? score);
+      } catch (e) {
+        console.error("study bookkeeping failed", e);
+      }
+      const wrong = results.filter((r) => !r.correct).length;
+      return { results, correct, total: results.length, score, best: best._max.score ?? score, rank, toReview: wrong };
     }),
 });
 
