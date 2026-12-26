@@ -4,8 +4,8 @@ generator client {
 }
 
 datasource db {
-    // SQLite for local development. Switch to "postgresql" for production.
-    provider = "sqlite"
+    // PostgreSQL (Neon in production; a separate Neon branch or database for development)
+    provider = "postgresql"
     url      = env("DATABASE_URL")
 }
 

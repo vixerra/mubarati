@@ -9,6 +9,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
+    "db:copy-from-sqlite": "node prisma/scripts/sqlite-client.cjs && tsx --env-file=.env prisma/scripts/copy-sqlite-to-postgres.ts",
     "dev": "next dev",
     "dev:turbo": "next dev --turbo",
     "postinstall": "prisma generate",

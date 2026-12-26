@@ -162,7 +162,7 @@ export const adminRouter = createTRPCRouter({
     .input(z.object({ ministryId: z.string().optional(), categoryId: z.string().optional(), q: z.string().optional() }))
     .query(async ({ ctx, input }) => {
       const rows = await ctx.db.exam.findMany({
-        where: { categoryId: input.categoryId || undefined, category: input.ministryId ? { ministryId: input.ministryId } : undefined, title: input.q ? { contains: input.q } : undefined },
+        where: { categoryId: input.categoryId || undefined, category: input.ministryId ? { ministryId: input.ministryId } : undefined, title: input.q ? { contains: input.q, mode: "insensitive" as const } : undefined },
         orderBy: [{ category: { ministry: { order: "asc" } } }, { category: { order: "asc" } }, { order: "asc" }],
         include: { category: { select: { name: true, ministry: { select: { shortName: true } } } }, _count: { select: { questions: true, attempts: true } } },
       });
@@ -254,7 +254,7 @@ export const adminRouter = createTRPCRouter({
       const activeSub = { some: { revoked: false, startsAt: { lte: now }, endsAt: { gt: now } } };
       const where = {
         AND: [
-          input.q ? { OR: [{ email: { contains: input.q } }, { name: { contains: input.q } }, { phone: { contains: input.q } }] } : {},
+          input.q ? { OR: [{ email: { contains: input.q, mode: "insensitive" as const } }, { name: { contains: input.q, mode: "insensitive" as const } }, { phone: { contains: input.q } }] } : {},
           input.filter === "subscribed" ? { subscriptions: activeSub } : {},
           input.filter === "free" ? { subscriptions: { none: activeSub.some }, role: "STUDENT" } : {},
           input.filter === "admins" ? { role: "ADMIN" } : {},
@@ -334,7 +334,7 @@ export const adminRouter = createTRPCRouter({
       const where = {
         planId: input.planId || undefined,
         usedAt: input.status === "unused" ? null : input.status === "used" ? { not: null } : undefined,
-        OR: input.q ? [{ code: { contains: input.q.toUpperCase() } }, { note: { contains: input.q } }] : undefined,
+        OR: input.q ? [{ code: { contains: input.q.toUpperCase() } }, { note: { contains: input.q, mode: "insensitive" as const } }] : undefined,
       };
       const size = 30;
       const [total, rows] = await Promise.all([

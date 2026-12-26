@@ -52,3 +52,6 @@ yarn-error.log*
 
 # generated Prisma client (rebuilt by `npm install`)
 /generated/
+
+# temporary SQLite schema used by the one-off copy to PostgreSQL
+/prisma/.sqlite.prisma

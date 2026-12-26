@@ -28,7 +28,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
           orderBy: { order: "asc" },
           include: {
             lessons: {
-              where: { published: true, ...(q ? { OR: [{ title: { contains: q } }, { content: { contains: q } }] } : {}) },
+              where: { published: true, ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { content: { contains: q, mode: "insensitive" } }] } : {}) },
               orderBy: { order: "asc" },
               select: { id: true, title: true, content: true, isFree: true, lang: true },
             },
