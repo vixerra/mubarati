@@ -9,7 +9,7 @@ const schema = fs
   .readFileSync(path.join(dir, "schema.prisma"), "utf8")
   .replace('provider = "postgresql"', 'provider = "sqlite"')
   .replace('output   = "../generated/prisma"', 'output   = "../generated/sqlite"')
-  .replace('url      = env("DATABASE_URL")', 'url      = env("SQLITE_URL")');
+  .replace(/url\s+= env\("DATABASE_URL"\).*\n.*directUrl.*\n/, 'url = env("SQLITE_URL")\n');
 if (!schema.includes('"sqlite"') || !schema.includes("generated/sqlite")) throw new Error("schema.prisma layout changed: update sqlite-client.cjs");
 
 const out = path.join(dir, ".sqlite.prisma");
