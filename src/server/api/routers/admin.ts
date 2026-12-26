@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { parseOptions } from "~/server/access";
+import { getPaymentSettings, paymentSettingsSchema, savePaymentSettings } from "~/server/payments";
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 const DAY = 86_400_000;
@@ -357,6 +358,65 @@ export const adminRouter = createTRPCRouter({
       const list = [...codes];
       await ctx.db.activationCode.createMany({ data: list.map((code) => ({ code, planId: input.planId, note: input.note || null })) });
       return list;
+    }),
+  // ───────────── Bank-transfer payments ─────────────
+  paymentSettings: adminProcedure.query(() => getPaymentSettings()),
+  savePaymentSettings: adminProcedure.input(paymentSettingsSchema).mutation(async ({ input }) => {
+    await savePaymentSettings(input);
+    return input;
+  }),
+  pendingPayments: adminProcedure.query(({ ctx }) => ctx.db.paymentRequest.count({ where: { status: "PENDING" } })),
+  payments: adminProcedure
+    .input(z.object({ status: z.enum(["PENDING", "APPROVED", "REJECTED"]), page: z.number().int().min(1).default(1) }))
+    .query(async ({ ctx, input }) => {
+      const size = 20;
+      const where = { status: input.status };
+      const [total, counts, rows] = await Promise.all([
+        ctx.db.paymentRequest.count({ where }),
+        ctx.db.paymentRequest.groupBy({ by: ["status"], _count: true }),
+        ctx.db.paymentRequest.findMany({
+          where,
+          orderBy: { createdAt: input.status === "PENDING" ? "asc" : "desc" },
+          skip: (input.page - 1) * size,
+          take: size,
+          select: {
+            id: true, status: true, amountMad: true, phone: true, payerName: true, receiptMime: true,
+            adminNote: true, createdAt: true, reviewedAt: true,
+            user: { select: { id: true, name: true, email: true } },
+            plan: { select: { name: true, priceMad: true } },
+            code: { select: { code: true, usedAt: true } },
+          },
+        }),
+      ]);
+      const count = Object.fromEntries(counts.map((c) => [c.status, c._count])) as Record<string, number>;
+      return { total, pages: Math.max(1, Math.ceil(total / size)), rows, count };
+    }),
+  approvePayment: adminProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) =>
+    ctx.db.$transaction(async (tx) => {
+      const req = await tx.paymentRequest.findUnique({ where: { id: input.id }, include: { plan: true, user: { select: { name: true } } } });
+      if (!req) throw new TRPCError({ code: "NOT_FOUND" });
+      if (req.status !== "PENDING") throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
+      const code = await tx.activationCode.create({
+        data: { code: newCode(), planId: req.planId, note: `تحويل بنكي · ${req.phone}` },
+      });
+      // Guard against two admins approving the same request at once
+      const done = await tx.paymentRequest.updateMany({
+        where: { id: req.id, status: "PENDING" },
+        data: { status: "APPROVED", codeId: code.id, reviewedAt: new Date() },
+      });
+      if (done.count !== 1) throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
+      return { code: code.code, phone: req.phone, plan: req.plan.name, name: req.user.name ?? req.payerName ?? "" };
+    }),
+  ),
+  rejectPayment: adminProcedure
+    .input(z.object({ id: z.string(), reason: z.string().trim().min(3).max(300) }))
+    .mutation(async ({ ctx, input }) => {
+      const r = await ctx.db.paymentRequest.updateMany({
+        where: { id: input.id, status: "PENDING" },
+        data: { status: "REJECTED", adminNote: input.reason, reviewedAt: new Date() },
+      });
+      if (!r.count) throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
+      return r;
     }),
   deleteCode: adminProcedure.input(z.string()).mutation(async ({ ctx, input }) => {
     const r = await ctx.db.activationCode.deleteMany({ where: { id: input, usedAt: null } });

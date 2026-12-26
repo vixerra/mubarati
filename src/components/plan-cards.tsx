@@ -2,9 +2,11 @@ import { Check } from "lucide-react";
 
 import { Badge, ButtonLink, Card } from "~/components/ui";
 import { cn, fmtNum } from "~/lib/utils";
+import { SubscribeButton } from "~/components/subscribe-dialog";
 import { db } from "~/server/db";
 
-export async function PlanCards({ cta = "/pricing#redeem" }: { cta?: string }) {
+/** Without `signedIn` (landing page, kept static) the paid buttons lead to /pricing, where they open the payment pop-up. */
+export async function PlanCards({ signedIn }: { signedIn?: boolean }) {
   const plans = await db.plan.findMany({ where: { active: true }, orderBy: { order: "asc" } });
   const all = [
     { id: "free", name: "مجاني", priceMad: 0, durationDays: 0, highlighted: false, features: "امتحان واحد في كل شعبة\nملخص واحد في كل شعبة\nالتصحيح الفوري" },
@@ -25,9 +27,17 @@ export async function PlanCards({ cta = "/pricing#redeem" }: { cta?: string }) {
               <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-ok" />{f}</li>
             ))}
           </ul>
-          <ButtonLink href={p.id === "free" ? "/register" : cta} variant={p.highlighted ? "primary" : "outline"} className="mt-6 w-full">
-            {p.id === "free" ? "ابدأ مجانا" : "اشترك"}
-          </ButtonLink>
+          {p.id === "free" ? (
+            <ButtonLink href="/register" variant="outline" className="mt-6 w-full">ابدأ مجانا</ButtonLink>
+          ) : signedIn === undefined ? (
+            <ButtonLink href="/pricing" variant={p.highlighted ? "primary" : "outline"} className="mt-6 w-full">اشترك</ButtonLink>
+          ) : (
+            <SubscribeButton
+              plan={{ id: p.id, name: p.name, priceMad: p.priceMad, durationDays: p.durationDays }}
+              signedIn={signedIn}
+              highlighted={p.highlighted}
+            />
+          )}
         </Card>
       ))}
     </div>

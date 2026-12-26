@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BrandMark } from "~/components/brand-mark";
 import { MobileTabBar } from "~/components/mobile-tab-bar";
 import { UserMenu } from "~/components/user-menu";
 import { ButtonLink } from "~/components/ui";
@@ -8,13 +9,8 @@ import { auth } from "~/server/auth";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`flex items-center gap-2.5 font-bold ${className}`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
-        <svg viewBox="0 0 40 40" className="size-5" fill="none" stroke="currentColor" strokeWidth="3">
-          <rect x="11" y="11" width="18" height="18" />
-          <rect x="11" y="11" width="18" height="18" transform="rotate(45 20 20)" />
-        </svg>
-      </span>
+    <Link href="/" aria-label="مباراتي — الصفحة الرئيسية" className={`flex items-center gap-2.5 font-bold ${className}`}>
+      <BrandMark className="size-9 shrink-0" />
       <span className="text-lg tracking-tight">مباراتي</span>
     </Link>
   );

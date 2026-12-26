@@ -24,6 +24,7 @@ model User {
     subscriptions Subscription[]
     attempts      Attempt[]
     redeemedCodes ActivationCode[]
+    payments      PaymentRequest[]
 }
 
 // A ministry that organises competitive exams, e.g. Ministry of Economy and Finance
@@ -157,6 +158,7 @@ model Plan {
     order         Int              @default(0)
     subscriptions Subscription[]
     codes         ActivationCode[]
+    payments      PaymentRequest[]
 }
 
 model Subscription {
@@ -185,4 +187,37 @@ model ActivationCode {
     usedAt    DateTime?
     usedById  String?
     usedBy    User?     @relation(fields: [usedById], references: [id], onDelete: SetNull)
+    payment   PaymentRequest?
+}
+
+// A bank-transfer payment sent by a student: the receipt waits for an admin, who approves it
+// (an activation code is generated and sent to the phone) or rejects it.
+model PaymentRequest {
+    id          String          @id @default(cuid())
+    userId      String
+    user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+    planId      String
+    plan        Plan            @relation(fields: [planId], references: [id], onDelete: Restrict)
+    amountMad   Int // price of the plan when the request was made
+    phone       String
+    payerName   String?
+    receipt     Bytes
+    receiptMime String
+    receiptName String
+    status      String          @default("PENDING") // PENDING | APPROVED | REJECTED
+    adminNote   String?
+    codeId      String?         @unique
+    code        ActivationCode? @relation(fields: [codeId], references: [id], onDelete: SetNull)
+    createdAt   DateTime        @default(now())
+    reviewedAt  DateTime?
+
+    @@index([status, createdAt])
+    @@index([userId])
+}
+
+// Small key/value store for settings editable from the admin (e.g. bank details as JSON)
+model Setting {
+    key       String   @id
+    value     String
+    updatedAt DateTime @updatedAt
 }

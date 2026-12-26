@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 
 import { canAccess, to20 } from "~/server/access";
+import { getPaymentSettings } from "~/server/payments";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
 
 export const authRouter = createTRPCRouter({
@@ -93,6 +94,21 @@ export const examRouter = createTRPCRouter({
 });
 
 export const billingRouter = createTRPCRouter({
+  /** Bank details for the payment pop-up. */
+  paymentInfo: protectedProcedure.query(() => getPaymentSettings()),
+  /** The student's own transfer requests, newest first (the code shows once approved). */
+  myPayments: protectedProcedure.query(({ ctx }) =>
+    ctx.db.paymentRequest.findMany({
+      where: { userId: ctx.session.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true, status: true, amountMad: true, createdAt: true, reviewedAt: true, adminNote: true,
+        plan: { select: { name: true } },
+        code: { select: { code: true, usedAt: true } },
+      },
+    }),
+  ),
   redeem: protectedProcedure
     .input(z.object({ code: z.string().trim().min(4).max(40) }))
     .mutation(async ({ ctx, input }) => {

@@ -9,7 +9,11 @@ import { TRPCReactProvider } from "~/trpc/react";
 export const metadata: Metadata = {
   title: { default: "مباراتي — التحضير لمباريات الوظيفة العمومية", template: "%s · مباراتي" },
   description: "امتحانات تجريبية مصححة فورا وملخصات للمراجعة، حسب الوزارة والدرجة والتخصص: تقنيون، مهندسو الدولة، متصرفون.",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/brand/mark.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: { type: "website", locale: "ar_MA", siteName: "مباراتي" },
 };
 

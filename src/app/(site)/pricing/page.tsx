@@ -5,6 +5,7 @@ import { ButtonLink, Card } from "~/components/ui";
 import { daysLeft, fmtDate } from "~/lib/utils";
 import { activeSubscription } from "~/server/access";
 import { auth } from "~/server/auth";
+import { MyPayments } from "./my-payments";
 import { RedeemForm } from "./redeem-form";
 
 export const metadata = { title: "الأسعار والاشتراك" };
@@ -30,7 +31,9 @@ export default async function PricingPage() {
         </Card>
       )}
 
-      <div className="mt-12"><PlanCards /></div>
+      {session?.user && <MyPayments />}
+
+      <div className="mt-12"><PlanCards signedIn={!!session?.user} /></div>
 
       <div id="redeem" className="mx-auto mt-16 grid grid-cols-1 max-w-4xl scroll-mt-24 gap-8 md:grid-cols-2">
         <div>
@@ -38,8 +41,8 @@ export default async function PricingPage() {
           <ol className="mt-5 space-y-5">
             {[
               ["اختر عرضك", "شهري أو سنوي، حسب موعد مباراتك."],
-              ["أدِّ المبلغ", "بتحويل بنكي أو في وكالة لتحويل الأموال. تجد معلومات الأداء في رسالة التأكيد."],
-              ["فعّل برمزك", "تتوصل برمز تفعيل شخصي، أدخله هنا ويُفتح كل المحتوى فورا."],
+              ["أدِّ المبلغ وأرسل الوصل", "اضغط «اشترك» لترى الـRIB، حوّل المبلغ ثم ارفع صورة الوصل مع رقم هاتفك."],
+              ["فعّل برمزك", "بعد التحقق نرسل لك رمز التفعيل عبر الهاتف، ويظهر هنا أيضا. أدخله ويُفتح كل المحتوى فورا."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-4">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 font-semibold text-white">{i + 1}</span>
