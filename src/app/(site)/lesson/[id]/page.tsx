@@ -53,7 +53,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           )}
           <div className="mt-6"><LessonBody content={lesson.content} lang={lesson.lang} /></div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {exam && (
               <Card className="flex flex-col gap-3 p-5">
                 <p className="text-sm text-muted">اختبر ما راجعته</p>

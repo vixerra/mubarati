@@ -11,7 +11,7 @@ export async function PlanCards({ cta = "/pricing#redeem" }: { cta?: string }) {
     ...plans,
   ];
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {all.map((p) => (
         <Card key={p.id} className={cn("relative flex flex-col p-6", p.highlighted && "border-brand-600 ring-4 ring-brand-600/10")}>
           {p.highlighted && <Badge tone="brand" className="absolute -top-3 start-6 bg-brand-600 text-white">الأكثر توفيرا</Badge>}

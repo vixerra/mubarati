@@ -14,6 +14,7 @@
   --color-brand-50: #eef5ff;
   --color-brand-100: #dbe9ff;
   --color-brand-200: #bdd6ff;
+  --color-brand-300: #93c5fd;
   --color-brand-500: #3b82f6;
   --color-brand-600: #2563eb;
   --color-brand-700: #1d4ed8;
@@ -85,3 +86,16 @@ body {
 .delay-2 { animation-delay: 0.12s; }
 .delay-3 { animation-delay: 0.18s; }
 .delay-4 { animation-delay: 0.24s; }
+
+/* Horizontal chip / tab rows scroll by swipe on phones: no scrollbar, snap to items */
+.overflow-x-auto {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+html {
+  scroll-padding-top: 4.5rem;
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ClientPager, usePaged } from "~/components/client-pager";
 import { Modal } from "~/components/modal";
 import { Badge, Button, ButtonLink, Card, EmptyState, Input, PageHeader, Select, Skeleton } from "~/components/ui";
 import { LANG_LABEL, scoreTone } from "~/lib/utils";
@@ -17,6 +18,7 @@ export default function ExamsPage() {
   const [del, setDel] = useState<{ id: string; title: string; attempts: number } | null>(null);
   const { data: cats } = api.admin.categories.useQuery();
   const { data, isLoading } = api.admin.exams.useQuery({ categoryId: categoryId || undefined, q: q.trim() || undefined }, { placeholderData: (p) => p });
+  const paged = usePaged(data, 25);
   const toggle = api.admin.togglePublishExam.useMutation({ onSuccess: () => void utils.admin.exams.invalidate(), onError: (e) => toast.error(e.message) });
   const remove = api.admin.deleteExam.useMutation({
     onSuccess: () => { toast.success("تم الحذف"); setDel(null); void utils.admin.exams.invalidate(); },
@@ -58,7 +60,7 @@ export default function ExamsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {data.map((e) => (
+              {paged.items.map((e) => (
                 <tr key={e.id} className="hover:bg-subtle/50">
                   <td className="px-4 py-3">
                     <Link href={`/admin/exams/${e.id}`} className="font-medium hover:text-brand-600" dir="auto">{e.title}</Link>
@@ -89,6 +91,7 @@ export default function ExamsPage() {
           </table>
         </Card>
       )}
+      <ClientPager {...paged} />
 
       <Modal
         open={!!del}

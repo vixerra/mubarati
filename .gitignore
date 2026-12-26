@@ -55,3 +55,6 @@ yarn-error.log*
 
 # temporary SQLite schema used by the one-off copy to PostgreSQL
 /prisma/.sqlite.prisma
+
+# lesson content backups (may hold edited content)
+/prisma/lessons-backup-*.json

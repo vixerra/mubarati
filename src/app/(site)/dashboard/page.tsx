@@ -107,7 +107,7 @@ export default async function Dashboard() {
     <div className="bg-subtle/60 pb-16">
       {/* ───────── Header ───────── */}
       <section className="bg-brand-600 text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-20 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 pt-10 pb-20 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div className="fade-up">
             <p className="text-white/75">{greeting}،</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{firstName} 👋</h1>
@@ -155,9 +155,9 @@ export default async function Dashboard() {
           <Kpi icon={<ListChecks className="size-5" />} label="أسئلة مجاب عنها" value={`${answered}`} tone="brand" foot={answered ? `${Math.round((correct / answered) * 100)}% إجابات صحيحة` : "ابدأ أول امتحان"} />
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* ───────── Main column ───────── */}
-          <div className="space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6 lg:col-span-2">
             <Card className="p-5 sm:p-6">
               <SectionHead title="تطور نقطك" text="آخر 20 محاولة، مع عتبة الشفوي المعتادة" icon={<TrendingUp className="size-4" />} />
               {attempts.length >= 2 ? <ScoreChart scores={attempts.slice(0, 20).reverse().map((a) => a.score)} /> : <ChartEmpty />}
@@ -171,7 +171,7 @@ export default async function Dashboard() {
             <Card className="p-5 sm:p-6">
               <SectionHead title="تخصصاتي" text="التخصصات التي تتدرب عليها" icon={<GraduationCap className="size-4" />} action={<Link href="/ministries" className="text-sm font-semibold text-brand-600 hover:underline">تخصص آخر</Link>} />
               {specs.length ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {specs.map(({ cat, scores }) => {
                     const total = examCount.get(cat.id) ?? 0;
                     const done = [...best.values()].filter((b) => b.exam.category.id === cat.id).length;
@@ -194,7 +194,7 @@ export default async function Dashboard() {
                   })}
                 </div>
               ) : starters.length ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {starters.map((e) => (
                     <Link key={e.id} href={`/exam/${e.id}`} className="ring-glow flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5">
                       <MinistryMark logo={e.category.ministry.logo} icon={e.category.ministry.icon} size="sm" tone="soft" />

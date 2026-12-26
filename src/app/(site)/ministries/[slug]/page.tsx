@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Info, ListChecks } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Info, ListChecks, Network } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -23,6 +23,8 @@ export default async function MinistryPage({ params, searchParams }: { params: P
     },
   });
   if (!m?.published) notFound();
+  // The ministry's organisation-chart lesson (one copy per specialty: any will do)
+  const org = await db.lesson.findFirst({ where: { published: true, title: { startsWith: "الهيكل التنظيمي" }, category: { ministryId: m.id } }, select: { id: true } });
 
   const grades = [...new Map(m.filieres.map((f) => [f.grade.slug, f.grade])).values()];
   const grade = grades.find((x) => x.slug === g) ?? grades[0];
@@ -41,6 +43,11 @@ export default async function MinistryPage({ params, searchParams }: { params: P
               <p className="mt-1 text-sm text-muted">{grades.length} درجات · {m.filieres.length} تخصصا</p>
             </div>
           </div>
+          {org && (
+            <Link href={`/lesson/${org.id}`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-brand-700 ring-1 ring-line transition-colors hover:bg-brand-50">
+              <Network className="size-4" />الهيكل التنظيمي للوزارة<ArrowLeft className="size-3.5" />
+            </Link>
+          )}
 
           {/* Grade tabs */}
           <nav className="-mb-px mt-7 flex gap-1 overflow-x-auto" aria-label="الدرجات">
@@ -73,7 +80,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
           </div>
 
           <h2 className="mt-8 mb-4 font-semibold">اختر تخصصك</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {specs.map((f) => {
               const c = toCard(f);
               return (

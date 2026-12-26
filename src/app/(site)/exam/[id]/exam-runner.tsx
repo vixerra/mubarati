@@ -173,7 +173,7 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
           {best != null && <Badge tone={scoreTone(best)}>أفضل نقطة {best}/20 · {attempts} محاولات</Badge>}
         </div>
         <h2 className="mt-10 mb-4 font-semibold">اختر طريقة الاجتياز</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[
             { m: "practice" as const, I: GraduationCap, t: "وضع التدريب", d: "تظهر الإجابة الصحيحة وشرحها مباشرة بعد كل سؤال. بلا وقت محدد." },
             { m: "timed" as const, I: Timer, t: "وضع الامتحان", d: `${exam.durationMin} دقيقة كما في المباراة. التصحيح والنقطة على 20 عند التسليم.` },
@@ -199,7 +199,7 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <Card className="animate-in overflow-hidden">
-          <div className="grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+          <div className="grid grid-cols-1 items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
             <ScoreRing score={result.score} tone={tone} />
             <div>
               <p className="text-sm text-muted" dir="auto">{exam.title}</p>
@@ -250,7 +250,7 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
 
   return (
     <div className="pb-28">
-      <div className="sticky top-16 z-30 border-b border-line bg-bg/90 backdrop-blur-xl">
+      <div className="sticky top-14 z-30 border-b border-line bg-bg/90 backdrop-blur-xl sm:top-16">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <p className="min-w-0 flex-1 truncate font-semibold" dir="auto">{exam.title}</p>
           <Badge tone={mode === "timed" ? "brand" : "neutral"}>{mode === "timed" ? "وضع الامتحان" : "وضع التدريب"}</Badge>
@@ -288,7 +288,7 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
         <Card key={q.id} className="animate-in p-5 sm:p-7" dir={fr ? "ltr" : "rtl"}>
           <p className="text-sm text-muted">{t(`السؤال ${idx + 1} من ${total}`, `Question ${idx + 1} / ${total}`)}</p>
           <h2 className="mt-2 mb-5 text-lg leading-relaxed font-semibold sm:text-xl">{q.text}</h2>
-          <div className="grid gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5">
             {q.options.map((o, k) => {
               const state = c ? (k === c.answer ? "ok" : k === chosen ? "bad" : "idle") : k === chosen ? (mode === "practice" ? "pending" : "selected") : "idle";
               return <Option key={k} letter={letters[k]!} text={o} state={state} disabled={!!c || (mode === "practice" && check.isPending)} onClick={() => choose(k)} />;

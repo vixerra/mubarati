@@ -44,7 +44,7 @@ export default async function Home() {
     <>
       {/* ───────── Hero ───────── */}
       <section className="border-b border-line bg-subtle">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
           <div className="fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-brand-700">
               <span className="size-2 rounded-full bg-ok" />
@@ -84,7 +84,7 @@ export default async function Home() {
       {/* ───────── Ministries ───────── */}
       <section id="ministries" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20">
         <SectionTitle eyebrow="الوزارات" title="ابدأ من وزارتك" text="كل وزارة تضم درجاتها وتخصصاتها، ولكل تخصص امتحاناته ودروسه." />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {ministries.map((m) => {
             const sp = specialties.filter((s) => s.ministry.slug === m.slug);
             const gs = grades.filter((g) => sp.some((s) => s.grade.slug === g.slug));
@@ -109,7 +109,7 @@ export default async function Home() {
       {/* ───────── How it works ───────── */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-24">
         <SectionTitle eyebrow="كيف تعمل المنصة" title="من التسجيل إلى يوم المباراة" />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { I: Search, t: "اختر مباراتك", d: "الوزارة، ثم الدرجة، ثم تخصصك." },
             { I: BookOpenCheck, t: "راجع الدروس", d: "ما يتكرر في المباريات في صفحة واحدة." },
@@ -131,7 +131,7 @@ export default async function Home() {
       {/* ───────── Features ───────── */}
       <section className="mx-auto max-w-6xl px-4 pt-24">
         <SectionTitle eyebrow="لماذا مباراتي؟" title="أدوات صُممت لتنجح" />
-        <div className="grid gap-4 md:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
           <Feature className="md:col-span-4" title="تصحيح فوري يشرح" text="بعد كل سؤال: الجواب الصحيح وسببه، لتفهم ولا تحفظ فقط.">
             <div className="mt-5 space-y-2">
               <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-bad/50 bg-bad-soft px-4 py-2.5 text-sm"><XCircle className="size-4 text-bad" />30 يوما</div>

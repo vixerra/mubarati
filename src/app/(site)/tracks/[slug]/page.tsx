@@ -65,7 +65,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             <Link href={`/ministries/${cat.ministry.slug}?g=${cat.grade.slug}`} className="hover:text-ink">{cat.grade.shortName}</Link>
           </nav>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-end">
+          <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-end">
             <div className="flex items-start gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white"><TrackIcon name={cat.icon} className="size-7" /></span>
               <div className="min-w-0">
@@ -111,7 +111,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
       <div className="mx-auto max-w-6xl px-4 py-8">
         {/* ───────── Exams ───────── */}
         {tab === "exams" && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
             <div className="space-y-8">
               <ExamGroup title="اختبارات التخصص" text="أسئلة على نمط الاختبار الكتابي في هذا التخصص.">
                 {own.map((e, i) => <ExamRow key={e.id} n={i + 1} e={e} open={open(e)} best={bestOf(e.id)} full={full} />)}
@@ -139,7 +139,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
         {/* ───────── Lessons ───────── */}
         {tab === "lessons" && (
           cat.lessons.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {cat.lessons.map((l) => {
                 const ok = l.isFree || full;
                 const st = lessonStats(l.content);

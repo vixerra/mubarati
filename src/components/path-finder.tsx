@@ -48,21 +48,21 @@ export function PathFinder({ data }: { data: PathData }) {
 
       <div key={step} className="fade-up min-h-[196px]">
         {step === 0 && (
-          <div className="grid gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5">
             {data.ministries.map((x) => (
               <Option key={x.slug} onClick={() => setM(x.slug)} icon={x.icon} logo={x.logo} title={x.name} sub={`${data.specialties.filter((sp) => sp.ministry === x.slug).length} تخصصات`} />
             ))}
           </div>
         )}
         {step === 1 && (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {grades.map((x) => (
               <Option key={x.slug} onClick={() => setG(x.slug)} icon={x.slug.startsWith("tech") ? "wrench" : x.slug === "ing" ? "cog" : x.slug === "greffe" ? "gavel" : "landmark"} title={x.name} sub={x.scale} />
             ))}
           </div>
         )}
         {step === 2 && (
-          <div className="grid gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5">
             {specs.map((x) => (
               <Option key={x.slug} active={s === x.slug} onClick={() => setS(x.slug)} icon={x.icon} title={x.name} sub={`${x.exams} امتحانات · ${x.questions} سؤالا`} />
             ))}

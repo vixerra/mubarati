@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { MobileTabBar } from "~/components/mobile-tab-bar";
 import { UserMenu } from "~/components/user-menu";
 import { ButtonLink } from "~/components/ui";
 import { activeSubscription, isAdmin } from "~/server/access";
@@ -26,7 +27,7 @@ export async function SiteHeader() {
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:h-16">
         <Logo />
         <nav className="hidden items-center gap-1 text-[15px] text-muted md:flex">
           <NavLinks uid={uid} />
@@ -46,18 +47,16 @@ export async function SiteHeader() {
         </div>
       </div>
     </header>
-    {/* Phones: the same links on a second, scrollable row (not sticky, so exam bars keep their place) */}
-    <nav className="flex gap-1 overflow-x-auto border-b border-line/70 bg-white px-2 py-1.5 text-sm text-muted md:hidden">
-      <NavLinks uid={uid} />
-    </nav>
+    {/* Phones: the main links live in a bottom tab bar instead */}
+    <MobileTabBar signedIn={!!uid} />
     </>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-[1fr_auto]">
+    <footer className="mt-16 border-t border-line sm:mt-24">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <Logo className="text-ink" />
           <p>امتحانات تجريبية لمباريات الوظيفة العمومية بالمغرب. الأسئلة مؤلفة على نمط المباريات السابقة وليست نسخا رسمية منها.</p>

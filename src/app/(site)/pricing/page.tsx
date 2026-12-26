@@ -32,7 +32,7 @@ export default async function PricingPage() {
 
       <div className="mt-12"><PlanCards /></div>
 
-      <div id="redeem" className="mx-auto mt-16 grid max-w-4xl scroll-mt-24 gap-8 md:grid-cols-2">
+      <div id="redeem" className="mx-auto mt-16 grid grid-cols-1 max-w-4xl scroll-mt-24 gap-8 md:grid-cols-2">
         <div>
           <h2 className="text-2xl font-bold">كيف أشترك؟</h2>
           <ol className="mt-5 space-y-5">

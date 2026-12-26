@@ -4,6 +4,7 @@ import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ClientPager, usePaged } from "~/components/client-pager";
 import { Modal } from "~/components/modal";
 import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select, Skeleton, Textarea, Toggle } from "~/components/ui";
 import { LessonBody, lessonStats } from "~/components/lesson-body";
@@ -17,6 +18,7 @@ export default function LessonsPage() {
   const [categoryId, setCategoryId] = useState("");
   const { data: cats } = api.admin.categories.useQuery();
   const { data, isLoading } = api.admin.lessons.useQuery({ categoryId: categoryId || undefined });
+  const paged = usePaged(data, 25);
   const [edit, setEdit] = useState<Partial<Lesson> | null>(null);
   const [del, setDel] = useState<Lesson | null>(null);
   const remove = api.admin.deleteLesson.useMutation({
@@ -37,7 +39,7 @@ export default function LessonsPage() {
         <EmptyState icon={<BookOpen className="size-6" />} title="لا توجد دروس" />
       ) : (
         <Card className="divide-y divide-line">
-          {data.map((l) => (
+          {paged.items.map((l) => (
             <div key={l.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
                 <p className="font-medium" dir="auto">{l.title}</p>
@@ -53,6 +55,7 @@ export default function LessonsPage() {
           ))}
         </Card>
       )}
+      <ClientPager {...paged} />
 
       {edit && <LessonModal lesson={edit} cats={cats ?? []} onClose={() => setEdit(null)} />}
       <Modal open={!!del} onClose={() => setDel(null)} title="حذف الدرس؟"
@@ -99,12 +102,18 @@ function LessonModal({ lesson, cats, onClose }: { lesson: Partial<Lesson>; cats:
           {tab === "edit" ? (
             <>
               <div className="mb-2 flex flex-wrap gap-1.5">
-                {[["# ", "عنوان قسم"], ["! ", "مهم للامتحان"], ["مصطلح: ", "مصطلح: شرح"]].map(([pre, label]) => (
+                {[
+                  ["# ", "عنوان قسم"], ["! ", "مهم للامتحان"], ["مصطلح: ", "مصطلح: شرح"],
+                  ["@org الهيكل التنظيمي\nالوزير\n~ الديوان\n~ المفتشية العامة\n- الكتابة العامة\n-- مديرية أولى\n-- مديرية ثانية\n@end\n", "مخطط تنظيمي"],
+                  ["@mind محاور الدرس\nموضوع الدرس\n- المحور الأول\n-- نقطة\n-- نقطة\n- المحور الثاني\n-- نقطة\n@end\n", "خريطة المحاور"],
+                  ["@flow مراحل المسطرة\n- المرحلة 1: تفصيل\n- المرحلة 2: تفصيل\n- المرحلة 3: تفصيل\n@end\n", "مراحل"],
+                  ["@pyramid التراتبية\n- المستوى الأعلى: تفصيل\n- المستوى الثاني: تفصيل\n- المستوى الثالث: تفصيل\n@end\n", "هرم"],
+                ].map(([pre, label]) => (
                   <button key={label} type="button" onClick={() => setF({ ...f, content: (f.content && !f.content.endsWith("\n") ? f.content + "\n" : f.content) + pre })} className="rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-subtle">+ {label}</button>
                 ))}
               </div>
               <Textarea id="les-content" rows={14} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} dir={f.lang === "fr" ? "ltr" : "rtl"} className="font-mono text-sm" />
-              <p className="mt-2 text-xs leading-relaxed text-muted">سطر لكل نقطة. <b>#</b> في بداية السطر = عنوان قسم، <b>!</b> = نقطة مهمة للامتحان (تظهر مميزة)، <b>مصطلح: شرح</b> = يظهر المصطلح بخط عريض.</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">سطر لكل نقطة. <b>#</b> في بداية السطر = عنوان قسم، <b>!</b> = نقطة مهمة للامتحان (تظهر مميزة)، <b>مصطلح: شرح</b> = يظهر المصطلح بخط عريض. المخططات تبدأ بـ <b>@org</b> أو <b>@mind</b> أو <b>@flow</b> أو <b>@pyramid</b> وتنتهي بـ <b>@end</b>؛ عدد الشرطات <b>-</b> يحدد المستوى، و<b>~</b> لهيئة ملحقة. شاهد النتيجة في «معاينة».</p>
             </>
           ) : (
             <div className="max-h-[60vh] overflow-y-auto rounded-xl bg-subtle p-3">{f.content.trim() ? <LessonBody content={f.content} lang={f.lang} /> : <p className="p-6 text-center text-muted">لا يوجد محتوى بعد.</p>}</div>
