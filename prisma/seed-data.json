@@ -1,0 +1,1126 @@
+[
+ {
+  "slug": "ing",
+  "name": "علوم المهندس",
+  "targets": "مهندس الدولة، المهندس من الدرجة الأولى، التقني المتخصص",
+  "icon": "cog",
+  "order": 0,
+  "exams": [
+   {
+    "title": "Mathématiques de l'ingénieur",
+    "lang": "fr",
+    "durationMin": 12,
+    "isFree": true,
+    "order": 0,
+    "questions": [
+     {
+      "text": "La dérivée de f(x) = x·eˣ est :",
+      "options": [
+       "eˣ",
+       "x·eˣ",
+       "(x + 1)·eˣ",
+       "(x − 1)·eˣ"
+      ],
+      "answer": 2,
+      "explanation": "Produit : (uv)' = u'v + uv' = 1·eˣ + x·eˣ = (x + 1)eˣ.",
+      "order": 0
+     },
+     {
+      "text": "∫₀¹ 2x dx vaut :",
+      "options": [
+       "1",
+       "2",
+       "1/2",
+       "0"
+      ],
+      "answer": 0,
+      "explanation": "Une primitive de 2x est x² ; donc [x²]₀¹ = 1 − 0 = 1.",
+      "order": 1
+     },
+     {
+      "text": "Le déterminant de la matrice [[2, 1], [3, 4]] est :",
+      "options": [
+       "11",
+       "5",
+       "−5",
+       "8"
+      ],
+      "answer": 1,
+      "explanation": "det = 2×4 − 1×3 = 8 − 3 = 5.",
+      "order": 2
+     },
+     {
+      "text": "La solution générale de y'' + y = 0 est :",
+      "options": [
+       "y = A·eˣ + B·e⁻ˣ",
+       "y = (A + Bx)·eˣ",
+       "y = A·cos x + B·sin x",
+       "y = A·x + B"
+      ],
+      "answer": 2,
+      "explanation": "Équation caractéristique r² + 1 = 0, r = ±i : solutions trigonométriques.",
+      "order": 3
+     },
+     {
+      "text": "lim (x→0) sin(x)/x =",
+      "options": [
+       "0",
+       "1",
+       "+∞",
+       "n'existe pas"
+      ],
+      "answer": 1,
+      "explanation": "Limite usuelle : sin x ≈ x au voisinage de 0.",
+      "order": 4
+     },
+     {
+      "text": "Le module du nombre complexe 3 + 4i est :",
+      "options": [
+       "7",
+       "25",
+       "5",
+       "√7"
+      ],
+      "answer": 2,
+      "explanation": "|a + ib| = √(a² + b²) = √(9 + 16) = 5.",
+      "order": 5
+     },
+     {
+      "text": "On lance deux dés équilibrés. La probabilité d'obtenir une somme égale à 7 est :",
+      "options": [
+       "1/6",
+       "1/12",
+       "7/36",
+       "1/36"
+      ],
+      "answer": 0,
+      "explanation": "6 couples favorables (1,6)…(6,1) sur 36 issues : 6/36 = 1/6.",
+      "order": 6
+     },
+     {
+      "text": "La matrice inverse de [[2, 0], [0, 4]] est :",
+      "options": [
+       "[[−2, 0], [0, −4]]",
+       "[[1/2, 0], [0, 1/4]]",
+       "[[4, 0], [0, 2]]",
+       "[[1/4, 0], [0, 1/2]]"
+      ],
+      "answer": 1,
+      "explanation": "Pour une matrice diagonale, on inverse chaque terme diagonal.",
+      "order": 7
+     }
+    ]
+   },
+   {
+    "title": "Résistance des matériaux et mécanique",
+    "lang": "fr",
+    "durationMin": 12,
+    "isFree": false,
+    "order": 1,
+    "questions": [
+     {
+      "text": "Une barre de section 100 mm² supporte un effort de traction de 10 kN. La contrainte normale vaut :",
+      "options": [
+       "10 MPa",
+       "1 MPa",
+       "1000 MPa",
+       "100 MPa"
+      ],
+      "answer": 3,
+      "explanation": "σ = N/S = 10 000 N / 100 mm² = 100 N/mm² = 100 MPa.",
+      "order": 0
+     },
+     {
+      "text": "La loi de Hooke s'écrit :",
+      "options": [
+       "σ = E·ε",
+       "σ = E/ε",
+       "σ = F·S",
+       "ε = E·σ"
+      ],
+      "answer": 0,
+      "explanation": "Dans le domaine élastique, la contrainte est proportionnelle à la déformation.",
+      "order": 1
+     },
+     {
+      "text": "Poutre sur deux appuis simples, portée L, charge uniformément répartie q. Le moment fléchissant maximal vaut :",
+      "options": [
+       "qL²/2",
+       "qL²/8",
+       "qL/4",
+       "qL²/12"
+      ],
+      "answer": 1,
+      "explanation": "Mmax = qL²/8, atteint à mi-portée.",
+      "order": 2
+     },
+     {
+      "text": "Poutre console de longueur L chargée par P à son extrémité libre. La flèche maximale vaut :",
+      "options": [
+       "PL³/(48EI)",
+       "PL²/(2EI)",
+       "PL³/(3EI)",
+       "5PL⁴/(384EI)"
+      ],
+      "answer": 2,
+      "explanation": "Flèche en bout de console : f = PL³/(3EI).",
+      "order": 3
+     },
+     {
+      "text": "Le module d'Young s'exprime en :",
+      "options": [
+       "N",
+       "Pa",
+       "N·m",
+       "sans unité"
+      ],
+      "answer": 1,
+      "explanation": "E a la dimension d'une contrainte (σ = E·ε avec ε sans unité), donc en pascals.",
+      "order": 4
+     },
+     {
+      "text": "Le moment quadratique d'une section rectangulaire b×h par rapport à son axe neutre (parallèle à b) est :",
+      "options": [
+       "bh²/6",
+       "b³h/12",
+       "bh³/3",
+       "bh³/12"
+      ],
+      "answer": 3,
+      "explanation": "I = bh³/12 ; le module de flexion vaut I/v = bh²/6.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "Électrotechnique",
+    "lang": "fr",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 2,
+    "questions": [
+     {
+      "text": "En régime monophasé sinusoïdal, la puissance active vaut :",
+      "options": [
+       "P = U·I",
+       "P = U·I·sin φ",
+       "P = U·I·cos φ",
+       "P = U²·R"
+      ],
+      "answer": 2,
+      "explanation": "P = U·I·cos φ (W) ; Q = U·I·sin φ (var) ; S = U·I (VA).",
+      "order": 0
+     },
+     {
+      "text": "Deux résistances de 10 Ω montées en parallèle équivalent à :",
+      "options": [
+       "20 Ω",
+       "5 Ω",
+       "10 Ω",
+       "2 Ω"
+      ],
+      "answer": 1,
+      "explanation": "1/Req = 1/10 + 1/10 = 1/5, donc Req = 5 Ω.",
+      "order": 1
+     },
+     {
+      "text": "Un moteur asynchrone à 2 paires de pôles est alimenté en 50 Hz. Sa vitesse de synchronisme est :",
+      "options": [
+       "3000 tr/min",
+       "1000 tr/min",
+       "750 tr/min",
+       "1500 tr/min"
+      ],
+      "answer": 3,
+      "explanation": "ns = 60·f/p = 60×50/2 = 1500 tr/min.",
+      "order": 2
+     },
+     {
+      "text": "Transformateur parfait de rapport m = 0,1 alimenté sous 230 V. La tension secondaire vaut :",
+      "options": [
+       "23 V",
+       "2300 V",
+       "230 V",
+       "2,3 V"
+      ],
+      "answer": 0,
+      "explanation": "U2 = m·U1 = 0,1 × 230 = 23 V.",
+      "order": 3
+     },
+     {
+      "text": "En triphasé, la tension simple vaut 230 V. La tension composée vaut environ :",
+      "options": [
+       "230 V",
+       "133 V",
+       "400 V",
+       "690 V"
+      ],
+      "answer": 2,
+      "explanation": "U = √3·V ≈ 1,732 × 230 ≈ 400 V.",
+      "order": 4
+     },
+     {
+      "text": "Un appareil de 2 kW fonctionne pendant 3 heures. L'énergie consommée est :",
+      "options": [
+       "6 kWh",
+       "0,67 kWh",
+       "5 kWh",
+       "1,5 kWh"
+      ],
+      "answer": 0,
+      "explanation": "W = P·t = 2 kW × 3 h = 6 kWh.",
+      "order": 5
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "title": "Analyse : dérivées et intégrales usuelles",
+    "lang": "fr",
+    "content": "(xⁿ)' = n·xⁿ⁻¹ ; (eˣ)' = eˣ ; (ln x)' = 1/x\n(uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v²\n∫ xⁿ dx = xⁿ⁺¹/(n+1) + C (n ≠ −1) ; ∫ dx/x = ln|x| + C\ny' = a·y ⇒ y = C·e^(ax)\ny'' + ω²y = 0 ⇒ y = A·cos ωx + B·sin ωx\n|a + ib| = √(a² + b²)\nMatrice 2×2 [[a, b], [c, d]] : det = ad − bc",
+    "isFree": true,
+    "order": 0
+   },
+   {
+    "title": "Résistance des matériaux : l'essentiel",
+    "lang": "fr",
+    "content": "Contrainte normale : σ = N/S (1 MPa = 1 N/mm²)\nLoi de Hooke : σ = E·ε avec ε = ΔL/L₀\nRectangle b×h : I = bh³/12 ; disque plein : I = πd⁴/64\nContrainte de flexion : σ = M·y/I\nPoutre sur 2 appuis, charge q : Mmax = qL²/8 ; flèche = 5qL⁴/(384EI)\nConsole, charge P en bout : Mmax = P·L ; flèche = PL³/(3EI)\nCondition de résistance : σmax ≤ Rpe = Re/s",
+    "isFree": false,
+    "order": 1
+   },
+   {
+    "title": "Électrotechnique : rappels",
+    "lang": "fr",
+    "content": "Loi d'Ohm : U = R·I ; série : Req = R1 + R2 ; parallèle : 1/Req = 1/R1 + 1/R2\nMonophasé : P = UI·cos φ ; Q = UI·sin φ ; S = UI\nTriphasé : U = √3·V ; P = √3·U·I·cos φ\nVitesse de synchronisme : ns = 60·f/p (tr/min) ; glissement g = (ns − n)/ns\nTransformateur parfait : U2/U1 = N2/N1 = I1/I2 = m\nÉnergie : W = P·t (kWh)",
+    "isFree": false,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "slug": "info",
+  "name": "المعلوميات",
+  "targets": "مهندس وتقني متخصص في المعلوميات، محلل مبرمج، الشبكات",
+  "icon": "code",
+  "order": 1,
+  "exams": [
+   {
+    "title": "Algorithmique et programmation",
+    "lang": "fr",
+    "durationMin": 10,
+    "isFree": true,
+    "order": 0,
+    "questions": [
+     {
+      "text": "La complexité de la recherche dichotomique dans un tableau trié de n éléments est :",
+      "options": [
+       "O(n)",
+       "O(log n)",
+       "O(n log n)",
+       "O(1)"
+      ],
+      "answer": 1,
+      "explanation": "On divise l'intervalle de recherche par 2 à chaque étape.",
+      "order": 0
+     },
+     {
+      "text": "Dans le pire des cas, le tri rapide (quicksort) a une complexité :",
+      "options": [
+       "O(n log n)",
+       "O(n)",
+       "O(n²)",
+       "O(log n)"
+      ],
+      "answer": 2,
+      "explanation": "Pire cas : pivot toujours extrême (tableau déjà trié avec un mauvais choix de pivot).",
+      "order": 1
+     },
+     {
+      "text": "La structure de données de type LIFO est :",
+      "options": [
+       "la file",
+       "la pile",
+       "la liste chaînée circulaire",
+       "le tas"
+      ],
+      "answer": 1,
+      "explanation": "Pile : Last In, First Out. La file est FIFO.",
+      "order": 2
+     },
+     {
+      "text": "Le résultat de 7 mod 3 est :",
+      "options": [
+       "2",
+       "0",
+       "1",
+       "3"
+      ],
+      "answer": 2,
+      "explanation": "7 = 2×3 + 1, le reste est 1.",
+      "order": 3
+     },
+     {
+      "text": "En Python, len([1, [2, 3], 4]) renvoie :",
+      "options": [
+       "4",
+       "3",
+       "2",
+       "5"
+      ],
+      "answer": 1,
+      "explanation": "La liste contient 3 éléments : 1, [2, 3] et 4.",
+      "order": 4
+     },
+     {
+      "text": "Le nombre binaire 1011 vaut en décimal :",
+      "options": [
+       "11",
+       "13",
+       "9",
+       "10"
+      ],
+      "answer": 0,
+      "explanation": "1×8 + 0×4 + 1×2 + 1×1 = 11.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "Bases de données et SQL",
+    "lang": "fr",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 1,
+    "questions": [
+     {
+      "text": "Quelle clause filtre les groupes après un GROUP BY ?",
+      "options": [
+       "WHERE",
+       "ORDER BY",
+       "HAVING",
+       "LIMIT"
+      ],
+      "answer": 2,
+      "explanation": "WHERE filtre les lignes avant agrégation ; HAVING filtre les groupes.",
+      "order": 0
+     },
+     {
+      "text": "Une clé étrangère :",
+      "options": [
+       "est toujours unique",
+       "référence la clé primaire d'une autre table",
+       "ne peut pas être nulle",
+       "est un index obligatoire"
+      ],
+      "answer": 1,
+      "explanation": "Elle assure l'intégrité référentielle entre deux tables.",
+      "order": 1
+     },
+     {
+      "text": "Dans l'acronyme ACID, la lettre A signifie :",
+      "options": [
+       "Accessibilité",
+       "Authentification",
+       "Atomicité",
+       "Agrégation"
+      ],
+      "answer": 2,
+      "explanation": "Atomicité, Cohérence, Isolation, Durabilité.",
+      "order": 2
+     },
+     {
+      "text": "Quelle jointure conserve toutes les lignes de la table de gauche ?",
+      "options": [
+       "INNER JOIN",
+       "LEFT JOIN",
+       "CROSS JOIN",
+       "RIGHT JOIN"
+      ],
+      "answer": 1,
+      "explanation": "Les colonnes de droite sans correspondance valent NULL.",
+      "order": 3
+     },
+     {
+      "text": "Une relation en 3NF est en 2NF et :",
+      "options": [
+       "n'a aucune dépendance transitive",
+       "n'a qu'une seule clé",
+       "n'a pas de valeur NULL",
+       "n'a aucune clé étrangère"
+      ],
+      "answer": 0,
+      "explanation": "Aucun attribut non clé ne dépend d'un autre attribut non clé.",
+      "order": 4
+     },
+     {
+      "text": "SELECT COUNT(*) FROM employe; renvoie :",
+      "options": [
+       "la somme des salaires",
+       "le nombre de colonnes",
+       "le nombre de lignes de la table",
+       "la première ligne"
+      ],
+      "answer": 2,
+      "explanation": "COUNT(*) compte toutes les lignes, y compris celles contenant des NULL.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "Réseaux et sécurité",
+    "lang": "fr",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 2,
+    "questions": [
+     {
+      "text": "Combien d'hôtes utilisables dans un réseau /24 ?",
+      "options": [
+       "256",
+       "254",
+       "255",
+       "252"
+      ],
+      "answer": 1,
+      "explanation": "2⁸ − 2 = 254 (adresse réseau et broadcast exclues).",
+      "order": 0
+     },
+     {
+      "text": "Le protocole IP appartient à quelle couche du modèle OSI ?",
+      "options": [
+       "2 – Liaison",
+       "4 – Transport",
+       "3 – Réseau",
+       "7 – Application"
+      ],
+      "answer": 2,
+      "explanation": "IP assure l'adressage et le routage : couche 3.",
+      "order": 1
+     },
+     {
+      "text": "Le port par défaut de HTTPS est :",
+      "options": [
+       "80",
+       "22",
+       "8080",
+       "443"
+      ],
+      "answer": 3,
+      "explanation": "HTTP 80, HTTPS 443, SSH 22.",
+      "order": 2
+     },
+     {
+      "text": "Quel protocole attribue automatiquement les adresses IP ?",
+      "options": [
+       "DNS",
+       "DHCP",
+       "ARP",
+       "FTP"
+      ],
+      "answer": 1,
+      "explanation": "DHCP distribue adresse, masque, passerelle et DNS.",
+      "order": 3
+     },
+     {
+      "text": "Lequel est un algorithme de chiffrement asymétrique ?",
+      "options": [
+       "AES",
+       "DES",
+       "RSA",
+       "MD5"
+      ],
+      "answer": 2,
+      "explanation": "RSA utilise une paire clé publique / clé privée. MD5 est une fonction de hachage.",
+      "order": 4
+     },
+     {
+      "text": "Le masque correspondant à /26 est :",
+      "options": [
+       "255.255.255.192",
+       "255.255.255.128",
+       "255.255.255.224",
+       "255.255.255.0"
+      ],
+      "answer": 0,
+      "explanation": "26 bits à 1 : le dernier octet vaut 11000000 = 192.",
+      "order": 5
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "title": "Complexité des algorithmes",
+    "lang": "fr",
+    "content": "Accès à un élément de tableau : O(1)\nRecherche séquentielle : O(n) ; dichotomique (tableau trié) : O(log n)\nTri par sélection, insertion, à bulles : O(n²)\nTri fusion : O(n log n) dans tous les cas\nTri rapide : O(n log n) en moyenne, O(n²) au pire\nPile = LIFO ; File = FIFO\nArbre binaire de recherche équilibré : recherche en O(log n)",
+    "isFree": true,
+    "order": 0
+   },
+   {
+    "title": "SQL en une page",
+    "lang": "fr",
+    "content": "Ordre : SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY\nWHERE filtre les lignes, HAVING filtre les groupes\nAgrégats : COUNT, SUM, AVG, MIN, MAX\nINNER JOIN : correspondances seulement ; LEFT JOIN : toute la table de gauche\nClé primaire : unique et non nulle ; clé étrangère : référence une clé primaire\nACID : Atomicité, Cohérence, Isolation, Durabilité\n1NF valeurs atomiques ; 2NF pas de dépendance partielle ; 3NF pas de dépendance transitive",
+    "isFree": false,
+    "order": 1
+   },
+   {
+    "title": "Adressage IP et sous-réseaux",
+    "lang": "fr",
+    "content": "IPv4 : 32 bits ; IPv6 : 128 bits\nHôtes utilisables : 2^(32 − préfixe) − 2\n/24 = 255.255.255.0 (254 hôtes) ; /26 = 255.255.255.192 (62 hôtes) ; /30 (2 hôtes)\nPlages privées : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16\nOSI : Physique, Liaison, Réseau, Transport, Session, Présentation, Application\nPorts : HTTP 80, HTTPS 443, SSH 22, DNS 53, SMTP 25\nDHCP attribue les adresses ; DNS traduit les noms en adresses",
+    "isFree": false,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "slug": "tasyir",
+  "name": "علوم التسيير",
+  "targets": "المتصرف، المحاسب، الاقتصاد والتدبير والمالية العامة",
+  "icon": "chart",
+  "order": 2,
+  "exams": [
+   {
+    "title": "المحاسبة العامة",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": true,
+    "order": 0,
+    "questions": [
+     {
+      "text": "إلى أي صنف تنتمي حسابات التكاليف في المدونة العامة للتطبيع المحاسبي (CGNC)؟",
+      "options": [
+       "الصنف 4",
+       "الصنف 6",
+       "الصنف 7",
+       "الصنف 2"
+      ],
+      "answer": 1,
+      "explanation": "الصنف 6 للتكاليف، والصنف 7 للمنتوجات.",
+      "order": 0
+     },
+     {
+      "text": "الصنف 1 في المخطط المحاسبي المغربي مخصص لـ:",
+      "options": [
+       "حسابات الخزينة",
+       "حسابات الأصول الثابتة",
+       "حسابات التمويل الدائم",
+       "حسابات النتائج"
+      ],
+      "answer": 2,
+      "explanation": "الصنف 1: التمويل الدائم (رؤوس الأموال الذاتية والديون المماثلة والديون من أجل التمويل).",
+      "order": 1
+     },
+     {
+      "text": "آلة قيمتها الأصلية 100.000 درهم، مدة استعمالها 5 سنوات، اهتلاك ثابت. قسط الاهتلاك السنوي هو:",
+      "options": [
+       "25.000 درهم",
+       "10.000 درهم",
+       "5.000 درهم",
+       "20.000 درهم"
+      ],
+      "answer": 3,
+      "explanation": "القسط = 100.000 ÷ 5 = 20.000 درهم (المعدل 20%).",
+      "order": 2
+     },
+     {
+      "text": "السعر العادي للضريبة على القيمة المضافة بالمغرب هو:",
+      "options": [
+       "14%",
+       "20%",
+       "10%",
+       "7%"
+      ],
+      "answer": 1,
+      "explanation": "السعر العادي 20%، مع أسعار مخفضة 7% و10% و14% لبعض العمليات.",
+      "order": 3
+     },
+     {
+      "text": "فاتورة مبلغها مع احتساب الرسوم 12.000 درهم (TVA 20%). المبلغ خارج الرسوم هو:",
+      "options": [
+       "9.600 درهم",
+       "10.000 درهم",
+       "11.000 درهم",
+       "14.400 درهم"
+      ],
+      "answer": 1,
+      "explanation": "HT = TTC ÷ 1,2 = 12.000 ÷ 1,2 = 10.000 درهم.",
+      "order": 4
+     },
+     {
+      "text": "في الميزانية المحاسبية يكون دائما:",
+      "options": [
+       "مجموع الأصول = مجموع الخصوم",
+       "الأصول > الخصوم",
+       "رأس المال = الأصول",
+       "النتيجة = الخزينة"
+      ],
+      "answer": 0,
+      "explanation": "الميزانية متوازنة: مجموع الأصول يساوي مجموع الخصوم.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "التدبير والتحليل الاستراتيجي",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 1,
+    "questions": [
+     {
+      "text": "من صاحب نظرية الوظائف الإدارية الخمس (التنبؤ، التنظيم، إصدار الأوامر، التنسيق، المراقبة)؟",
+      "options": [
+       "فريدريك تايلور",
+       "ماكس فيبر",
+       "هنري فايول",
+       "إلتون مايو"
+      ],
+      "answer": 2,
+      "explanation": "هنري فايول في كتابه «الإدارة الصناعية والعامة» سنة 1916.",
+      "order": 0
+     },
+     {
+      "text": "في تحليل SWOT، يرمز الحرف S إلى:",
+      "options": [
+       "نقاط القوة",
+       "الاستراتيجية",
+       "التهديدات",
+       "الحصة السوقية"
+      ],
+      "answer": 0,
+      "explanation": "Strengths (القوة) وWeaknesses (الضعف) عوامل داخلية؛ Opportunities وThreats عوامل خارجية.",
+      "order": 1
+     },
+     {
+      "text": "في قاعدة هرم ماسلو للحاجات نجد:",
+      "options": [
+       "تحقيق الذات",
+       "الحاجة إلى التقدير",
+       "الحاجات الفيزيولوجية",
+       "الحاجة إلى الانتماء"
+      ],
+      "answer": 2,
+      "explanation": "الترتيب من القاعدة: فيزيولوجية، أمن، انتماء، تقدير، تحقيق الذات.",
+      "order": 2
+     },
+     {
+      "text": "تكاليف ثابتة 60.000 درهم، والهامش على التكلفة المتغيرة للوحدة 30 درهما. عتبة المردودية بالكمية:",
+      "options": [
+       "1.800 وحدة",
+       "2.000 وحدة",
+       "3.000 وحدة",
+       "200 وحدة"
+      ],
+      "answer": 1,
+      "explanation": "العتبة = 60.000 ÷ 30 = 2.000 وحدة.",
+      "order": 3
+     },
+     {
+      "text": "ارتبطت «الإدارة بالأهداف» باسم:",
+      "options": [
+       "بيتر دراكر",
+       "مايكل بورتر",
+       "أبراهام ماسلو",
+       "هنري مينتزبرغ"
+      ],
+      "answer": 0,
+      "explanation": "قدمها بيتر دراكر في كتاب «ممارسة الإدارة» سنة 1954.",
+      "order": 4
+     },
+     {
+      "text": "أي مما يلي ليس من القوى الخمس عند بورتر؟",
+      "options": [
+       "تهديد المنتجات البديلة",
+       "القدرة التفاوضية للموردين",
+       "حدة المنافسة",
+       "قوة النقابات"
+      ],
+      "answer": 3,
+      "explanation": "القوى الخمس: المنافسون، الداخلون الجدد، البدائل، الموردون، الزبناء.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "المالية العامة",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 2,
+    "questions": [
+     {
+      "text": "ما رقم القانون التنظيمي لقانون المالية الجاري به العمل بالمغرب؟",
+      "options": [
+       "7.98",
+       "130.13",
+       "111.14",
+       "31.13"
+      ],
+      "answer": 1,
+      "explanation": "القانون التنظيمي 130.13 عوض القانون التنظيمي 7.98.",
+      "order": 0
+     },
+     {
+      "text": "تبتدئ السنة المالية بالمغرب في:",
+      "options": [
+       "فاتح يوليوز",
+       "فاتح يناير",
+       "فاتح أكتوبر",
+       "فاتح أبريل"
+      ],
+      "answer": 1,
+      "explanation": "مبدأ السنوية: من فاتح يناير إلى 31 دجنبر.",
+      "order": 1
+     },
+     {
+      "text": "الهيئة العليا لمراقبة المالية العمومية بالمغرب هي:",
+      "options": [
+       "المجلس الأعلى للحسابات",
+       "بنك المغرب",
+       "الخزينة العامة للمملكة",
+       "المفتشية العامة للإدارة الترابية"
+      ],
+      "answer": 0,
+      "explanation": "ينص الدستور على أن المجلس الأعلى للحسابات هو الهيئة العليا لمراقبة المالية العمومية.",
+      "order": 2
+     },
+     {
+      "text": "أي مما يلي ليس من مكونات قانون المالية؟",
+      "options": [
+       "الميزانية العامة",
+       "الحسابات الخصوصية للخزينة",
+       "ميزانيات مرافق الدولة المسيرة بصورة مستقلة",
+       "ميزانيات الجماعات الترابية"
+      ],
+      "answer": 3,
+      "explanation": "للجماعات الترابية ميزانيات مستقلة لا تدخل في قانون المالية.",
+      "order": 3
+     },
+     {
+      "text": "الضريبة على الدخل هي ضريبة:",
+      "options": [
+       "غير مباشرة",
+       "مباشرة",
+       "جمركية",
+       "محلية"
+      ],
+      "answer": 1,
+      "explanation": "تُفرض مباشرة على دخل الشخص المكلف بها.",
+      "order": 4
+     },
+     {
+      "text": "يُودَع مشروع قانون المالية بالأسبقية لدى:",
+      "options": [
+       "مجلس المستشارين",
+       "المحكمة الدستورية",
+       "مجلس النواب",
+       "المجلس الاقتصادي والاجتماعي والبيئي"
+      ],
+      "answer": 2,
+      "explanation": "يودع مشروع قانون المالية بالأسبقية لدى مجلس النواب.",
+      "order": 5
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "title": "أصناف المدونة العامة للتطبيع المحاسبي",
+    "lang": "ar",
+    "content": "الصنف 1: حسابات التمويل الدائم\nالصنف 2: حسابات الأصول الثابتة\nالصنف 3: الأصول المتداولة (خارج الخزينة)\nالصنف 4: الخصوم المتداولة (خارج الخزينة)\nالصنف 5: حسابات الخزينة\nالصنف 6: التكاليف؛ الصنف 7: المنتوجات؛ الصنف 8: النتائج\nقسط الاهتلاك الثابت = القيمة الأصلية ÷ مدة الاستعمال\nالمبلغ خارج الرسوم = المبلغ مع الرسوم ÷ (1 + سعر الضريبة)",
+    "isFree": true,
+    "order": 0
+   },
+   {
+    "title": "أدوات التدبير والتحليل الاستراتيجي",
+    "lang": "ar",
+    "content": "فايول: التنبؤ، التنظيم، إصدار الأوامر، التنسيق، المراقبة\nSWOT: القوة والضعف (داخلية)، الفرص والتهديدات (خارجية)\nبورتر: المنافسون، الداخلون الجدد، البدائل، قوة الموردين، قوة الزبناء\nماسلو: فيزيولوجية ← أمن ← انتماء ← تقدير ← تحقيق الذات\nعتبة المردودية بالكمية = التكاليف الثابتة ÷ الهامش على التكلفة المتغيرة للوحدة\nالإدارة بالأهداف: بيتر دراكر (1954)",
+    "isFree": false,
+    "order": 1
+   },
+   {
+    "title": "مبادئ قانون المالية بالمغرب",
+    "lang": "ar",
+    "content": "الإطار: القانون التنظيمي لقانون المالية 130.13\nالسنوية: من فاتح يناير إلى 31 دجنبر\nالوحدة والشمولية: كل الموارد والتكاليف في وثيقة واحدة ودون مقاصة\nالتخصيص: تُرصد الاعتمادات لغرض محدد\nالتوازن والصدقية: صدقية المعطيات والتوقعات\nالمكونات: الميزانية العامة، مرافق الدولة المسيرة بصورة مستقلة، الحسابات الخصوصية للخزينة\nيودع المشروع بالأسبقية لدى مجلس النواب",
+    "isFree": false,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "slug": "qanun",
+  "name": "العلوم القانونية",
+  "targets": "المتصرف (قانون عام وخاص)، المحرر، الملحق القضائي، الإطار الإداري",
+  "icon": "scale",
+  "order": 3,
+  "exams": [
+   {
+    "title": "القانون الدستوري: دستور 2011",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": true,
+    "order": 0,
+    "questions": [
+     {
+      "text": "كم يضم دستور المملكة المغربية لسنة 2011 من فصل؟",
+      "options": [
+       "108",
+       "180",
+       "150",
+       "200"
+      ],
+      "answer": 1,
+      "explanation": "يتكون دستور 2011 من 180 فصلا موزعة على 14 بابا.",
+      "order": 0
+     },
+     {
+      "text": "تم الاستفتاء على دستور 2011 بتاريخ:",
+      "options": [
+       "1 يوليوز 2011",
+       "9 مارس 2011",
+       "25 نونبر 2011",
+       "29 يوليوز 2011"
+      ],
+      "answer": 0,
+      "explanation": "جرى الاستفتاء يوم 1 يوليوز 2011، وصدر الأمر بتنفيذه يوم 29 يوليوز 2011.",
+      "order": 1
+     },
+     {
+      "text": "يعين الملك رئيس الحكومة:",
+      "options": [
+       "باقتراح من مجلس النواب",
+       "من الحزب السياسي الذي تصدر انتخابات أعضاء مجلس النواب",
+       "من بين أعضاء مجلس المستشارين",
+       "بعد استشارة المحكمة الدستورية"
+      ],
+      "answer": 1,
+      "explanation": "الفصل 47 من الدستور.",
+      "order": 2
+     },
+     {
+      "text": "مدة انتداب أعضاء مجلس النواب هي:",
+      "options": [
+       "4 سنوات",
+       "6 سنوات",
+       "5 سنوات",
+       "9 سنوات"
+      ],
+      "answer": 2,
+      "explanation": "خمس سنوات لمجلس النواب، وست سنوات لمجلس المستشارين.",
+      "order": 3
+     },
+     {
+      "text": "اللغتان الرسميتان للدولة حسب الفصل 5 هما:",
+      "options": [
+       "العربية والفرنسية",
+       "العربية والحسانية",
+       "العربية والأمازيغية",
+       "الأمازيغية والفرنسية"
+      ],
+      "answer": 2,
+      "explanation": "العربية والأمازيغية لغتان رسميتان، مع صيانة الحسانية.",
+      "order": 4
+     },
+     {
+      "text": "تتألف المحكمة الدستورية من:",
+      "options": [
+       "9 أعضاء",
+       "12 عضوا",
+       "15 عضوا",
+       "6 أعضاء"
+      ],
+      "answer": 1,
+      "explanation": "12 عضوا لمدة 9 سنوات غير قابلة للتجديد (الفصل 130).",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "القانون الإداري",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 1,
+    "questions": [
+     {
+      "text": "صدر النظام الأساسي العام للوظيفة العمومية بظهير:",
+      "options": [
+       "24 فبراير 1958",
+       "10 شتنبر 1993",
+       "2 أكتوبر 1984",
+       "15 فبراير 1977"
+      ],
+      "answer": 0,
+      "explanation": "ظهير 1.58.008 بتاريخ 24 فبراير 1958.",
+      "order": 0
+     },
+     {
+      "text": "أُحدثت المحاكم الإدارية بالمغرب بمقتضى القانون رقم:",
+      "options": [
+       "31.13",
+       "41.90",
+       "80.03",
+       "53.95"
+      ],
+      "answer": 1,
+      "explanation": "القانون 41.90 المحدث للمحاكم الإدارية.",
+      "order": 1
+     },
+     {
+      "text": "أجل الطعن بالإلغاء أمام المحاكم الإدارية هو:",
+      "options": [
+       "30 يوما",
+       "90 يوما",
+       "60 يوما",
+       "سنة واحدة"
+      ],
+      "answer": 2,
+      "explanation": "ستون يوما من تاريخ نشر القرار أو تبليغه.",
+      "order": 2
+     },
+     {
+      "text": "أي مما يلي ليس من المبادئ التي تحكم المرفق العام؟",
+      "options": [
+       "الاستمرارية",
+       "المساواة",
+       "التكيف",
+       "الربحية"
+      ],
+      "answer": 3,
+      "explanation": "المرفق العام يهدف إلى المصلحة العامة لا إلى الربح.",
+      "order": 3
+     },
+     {
+      "text": "يتعلق القانون 31.13 بـ:",
+      "options": [
+       "الجهات",
+       "الحق في الحصول على المعلومات",
+       "الصفقات العمومية",
+       "المحاكم المالية"
+      ],
+      "answer": 1,
+      "explanation": "تطبيقا للفصل 27 من الدستور.",
+      "order": 4
+     },
+     {
+      "text": "من عيوب القرار الإداري الموجبة للإلغاء:",
+      "options": [
+       "الانحراف في استعمال السلطة",
+       "تأخر النشر في الجريدة الرسمية",
+       "كثرة المستفيدين",
+       "ارتفاع الكلفة"
+      ],
+      "answer": 0,
+      "explanation": "العيوب: عدم الاختصاص، عيب الشكل، الانحراف في السلطة، انعدام التعليل، مخالفة القانون.",
+      "order": 5
+     }
+    ]
+   },
+   {
+    "title": "التنظيم الإداري والجهوية المتقدمة",
+    "lang": "ar",
+    "durationMin": 10,
+    "isFree": false,
+    "order": 2,
+    "questions": [
+     {
+      "text": "كم عدد جهات المملكة حسب التقطيع الجهوي لسنة 2015؟",
+      "options": [
+       "16",
+       "12",
+       "10",
+       "14"
+      ],
+      "answer": 1,
+      "explanation": "انتقل التقطيع من 16 إلى 12 جهة.",
+      "order": 0
+     },
+     {
+      "text": "القانون التنظيمي المتعلق بالجهات هو:",
+      "options": [
+       "111.14",
+       "112.14",
+       "113.14",
+       "130.13"
+      ],
+      "answer": 0,
+      "explanation": "111.14 للجهات، 112.14 للعمالات والأقاليم، 113.14 للجماعات.",
+      "order": 1
+     },
+     {
+      "text": "القانون التنظيمي المتعلق بالجماعات هو:",
+      "options": [
+       "111.14",
+       "113.14",
+       "112.14",
+       "41.90"
+      ],
+      "answer": 1,
+      "explanation": "القانون التنظيمي 113.14.",
+      "order": 2
+     },
+     {
+      "text": "صدر الميثاق الوطني للاتمركز الإداري بمرسوم سنة:",
+      "options": [
+       "2015",
+       "2011",
+       "2018",
+       "2021"
+      ],
+      "answer": 2,
+      "explanation": "المرسوم 2.17.618 بتاريخ 26 دجنبر 2018.",
+      "order": 3
+     },
+     {
+      "text": "تُنتخب مجالس الجهات والجماعات بـ:",
+      "options": [
+       "الاقتراع العام غير المباشر",
+       "التعيين",
+       "الاقتراع العام المباشر",
+       "القرعة"
+      ],
+      "answer": 2,
+      "explanation": "الفصل 135 من الدستور.",
+      "order": 4
+     },
+     {
+      "text": "يمثل الولاة والعمال في الجماعات الترابية:",
+      "options": [
+       "السلطة المركزية",
+       "البرلمان",
+       "الأحزاب السياسية",
+       "السلطة القضائية"
+      ],
+      "answer": 0,
+      "explanation": "الفصل 145 من الدستور.",
+      "order": 5
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "title": "مفاتيح دستور 2011",
+    "lang": "ar",
+    "content": "استفتاء 1 يوليوز 2011، و180 فصلا\nاللغتان الرسميتان: العربية والأمازيغية (الفصل 5)\nرئيس الحكومة من الحزب المتصدر لانتخابات مجلس النواب (الفصل 47)\nمجلس النواب 5 سنوات، مجلس المستشارين 6 سنوات\nالمحكمة الدستورية: 12 عضوا لمدة 9 سنوات غير قابلة للتجديد\nالتنظيم الترابي لامركزي يقوم على الجهوية المتقدمة (الفصل 1)",
+    "isFree": true,
+    "order": 0
+   },
+   {
+    "title": "المرفق العام والقرار الإداري",
+    "lang": "ar",
+    "content": "مبادئ المرفق العام: الاستمرارية، المساواة، التكيف\nالفصل 154: المساواة في الولوج، الإنصاف في تغطية التراب، الاستمرارية\nأركان القرار الإداري: الاختصاص، الشكل، السبب، المحل، الغاية\nعيوب الإلغاء: عدم الاختصاص، عيب الشكل، الانحراف في السلطة، انعدام التعليل، مخالفة القانون\nأجل الطعن بالإلغاء: 60 يوما من النشر أو التبليغ\nالنظام الأساسي العام للوظيفة العمومية: ظهير 24 فبراير 1958\nالحق في الحصول على المعلومات: القانون 31.13 والفصل 27",
+    "isFree": false,
+    "order": 1
+   },
+   {
+    "title": "الجهوية المتقدمة والتنظيم الترابي",
+    "lang": "ar",
+    "content": "12 جهة منذ تقطيع 2015\nالجماعات الترابية: الجهات، العمالات والأقاليم، الجماعات (الفصل 135)\nالقوانين التنظيمية: 111.14 الجهات، 112.14 العمالات والأقاليم، 113.14 الجماعات\nمجالس الجهات والجماعات تنتخب بالاقتراع العام المباشر\nالولاة والعمال يمثلون السلطة المركزية (الفصل 145)\nالميثاق الوطني للاتمركز الإداري: مرسوم 2.17.618 (26 دجنبر 2018)\nمبدأ التفريع: اختصاصات ذاتية ومشتركة ومنقولة",
+    "isFree": false,
+    "order": 2
+   }
+  ]
+ }
+]
