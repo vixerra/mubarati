@@ -21,7 +21,7 @@ export type GoalProps = {
   categories: Cat[];
 };
 
-function GoalForm({ initial, categories, onDone, onCancel }: { initial: GoalProps["goal"]; categories: Cat[]; onDone: () => void; onCancel?: () => void }) {
+export function GoalForm({ initial, categories, onDone, onCancel }: { initial: GoalProps["goal"]; categories: Cat[]; onDone: () => void; onCancel?: () => void }) {
   const ids = useId();
   const [date, setDate] = useState(initial.date ?? "");
   const [cat, setCat] = useState(initial.category?.id ?? "");

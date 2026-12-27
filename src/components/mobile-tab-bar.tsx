@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarCheck, Home, Landmark, LayoutDashboard, LogIn } from "lucide-react";
+import { BookOpen, CalendarCheck, Home, Landmark, LayoutDashboard, LogIn, Target } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,12 +9,15 @@ import { cn } from "~/lib/utils";
 /** Phones only: app-style tab bar fixed to the bottom, within thumb reach. Hidden during an exam (it has its own bar). */
 export function MobileTabBar({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
-  if (path.startsWith("/exam/")) return null;
+  if (path.startsWith("/exam/") || path.startsWith("/training/run/") || /^\/training\/written\/[^/]+$/.test(path)) return null;
 
   const tabs = [
-    { href: "/", label: "الرئيسية", Icon: Home, match: (p: string) => p === "/" },
+    // Signed in, the training tools replace the home page tab
+    signedIn
+      ? { href: "/training", label: "التدريب", Icon: Target, match: (p: string) => p.startsWith("/training") || p.startsWith("/plan") }
+      : { href: "/", label: "الرئيسية", Icon: Home, match: (p: string) => p === "/" },
     { href: "/ministries", label: "الوزارات", Icon: Landmark, match: (p: string) => p.startsWith("/ministries") || p.startsWith("/tracks") || p.startsWith("/grades") },
-    { href: "/concours", label: "المباريات", Icon: CalendarCheck, match: (p: string) => p.startsWith("/concours") },
+    { href: "/concours", label: "المباريات", Icon: CalendarCheck, match: (p: string) => p === "/concours" || p.startsWith("/concours/") },
     { href: "/lessons", label: "الدروس", Icon: BookOpen, match: (p: string) => p.startsWith("/lesson") },
     signedIn
       ? { href: "/dashboard", label: "لوحتي", Icon: LayoutDashboard, match: (p: string) => p.startsWith("/dashboard") || p.startsWith("/pricing") }

@@ -59,6 +59,7 @@ export function SiteFooter() {
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/concours" className="hover:text-ink">المباريات المفتوحة</Link>
+          <Link href="/training" className="hover:text-ink">التدريب في ظروف المباراة</Link>
           <Link href="/ministries" className="hover:text-ink">الوزارات</Link>
           <Link href="/lessons" className="hover:text-ink">الدروس</Link>
           <Link href="/pricing" className="hover:text-ink">الأسعار</Link>
@@ -75,6 +76,7 @@ function NavLinks({ uid }: { uid?: string }) {
   return (
     <>
       <Link className={c} href="/concours">المباريات</Link>
+      <Link className={c} href="/training">التدريب</Link>
       <Link className={c} href="/ministries">الوزارات</Link>
       <Link className={c} href="/lessons">الدروس</Link>
       <Link className={c} href="/pricing">الأسعار</Link>

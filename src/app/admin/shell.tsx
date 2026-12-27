@@ -2,6 +2,7 @@
 
 import { BrandMark } from "~/components/brand-mark";
 import {
+  Medal,
   BookOpen,
   CalendarCheck,
   Newspaper,
@@ -38,6 +39,7 @@ const NAV = [
   { section: "المحتوى" },
   { href: "/admin/concours", label: "المباريات", icon: CalendarCheck },
   { href: "/admin/annonces", label: "إعلانات البوابة", icon: Newspaper },
+  { href: "/admin/training", label: "التدريب", icon: Medal },
   { href: "/admin/ministries", label: "الوزارات", icon: Building2 },
   { href: "/admin/grades", label: "الدرجات", icon: GraduationCap },
   { href: "/admin/categories", label: "التخصصات", icon: FolderTree },

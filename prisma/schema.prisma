@@ -1,366 +1,496 @@
 generator client {
-    provider = "prisma-client-js"
-    output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    // PostgreSQL (Neon in production; a separate Neon branch or database for development)
-    provider = "postgresql"
-    url       = env("DATABASE_URL") // pooled: used by the app
-    directUrl = env("DATABASE_URL_UNPOOLED") // direct: used by prisma db push / migrate
+  // PostgreSQL (Neon in production; a separate Neon branch or database for development)
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled: used by the app
+  directUrl = env("DATABASE_URL_UNPOOLED") // direct: used by prisma db push / migrate
 }
 
 // Roles: "STUDENT" | "ADMIN"
 model User {
-    id            String           @id @default(cuid())
-    name          String?
-    email         String           @unique
-    phone         String?
-    passwordHash  String
-    role          String           @default("STUDENT")
-    banned        Boolean          @default(false)
-    createdAt     DateTime         @default(now())
-    lastSeenAt    DateTime?
-    subscriptions Subscription[]
-    attempts      Attempt[]
-    redeemedCodes ActivationCode[]
-    payments      PaymentRequest[]
-    events        Event[]
-    // "Mon concours": the exam the student prepares and its date
-    goalDate       DateTime?
-    goalCategoryId String?
-    goalCategory   Category?      @relation("GoalCategory", fields: [goalCategoryId], references: [id], onDelete: SetNull)
-    reviewItems    ReviewItem[]
-    studyDays      StudyDay[]
-    dailyAnswers   DailyAnswer[]
-    // Eligibility profile (concours finder) and followed concours
-    eligLevel        String?
-    eligField        String?
-    birthYear        Int?
-    followedConcours Concours[] @relation("FollowedConcours")
+  id               String           @id @default(cuid())
+  name             String?
+  email            String           @unique
+  phone            String?
+  passwordHash     String
+  role             String           @default("STUDENT")
+  banned           Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  lastSeenAt       DateTime?
+  subscriptions    Subscription[]
+  attempts         Attempt[]
+  redeemedCodes    ActivationCode[]
+  payments         PaymentRequest[]
+  events           Event[]
+  // "Mon concours": the exam the student prepares and its date
+  goalDate         DateTime?
+  goalCategoryId   String?
+  goalCategory     Category?        @relation("GoalCategory", fields: [goalCategoryId], references: [id], onDelete: SetNull)
+  reviewItems      ReviewItem[]
+  studyDays        StudyDay[]
+  dailyAnswers     DailyAnswer[]
+  // Eligibility profile (concours finder) and followed concours
+  eligLevel        String?
+  eligField        String?
+  birthYear        Int?
+  followedConcours Concours[]       @relation("FollowedConcours")
+  // Phase 2: full mock exams, national mock, written tests, revision plan
+  mockAttempts     MockAttempt[]
+  mockSessions     MockSession[]    @relation("MockRegistrations")
+  writtenAttempts  WrittenAttempt[]
+  planChecks       PlanCheck[]
 }
 
 // A ministry that organises competitive exams, e.g. Ministry of Economy and Finance
 model Ministry {
-    id          String     @id @default(cuid())
-    slug        String     @unique
-    name        String
-    shortName   String     @default("")
-    description String     @default("")
-    posts       String     @default("") // Typical posts recruited, shown on cards
-    icon        String     @default("landmark")
-    logo        String     @default("") // path under /public, e.g. /logos/finances.png; falls back to icon
-    benefits    String     @default("") // bonuses and social benefits, one item per line
-    order       Int        @default(0)
-    published   Boolean    @default(true)
-    createdAt   DateTime   @default(now())
-    filieres    Category[]
-    concours    Concours[]
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  shortName     String         @default("")
+  description   String         @default("")
+  posts         String         @default("") // Typical posts recruited, shown on cards
+  icon          String         @default("landmark")
+  logo          String         @default("") // path under /public, e.g. /logos/finances.png; falls back to icon
+  benefits      String         @default("") // bonuses and social benefits, one item per line
+  order         Int            @default(0)
+  published     Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  filieres      Category[]
+  concours      Concours[]
+  writtenTasks  WrittenTask[]
+  oralQuestions OralQuestion[]
 }
 
 // A grade / corps targeted by a competition, e.g. "Technicien 3ème grade" or "Ingénieur d'État"
 model Grade {
-    id          String     @id @default(cuid())
-    slug        String     @unique
-    name        String
-    shortName   String     @default("")
-    scale       String     @default("") // e.g. "السلم 9"
-    diploma     String     @default("") // typical diploma required
-    salaryMin   Int        @default(0) // estimated net monthly salary (MAD) at the 1st échelon; 0 = unknown
-    salaryMax   Int        @default(0) // estimated net at the top échelon of the grade; 0 = unknown
-    salaryNote  String     @default("")
-    description String     @default("")
-    icon        String     @default("book")
-    order       Int        @default(0)
-    published   Boolean    @default(true)
-    specialties Category[]
-    concours    Concours[]
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  shortName   String     @default("")
+  scale       String     @default("") // e.g. "السلم 9"
+  diploma     String     @default("") // typical diploma required
+  salaryMin   Int        @default(0) // estimated net monthly salary (MAD) at the 1st échelon; 0 = unknown
+  salaryMax   Int        @default(0) // estimated net at the top échelon of the grade; 0 = unknown
+  salaryNote  String     @default("")
+  description String     @default("")
+  icon        String     @default("book")
+  order       Int        @default(0)
+  published   Boolean    @default(true)
+  specialties Category[]
+  concours    Concours[]
 }
 
 // A filière (field of study) accepted by a ministry's competition, e.g. "IT" at the Ministry of Interior
 model Category {
-    id          String   @id @default(cuid())
-    slug        String   @unique
-    name        String
-    description String   @default("")
-    targets     String   @default("") // Which public-service posts this prepares for
-    salaryNote  String   @default("") // specialty-specific pay detail, shown under the grade range
-    icon        String   @default("book") // lucide icon key, see src/lib/icons.tsx
-    order       Int      @default(0)
-    published   Boolean  @default(true)
-    createdAt   DateTime @default(now())
-    ministryId  String
-    ministry    Ministry @relation(fields: [ministryId], references: [id], onDelete: Cascade)
-    gradeId     String
-    grade       Grade    @relation(fields: [gradeId], references: [id], onDelete: Restrict)
-    exams       Exam[]
-    lessons     Lesson[]
-    goalUsers   User[]   @relation("GoalCategory")
-    concours    Concours[] @relation("ConcoursSpecialties")
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  description  String        @default("")
+  targets      String        @default("") // Which public-service posts this prepares for
+  salaryNote   String        @default("") // specialty-specific pay detail, shown under the grade range
+  icon         String        @default("book") // lucide icon key, see src/lib/icons.tsx
+  order        Int           @default(0)
+  published    Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  ministryId   String
+  ministry     Ministry      @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+  gradeId      String
+  grade        Grade         @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  exams        Exam[]
+  lessons      Lesson[]
+  goalUsers    User[]        @relation("GoalCategory")
+  concours     Concours[]    @relation("ConcoursSpecialties")
+  mockAttempts MockAttempt[]
+  mockSessions MockSession[] @relation("MockSessionSpecialties")
+  writtenTasks WrittenTask[]
 
-    @@index([ministryId])
-    @@index([gradeId])
+  @@index([ministryId])
+  @@index([gradeId])
 }
 
 model Exam {
-    id          String     @id @default(cuid())
-    title       String
-    description String     @default("")
-    lang        String     @default("ar") // "ar" | "fr"
-    durationMin Int        @default(10)
-    perAttempt  Int        @default(0) // questions drawn at random per attempt; 0 = automatic
-    isCommon    Boolean    @default(false) // general test shared by every specialty, listed apart
-    isFree      Boolean    @default(false)
-    published   Boolean    @default(true)
-    order       Int        @default(0)
-    categoryId  String
-    category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-    questions   Question[]
-    attempts    Attempt[]
-    createdAt   DateTime   @default(now())
-    updatedAt   DateTime   @updatedAt
+  id          String     @id @default(cuid())
+  title       String
+  description String     @default("")
+  lang        String     @default("ar") // "ar" | "fr"
+  durationMin Int        @default(10)
+  perAttempt  Int        @default(0) // questions drawn at random per attempt; 0 = automatic
+  isCommon    Boolean    @default(false) // general test shared by every specialty, listed apart
+  isFree      Boolean    @default(false)
+  published   Boolean    @default(true)
+  order       Int        @default(0)
+  categoryId  String
+  category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  attempts    Attempt[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
-    @@index([categoryId])
+  @@index([categoryId])
 }
 
 model Question {
-    id          String @id @default(cuid())
-    examId      String
-    exam        Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
-    text        String
-    options     String // JSON array of strings
-    answer      Int // index of the correct option
-    explanation String @default("")
-    order       Int    @default(0)
-    reviewItems  ReviewItem[]
-    dailyAnswers DailyAnswer[]
+  id           String        @id @default(cuid())
+  examId       String
+  exam         Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  text         String
+  options      String // JSON array of strings
+  answer       Int // index of the correct option
+  explanation  String        @default("")
+  order        Int           @default(0)
+  reviewItems  ReviewItem[]
+  dailyAnswers DailyAnswer[]
 
-    @@index([examId])
+  @@index([examId])
 }
 
 model Lesson {
-    id         String   @id @default(cuid())
-    title      String
-    lang       String   @default("ar")
-    content    String // one key point per line
-    isFree     Boolean  @default(false)
-    published  Boolean  @default(true)
-    order      Int      @default(0)
-    categoryId String
-    category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-    createdAt  DateTime @default(now())
-    updatedAt  DateTime @updatedAt
+  id         String   @id @default(cuid())
+  title      String
+  lang       String   @default("ar")
+  content    String // one key point per line
+  isFree     Boolean  @default(false)
+  published  Boolean  @default(true)
+  order      Int      @default(0)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-    @@index([categoryId])
+  @@index([categoryId])
 }
 
 model Attempt {
-    id        String   @id @default(cuid())
-    userId    String
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    examId    String
-    exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
-    mode      String // "practice" | "timed"
-    answers   String // JSON array of (number | null)
-    correct   Int
-    total     Int
-    score     Float // out of 20
-    createdAt DateTime @default(now())
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  mode      String // "practice" | "timed"
+  answers   String // JSON array of (number | null)
+  correct   Int
+  total     Int
+  score     Float // out of 20
+  createdAt DateTime @default(now())
 
-    @@index([userId])
-    @@index([examId])
+  @@index([userId])
+  @@index([examId])
 }
 
 model Plan {
-    id            String           @id @default(cuid())
-    name          String
-    priceMad      Int
-    durationDays  Int
-    features      String           @default("") // one per line
-    highlighted   Boolean          @default(false)
-    active        Boolean          @default(true)
-    order         Int              @default(0)
-    subscriptions Subscription[]
-    codes         ActivationCode[]
-    payments      PaymentRequest[]
+  id            String           @id @default(cuid())
+  name          String
+  priceMad      Int
+  durationDays  Int
+  features      String           @default("") // one per line
+  highlighted   Boolean          @default(false)
+  active        Boolean          @default(true)
+  order         Int              @default(0)
+  subscriptions Subscription[]
+  codes         ActivationCode[]
+  payments      PaymentRequest[]
 }
 
 model Subscription {
-    id        String   @id @default(cuid())
-    userId    String
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    planId    String?
-    plan      Plan?    @relation(fields: [planId], references: [id], onDelete: SetNull)
-    startsAt  DateTime @default(now())
-    endsAt    DateTime
-    source    String // "CODE" | "ADMIN"
-    revoked   Boolean  @default(false)
-    createdAt DateTime @default(now())
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId    String?
+  plan      Plan?    @relation(fields: [planId], references: [id], onDelete: SetNull)
+  startsAt  DateTime @default(now())
+  endsAt    DateTime
+  source    String // "CODE" | "ADMIN"
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
 
-    @@index([userId])
+  @@index([userId])
 }
 
 // Sold offline (bank transfer, cash agencies) or later by a payment gateway
 model ActivationCode {
-    id        String    @id @default(cuid())
-    code      String    @unique
-    planId    String
-    plan      Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
-    note      String?
-    createdAt DateTime  @default(now())
-    usedAt    DateTime?
-    usedById  String?
-    usedBy    User?     @relation(fields: [usedById], references: [id], onDelete: SetNull)
-    payment   PaymentRequest?
+  id        String          @id @default(cuid())
+  code      String          @unique
+  planId    String
+  plan      Plan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  note      String?
+  createdAt DateTime        @default(now())
+  usedAt    DateTime?
+  usedById  String?
+  usedBy    User?           @relation(fields: [usedById], references: [id], onDelete: SetNull)
+  payment   PaymentRequest?
 }
 
 // A bank-transfer payment sent by a student: the receipt waits for an admin, who approves it
 // (an activation code is generated and sent to the phone) or rejects it.
 model PaymentRequest {
-    id          String          @id @default(cuid())
-    userId      String
-    user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-    planId      String
-    plan        Plan            @relation(fields: [planId], references: [id], onDelete: Restrict)
-    amountMad   Int // price of the plan when the request was made
-    phone       String
-    payerName   String?
-    receipt     Bytes
-    receiptMime String
-    receiptName String
-    status      String          @default("PENDING") // PENDING | APPROVED | REJECTED
-    adminNote   String?
-    codeId      String?         @unique
-    code        ActivationCode? @relation(fields: [codeId], references: [id], onDelete: SetNull)
-    createdAt   DateTime        @default(now())
-    reviewedAt  DateTime?
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId      String
+  plan        Plan            @relation(fields: [planId], references: [id], onDelete: Restrict)
+  amountMad   Int // price of the plan when the request was made
+  phone       String
+  payerName   String?
+  receipt     Bytes
+  receiptMime String
+  receiptName String
+  status      String          @default("PENDING") // PENDING | APPROVED | REJECTED
+  adminNote   String?
+  codeId      String?         @unique
+  code        ActivationCode? @relation(fields: [codeId], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+  reviewedAt  DateTime?
 
-    @@index([status, createdAt])
-    @@index([userId])
+  @@index([status, createdAt])
+  @@index([userId])
 }
 
 // Small key/value store for settings editable from the admin (e.g. bank details as JSON)
 model Setting {
-    key       String   @id
-    value     String
-    updatedAt DateTime @updatedAt
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 // Anonymous product analytics for the conversion funnel. visitorId is a random id kept in a
 // first-party cookie; no IP address or user agent is stored.
 model Event {
-    id        String   @id @default(cuid())
-    type      String // "visit" | "paywall_open"
-    visitorId String
-    userId    String?
-    user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-    path      String?
-    createdAt DateTime @default(now())
+  id        String   @id @default(cuid())
+  type      String // "visit" | "paywall_open"
+  visitorId String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  path      String?
+  createdAt DateTime @default(now())
 
-    @@index([type, createdAt])
-    @@index([userId])
+  @@index([type, createdAt])
+  @@index([userId])
 }
 
 // "Mes erreurs": a missed question comes back for review (Leitner boxes 1..5) until mastered
 model ReviewItem {
-    id         String   @id @default(cuid())
-    userId     String
-    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    questionId String
-    question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-    box        Int      @default(1) // 6 = mastered
-    dueAt      DateTime @default(now())
-    wrongCount Int      @default(1)
-    createdAt  DateTime @default(now())
-    updatedAt  DateTime @updatedAt
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  box        Int      @default(1) // 6 = mastered
+  dueAt      DateTime @default(now())
+  wrongCount Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-    @@unique([userId, questionId])
-    @@index([userId, dueAt])
+  @@unique([userId, questionId])
+  @@index([userId, dueAt])
 }
 
 // One row per student and day with any study activity (exam, review, question of the day): streaks
 model StudyDay {
-    userId String
-    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-    day    String // YYYY-MM-DD, Morocco time
-    count  Int    @default(1)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String // YYYY-MM-DD, Morocco time
+  count  Int    @default(1)
 
-    @@id([userId, day])
+  @@id([userId, day])
 }
 
 // Answer to the question of the day (one per student and day)
 model DailyAnswer {
-    userId     String
-    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    day        String
-    questionId String
-    question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-    choice     Int
-    correct    Boolean
-    createdAt  DateTime @default(now())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        String
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  choice     Int
+  correct    Boolean
+  createdAt  DateTime @default(now())
 
-    @@id([userId, day])
-    @@index([day, questionId])
+  @@id([userId, day])
+  @@index([day, questionId])
 }
 
 /// A competition notice (arrete d'ouverture): dates, conditions, documents, specialties to prepare.
 model Concours {
-    id          String     @id @default(cuid())
-    slug        String     @unique
-    title       String
-    organizer   String     @default("") // body that recruits, when not the ministry itself
-    ministryId  String
-    ministry    Ministry   @relation(fields: [ministryId], references: [id], onDelete: Cascade)
-    gradeId     String?
-    grade       Grade?     @relation(fields: [gradeId], references: [id], onDelete: SetNull)
-    posts       Int        @default(0)
-    levels      String     @default("") // accepted diploma levels, comma list of keys (src/lib/concours.ts); empty = see notice
-    fields      String     @default("") // fields of study, comma list of keys; empty = any field
-    diplomas    String     @default("") // accepted diplomas as worded in the notice
-    maxAge      Int        @default(0) // 0 = no limit stated
-    deadline    DateTime? // last day to apply
-    examDate    DateTime? // written exam
-    applyUrl    String     @default("")
-    sourceUrl   String     @default("") // official notice
-    tests       String     @default("") // one test per line
-    documents   String     @default("") // one document per line
-    notes       String     @default("")
-    published   Boolean    @default(true)
-    createdAt   DateTime   @default(now())
-    updatedAt   DateTime   @updatedAt
-    specialties Category[] @relation("ConcoursSpecialties")
-    followers   User[]     @relation("FollowedConcours")
-    announcement Announcement?
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  organizer    String        @default("") // body that recruits, when not the ministry itself
+  ministryId   String
+  ministry     Ministry      @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+  gradeId      String?
+  grade        Grade?        @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  posts        Int           @default(0)
+  levels       String        @default("") // accepted diploma levels, comma list of keys (src/lib/concours.ts); empty = see notice
+  fields       String        @default("") // fields of study, comma list of keys; empty = any field
+  diplomas     String        @default("") // accepted diplomas as worded in the notice
+  maxAge       Int           @default(0) // 0 = no limit stated
+  deadline     DateTime? // last day to apply
+  examDate     DateTime? // written exam
+  applyUrl     String        @default("")
+  sourceUrl    String        @default("") // official notice
+  tests        String        @default("") // one test per line
+  documents    String        @default("") // one document per line
+  notes        String        @default("")
+  published    Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  specialties  Category[]    @relation("ConcoursSpecialties")
+  followers    User[]        @relation("FollowedConcours")
+  announcement Announcement?
 
-    @@index([ministryId])
-    @@index([examDate])
+  @@index([ministryId])
+  @@index([examDate])
 }
 
 // A notice fetched from emploi-public.ma by the admin import (or the daily cron).
 // Visible ones are listed on /concours; one can be turned into a full Concours.
 model Announcement {
-    id          String    @id @default(cuid())
-    source      String    @default("emploi-public")
-    externalId  String    @unique // the notice UUID on the source site
-    code        String    @default("") // e.g. 45402/26
-    title       String
-    grade       String    @default("")
-    specialty   String    @default("")
-    organizer   String    @default("")
-    logo        String    @default("") // absolute URL of the organizer logo
-    posts       Int       @default(0)
-    deadline    DateTime?
-    examDate    DateTime?
-    publishedAt DateTime?
-    url         String // notice page on the source site
-    applyUrl    String    @default("")
-    visible     Boolean   @default(true)
-    concoursId  String?   @unique
-    concours    Concours? @relation(fields: [concoursId], references: [id], onDelete: SetNull)
-    detailed    Boolean   @default(false) // detail page fetched (grade, specialty, publication date)
-    createdAt   DateTime  @default(now())
-    updatedAt   DateTime  @updatedAt
+  id          String    @id @default(cuid())
+  source      String    @default("emploi-public")
+  externalId  String    @unique // the notice UUID on the source site
+  code        String    @default("") // e.g. 45402/26
+  title       String
+  grade       String    @default("")
+  specialty   String    @default("")
+  organizer   String    @default("")
+  logo        String    @default("") // absolute URL of the organizer logo
+  posts       Int       @default(0)
+  deadline    DateTime?
+  examDate    DateTime?
+  publishedAt DateTime?
+  url         String // notice page on the source site
+  applyUrl    String    @default("")
+  visible     Boolean   @default(true)
+  concoursId  String?   @unique
+  concours    Concours? @relation(fields: [concoursId], references: [id], onDelete: SetNull)
+  detailed    Boolean   @default(false) // detail page fetched (grade, specialty, publication date)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-    @@index([deadline])
-    @@index([createdAt])
+  @@index([deadline])
+  @@index([createdAt])
+}
+
+// ───────────── Phase 2: preparation in real conditions ─────────────
+
+// A full mock exam (common test + specialty) drawn on the server and timed from startedAt.
+// kind: "mock" (on demand) | "national" (MockSession, same paper for everyone) | "diagnostic" (short test for the plan)
+model MockAttempt {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  sessionId   String?
+  session     MockSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  kind        String       @default("mock")
+  paper       String // JSON [{ id, part: "common" | "spec", examId }], in the order shown
+  answers     String       @default("{}") // JSON { questionId: choice }
+  durationMin Int
+  startedAt   DateTime     @default(now())
+  submittedAt DateTime?
+  correct     Int          @default(0)
+  total       Int          @default(0)
+  score       Float        @default(0) // out of 20
+  breakdown   String       @default("{}") // JSON per part and per topic (exam)
+
+  @@unique([sessionId, userId])
+  @@index([userId, startedAt])
+  @@index([sessionId, score])
+}
+
+// "Concours blanc national": everyone sits the same paper of their specialty within a time window,
+// with a national ranking published when the window closes.
+model MockSession {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  description String        @default("")
+  startsAt    DateTime
+  endsAt      DateTime
+  durationMin Int           @default(90)
+  commonCount Int           @default(20)
+  specCount   Int           @default(40)
+  isFree      Boolean       @default(true)
+  published   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  specialties Category[]    @relation("MockSessionSpecialties")
+  registrants User[]        @relation("MockRegistrations")
+  attempts    MockAttempt[]
+}
+
+// Written test (essay, case study, synthesis) with a model answer and a marking grid.
+// categoryId set = one specialty; else ministryId = every specialty of a ministry; else general.
+model WrittenTask {
+  id          String           @id @default(cuid())
+  title       String
+  kind        String           @default("essay") // essay | case | synthesis | technical
+  prompt      String // the subject, as on the exam paper
+  durationMin Int              @default(60)
+  wordsMin    Int              @default(250)
+  modelAnswer String // outline of a good answer, one point per line
+  rubric      String // JSON [{ criterion, points, hint }], points add up to 20
+  lang        String           @default("ar")
+  categoryId  String?
+  category    Category?        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  ministryId  String?
+  ministry    Ministry?        @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+  isFree      Boolean          @default(false)
+  published   Boolean          @default(true)
+  order       Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  attempts    WrittenAttempt[]
+
+  @@index([categoryId])
+  @@index([ministryId])
+}
+
+model WrittenAttempt {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId      String
+  task        WrittenTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  text        String
+  durationSec Int         @default(0)
+  selfScores  String      @default("") // JSON number[] per rubric line
+  selfScore   Float?
+  aiScore     Float?
+  aiFeedback  String      @default("") // JSON from the automatic correction
+  createdAt   DateTime    @default(now())
+
+  @@index([userId, createdAt])
+  @@index([taskId])
+}
+
+// Oral interview question. ministryId null = asked by every jury.
+model OralQuestion {
+  id         String    @id @default(cuid())
+  ministryId String?
+  ministry   Ministry? @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+  kind       String    @default("motivation") // motivation | ministry | situation | personality | technical
+  question   String
+  tips       String    @default("") // how to answer, one point per line
+  sample     String    @default("") // example of a good answer
+  order      Int       @default(0)
+  published  Boolean   @default(true)
+
+  @@index([ministryId])
+}
+
+// A task of the personalised revision plan ticked off by the student (day + task key).
+model PlanCheck {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       String // YYYY-MM-DD
+  key       String
+  createdAt DateTime @default(now())
+
+  @@id([userId, day, key])
 }

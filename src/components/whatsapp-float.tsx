@@ -8,7 +8,7 @@ export const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/IkchA82F2mFAweKqOKh
 /** Floating "join our WhatsApp group" button; kept out of the way during an exam. */
 export function WhatsAppFloat() {
   const path = usePathname();
-  if (path.startsWith("/exam/")) return null;
+  if (path.startsWith("/exam/") || path.startsWith("/training/run/") || /^\/training\/written\/[^/]+$/.test(path)) return null;
   return (
     <a
       href={WHATSAPP_GROUP_URL}

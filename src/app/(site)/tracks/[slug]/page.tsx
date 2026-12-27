@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Briefcase, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play } from "lucide-react";
+import { ArrowLeft, BookOpen, Briefcase, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Timer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -133,6 +133,10 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                 </div>
                 <p className="mt-2 line-clamp-2 font-semibold" dir="auto">{next.title}</p>
                 <ButtonLink href={`/exam/${next.id}`} className="mt-3 w-full">ابدأ الامتحان<ArrowLeft className="size-4" /></ButtonLink>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Link href={`/training/mock/${cat.slug}`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line text-sm font-medium hover:bg-subtle"><Timer className="size-4" />امتحان أبيض</Link>
+                  <Link href="/plan" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line text-sm font-medium hover:bg-subtle"><CalendarRange className="size-4" />خطة المراجعة</Link>
+                </div>
                 {uid && cat.exams.length > 0 && (
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-ok" style={{ width: `${(done / cat.exams.length) * 100}%` }} /></div>
                 )}

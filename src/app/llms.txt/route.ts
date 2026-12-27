@@ -37,6 +37,7 @@ export async function GET() {
     "## Key pages",
     `- [Home](${abs("/")}): what the platform offers, how to start for free`,
     `- [Open and upcoming concours](${abs("/concours")}): deadlines, exam dates, posts, conditions, documents, and a free eligibility test`,
+    `- [Exam-condition training](${abs("/training")}): full timed mock exams (common + specialty), a free national mock exam with national ranking, written tests (essays, case studies, administrative notes) with marking grids, oral interview preparation, and a personalised revision plan`,
     `- [All ministries](${abs("/ministries")}): every ministry, grade and specialty`,
     `- [Revision lessons](${abs("/lessons")}): summaries per specialty`,
     `- [Pricing](${abs("/pricing")}): free account (one exam and one lesson per specialty), then ${plans.map((p) => `${p.name} ${p.priceMad} MAD/${p.durationDays} days`).join(", ")}`,

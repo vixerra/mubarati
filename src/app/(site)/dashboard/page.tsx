@@ -1,6 +1,6 @@
 import {
   ArrowLeft, BadgeCheck, BookOpen, CalendarDays, CheckCircle2, ClipboardList, Crown, Flame, GraduationCap,
-  Brain, Flag, ListChecks, Lock, Medal, Play, RotateCcw, Sparkles, Star, Sun, Target, Timer, TrendingDown, TrendingUp, Trophy,
+  Brain, Flag, ListChecks, Lock, Medal, Play, RotateCcw, Sparkles, Star, Sun, Target, Timer, TrendingDown, TrendingUp, Trophy, CalendarRange, Mic,
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -229,6 +229,20 @@ export default async function Dashboard() {
         </div>
 
         <div className="mt-6"><GoalCard {...goalProps} /></div>
+
+        {/* ───────── Exam-condition training ───────── */}
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {([
+            ["/plan", "خطة المراجعة", CalendarRange],
+            [goalCat ? `/training/mock/${goalCat.slug}` : "/training", "امتحان أبيض", Timer],
+            ["/training/national", "المباراة البيضاء", Medal],
+            ["/training/oral", "الشفوي والكتابي", Mic],
+          ] as const).map(([href, label, I]) => (
+            <Link key={label} href={href} className="flex items-center gap-2 rounded-xl border border-line bg-white p-3 text-sm font-medium hover:shadow-[var(--shadow-pop)]">
+              <span className="grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-600"><I className="size-4" /></span>{label}
+            </Link>
+          ))}
+        </div>
 
         {/* ───────── My concours ───────── */}
         <Card className="mt-6 p-5 sm:p-6">

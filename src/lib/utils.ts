@@ -12,6 +12,8 @@ export const fmtMAD = (n: number) => `${numFmt.format(n)} درهم`;
 export const daysLeft = (d: Date | string) => Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000));
 
 export const scoreTone = (s: number) => (s >= 14 ? "ok" : s >= 10 ? "warn" : "bad");
+/** Text colour class for a score out of 20 */
+export const scoreText = (s: number) => ({ ok: "text-ok", warn: "text-warn", bad: "text-bad" } as const)[scoreTone(s)];
 
 export const LANG_LABEL: Record<string, string> = { ar: "بالعربية", fr: "بالفرنسية", en: "بالإنجليزية" };
 
