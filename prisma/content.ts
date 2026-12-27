@@ -22,7 +22,7 @@ import { lessonMAE, lessonSante, maeDiplo, maeDroitIntl, maeEcoIntl, santeBiomed
 import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, finIngSecu, finIngStat, lessonFinIngData, lessonFinIngEcoStat, lessonFinIngSys } from "./exams-fin-ing";
 import { indAgroEco, indMecaAuto, indMetroQualite, indMissions, lessonIndMeca, lessonIndMetro, lessonIndMinistere } from "./exams-industrie-2027";
 import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing, t4Synthese, t4TP } from "./exams-sante-tech4";
-import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info } from "./exams-real-2026";
+import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info, realFinT3Reseaux } from "./exams-real-2026";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
 
 export type FiliereDef = {
@@ -237,7 +237,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("fin-adm3-finpub", "adm3", "المالية العامة والجبايات", "calc", "قانون المالية، الميزانية، النظام الجبائي.", ["tasyir-2", fiscalite], ["tasyir-2", lessonFisc]),
       S("fin-tech3-compta", "tech3", "تدبير المقاولات - المالية - المحاسبة", "calc", "المحاسبة العامة، الجبايات (IS، IR، TVA)، التحليل المالي، الاقتصاد وقانون الأعمال. لحاملي دبلوم تقني متخصص في المحاسبة والمالية أو محاسبة الشركات أو المحاسبة والضرائب أو المحاسبة والتسيير.", [realFinT3Compta, realChuCompta, realFinT3Culture, finComptaGenerale, finFiscalite, finEcoGestion, finCultureEco, "tasyir-0", "tasyir-2"], [lessonFinCompta, "tasyir-0", "tasyir-2"], FIN_T3(320)),
       S("fin-tech3-info", "tech3", "تنمية المعلوميات", "code", "SQL المتقدم، Merise، الخوارزميات، Java، الويب. على نمط مباراة الخزينة العامة 2014.", [realFinT3Info, realFinT3Culture, finDevInfo, tsInfoMerise, finCultureEco, "info-0", "info-1"], ["info-1", "info-0"], FIN_T3(21)),
-      S("fin-tech3-res", "tech3", "شبكات المعلوميات والاتصالات", "code", "العنونة IP والشبكات الفرعية، OSI وTCP/IP، العتاد، الأمن المعلوماتي.", [finReseaux, tsReseaux, realFinT3Culture, finCultureEco, "info-2"], ["info-2"], FIN_T3(26)),
+      S("fin-tech3-res", "tech3", "شبكات المعلوميات والاتصالات", "code", "العنونة IP والشبكات الفرعية، OSI وTCP/IP، العتاد، الأمن المعلوماتي.", [realFinT3Reseaux, finReseaux, tsReseaux, realFinT3Culture, finCultureEco, "info-2"], ["info-2"], FIN_T3(26)),
       S("fin-tech3-topo", "tech3", "الطبوغرافيا", "map", "الأجهزة، التسوية، الزوايا والمقاييس، الرفع والتوقيع. لحاملي دبلوم الطبوغرافيا أو الهندسة الطبوغرافية.", [finTopo, realFinT3Culture, finCultureEco], [lessonFinTopo], FIN_T3(12)),
       S("fin-tech3-gc", "tech3", "الهندسة المدنية والبناء", "cog", "الميترية، الخرسانة، قراءة التصاميم، تتبع الأوراش.", [tsBatiment, genieCivil, realFinT3Culture, finCultureEco], [lessonGC], FIN_T3(5)),
       S("fin-tech3-sec", "tech3", "سكرتارية الإدارة", "briefcase", "المراسلات الإدارية، الأرشيف، تنظيم المكتب، المكتبيات.", [finSecretariat, realFinT3Culture, finCultureEco], [lessonFinSecretariat], FIN_T3(59)),
@@ -297,7 +297,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions], [lessonDroitAffaires, lessonIndMinistere], IND(4)),
       S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
       S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions], [lessonDroitAffaires, "qanun-0", lessonIndMinistere], IND(2)),
-      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, "info-2", indMissions], ["info-2", lessonIndMinistere], IND(4, true)),
+      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, realFinT3Reseaux, "info-2", indMissions], ["info-2", lessonIndMinistere], IND(4, true)),
       S("ind-ing-agro", "ing", "الاقتصاد الزراعي وهندسة التنمية الاقتصادية والاجتماعية", "chart", "تحليل المشاريع (VAN، TRI)، السياسات الفلاحية، التنمية البشرية، سلاسل القيمة.", [indAgroEco, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
       S("ind-adm2-metro", "adm2", "علم القياس والجودة والعلوم التحليلية", "factory", "التعيير، الارتيابات، ISO 9001 و17025، أدوات الجودة، التحاليل الكيميائية.", [indMetroQualite, adm2Audit, indMissions], [lessonIndMetro, lessonIndMinistere], IND(2)),
       S("ind-asst2-meca", "asst2", "ميكانيك السيارات أو مصلح مركبات", "wrench", "المحرك، الفرامل، الكهرباء، التشخيص والصيانة. يشترط التوفر على رخصة السياقة صنف « ب ».", [indMecaAuto, indMissions], [lessonIndMeca, lessonIndMinistere], IND(2, true)),

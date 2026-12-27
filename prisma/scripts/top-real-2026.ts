@@ -1,11 +1,12 @@
 /** One-off: put the real 2026 papers at the top of the specialties that use them. */
 import { PrismaClient } from "../../generated/prisma";
-import { realChuCompta, realFinT3Compta, realFinT3Info } from "../exams-real-2026";
+import { realChuCompta, realFinT3Compta, realFinT3Info, realFinT3Reseaux } from "../exams-real-2026";
 
 const db = new PrismaClient();
 const TOP: Record<string, string[]> = {
   "fin-tech3-compta": [realFinT3Compta.title, realChuCompta.title],
   "fin-tech3-info": [realFinT3Info.title],
+  "fin-tech3-res": [realFinT3Reseaux.title],
   "sante-adm3": [realChuCompta.title],
 };
 
