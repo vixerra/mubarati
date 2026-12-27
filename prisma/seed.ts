@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { PrismaClient } from "../generated/prisma";
 
 import { GRADES, MINISTRIES, type ExamDef, type LessonDef } from "./content";
+import { GRADE_PAY, ministryBenefits } from "./pay";
 import { EXTRA_LESSONS } from "./lessons";
 
 const db = new PrismaClient();
@@ -44,7 +45,7 @@ async function main() {
 
   const gradeIds: Record<string, string> = {};
   for (const [gi, g] of GRADES.entries()) {
-    const row = await db.grade.upsert({ where: { slug: g.slug }, update: {}, create: { ...g, order: gi } });
+    const row = await db.grade.upsert({ where: { slug: g.slug }, update: {}, create: { ...g, ...GRADE_PAY[g.slug], order: gi } });
     gradeIds[g.slug] = row.id;
   }
 
@@ -55,7 +56,7 @@ async function main() {
   for (const [mi, m] of MINISTRIES.entries()) {
     const ministry =
       (await db.ministry.findUnique({ where: { slug: m.slug } })) ??
-      (await db.ministry.create({ data: { slug: m.slug, name: m.name, shortName: m.shortName, icon: m.icon, description: m.description, posts: m.posts, order: mi } }));
+      (await db.ministry.create({ data: { slug: m.slug, name: m.name, shortName: m.shortName, icon: m.icon, description: m.description, posts: m.posts, benefits: ministryBenefits(m.slug), order: mi } }));
     for (const [fi, f] of m.filieres.entries()) {
       const exams = f.exams.map((e) => (typeof e === "string" ? fromBank("exams", e) : e) as ExamDef);
       const lessons = f.lessons.map((l) => (typeof l === "string" ? fromBank("lessons", l) : l) as LessonDef);

@@ -70,6 +70,7 @@ function MinistryModal({ min, onClose }: { min: Partial<Min>; onClose: () => voi
     shortName: min.shortName ?? "",
     slug: min.slug ?? "",
     posts: min.posts ?? "",
+    benefits: min.benefits ?? "",
     description: min.description ?? "",
     icon: min.icon ?? "landmark",
     logo: min.logo ?? "",
@@ -96,6 +97,7 @@ function MinistryModal({ min, onClose }: { min: Partial<Min>; onClose: () => voi
         </div>
         <Field label="المناصب" hint="افصل بينها بفاصلة عربية «،»"><Input id="min-posts" value={f.posts} onChange={(e) => setF({ ...f, posts: e.target.value })} /></Field>
         <Field label="وصف قصير"><Textarea id="min-desc" rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <Field label="المنح والامتيازات الاجتماعية" hint="عنصر واحد في كل سطر؛ تظهر في صفحة الوزارة وصفحات تخصصاتها"><Textarea id="min-benefits" rows={5} value={f.benefits} onChange={(e) => setF({ ...f, benefits: e.target.value })} /></Field>
         <div>
           <p className="mb-2 text-sm font-medium">الشعار</p>
           <div className="flex items-center gap-3">

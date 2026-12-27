@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MinistryMark } from "~/components/ministry-mark";
+import { BenefitsList, PAY_DISCLAIMER, SalaryChip } from "~/components/pay";
 import { specialtyInclude, toCard } from "~/components/specialty-card";
 import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
@@ -76,6 +77,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
             <p className="font-semibold">{grade.name}</p>
             <p className="flex items-center gap-1.5 text-muted"><GraduationCap className="size-4" />{grade.diploma}</p>
             <p className="text-muted">{grade.scale}</p>
+            <SalaryChip min={grade.salaryMin} max={grade.salaryMax} />
             {notice && <p className="basis-full text-muted">{notice}</p>}
           </div>
 
@@ -102,9 +104,15 @@ export default async function MinistryPage({ params, searchParams }: { params: P
             })}
           </div>
 
+          {m.benefits && (
+            <div className="mt-8 max-w-3xl">
+              <BenefitsList text={m.benefits} title={`المنح والامتيازات في ${m.shortName || m.name}`} />
+            </div>
+          )}
+
           <p className="mt-8 flex items-start gap-2 text-sm text-muted">
             <Info className="mt-0.5 size-4 shrink-0" />
-            مبنية على آخر إعلانات المباريات، وقد تتغير. تحقق دائما من شروط المشاركة في الإعلان الرسمي.
+            مبنية على آخر إعلانات المباريات، وقد تتغير. تحقق دائما من شروط المشاركة في الإعلان الرسمي. {grade.salaryMin ? PAY_DISCLAIMER : ""}
           </p>
         </div>
       )}

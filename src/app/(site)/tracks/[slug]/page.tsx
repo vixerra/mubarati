@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { lessonStats } from "~/components/lesson-body";
+import { BenefitsList, SalaryCard, salaryLabel } from "~/components/pay";
 import { Badge, ButtonLink } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
 import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
@@ -71,6 +72,11 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
               <div className="min-w-0">
                 <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{cat.name}</h1>
                 <p className="mt-1.5 text-muted">{cat.description}</p>
+                {cat.grade.salaryMin > 0 && (
+                  <Link href={`/tracks/${cat.slug}?tab=concours`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3 py-1 text-xs font-semibold text-ok hover:underline">
+                    الأجر الصافي التقديري: {salaryLabel(cat.grade.salaryMin, cat.grade.salaryMax)} شهريا
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -170,6 +176,8 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             <Fact icon={<GraduationCap className="size-4" />} label="الشهادة المطلوبة" value={cat.grade.diploma} />
             {cat.grade.description && <Fact icon={<Info className="size-4" />} label="الاختبارات" value={cat.grade.description} />}
             <Fact icon={<Landmark className="size-4" />} label="الإدارة" value={cat.ministry.name} />
+            <SalaryCard min={cat.grade.salaryMin} max={cat.grade.salaryMax} notes={[cat.grade.salaryNote, cat.salaryNote]} />
+            <BenefitsList text={cat.ministry.benefits} title={`المنح والامتيازات في ${cat.ministry.shortName || cat.ministry.name}`} />
             <p className="mt-2 flex items-start gap-2 rounded-2xl bg-warn-soft p-4 text-sm leading-relaxed">
               <Info className="mt-0.5 size-4 shrink-0 text-warn" />
               المعلومات مبنية على آخر الإعلانات المنشورة، وقد تتغير من دورة إلى أخرى. تحقق من الإعلان الرسمي على بوابة التشغيل العمومي قبل الترشح.

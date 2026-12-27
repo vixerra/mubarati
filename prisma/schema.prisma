@@ -45,6 +45,7 @@ model Ministry {
     posts       String     @default("") // Typical posts recruited, shown on cards
     icon        String     @default("landmark")
     logo        String     @default("") // path under /public, e.g. /logos/finances.png; falls back to icon
+    benefits    String     @default("") // bonuses and social benefits, one item per line
     order       Int        @default(0)
     published   Boolean    @default(true)
     createdAt   DateTime   @default(now())
@@ -59,6 +60,9 @@ model Grade {
     shortName   String     @default("")
     scale       String     @default("") // e.g. "السلم 9"
     diploma     String     @default("") // typical diploma required
+    salaryMin   Int        @default(0) // estimated net monthly salary (MAD) at the 1st échelon; 0 = unknown
+    salaryMax   Int        @default(0) // estimated net at the top échelon of the grade; 0 = unknown
+    salaryNote  String     @default("")
     description String     @default("")
     icon        String     @default("book")
     order       Int        @default(0)
@@ -73,6 +77,7 @@ model Category {
     name        String
     description String   @default("")
     targets     String   @default("") // Which public-service posts this prepares for
+    salaryNote  String   @default("") // specialty-specific pay detail, shown under the grade range
     icon        String   @default("book") // lucide icon key, see src/lib/icons.tsx
     order       Int      @default(0)
     published   Boolean  @default(true)

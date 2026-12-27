@@ -70,6 +70,7 @@ function CategoryModal({ cat, onClose }: { cat: Partial<Cat>; onClose: () => voi
     name: cat.name ?? "",
     slug: cat.slug ?? "",
     targets: cat.targets ?? "",
+    salaryNote: cat.salaryNote ?? "",
     description: cat.description ?? "",
     icon: cat.icon ?? "book",
     order: String(cat.order ?? 0),
@@ -105,6 +106,7 @@ function CategoryModal({ cat, onClose }: { cat: Partial<Cat>; onClose: () => voi
           <Field label="الترتيب"><Input id="cat-order" type="number" value={f.order} onChange={(e) => setF({ ...f, order: e.target.value })} dir="ltr" /></Field>
         </div>
         <Field label="المناصب المستهدفة" hint="تظهر تحت اسم الشعبة"><Input id="cat-targets" value={f.targets} onChange={(e) => setF({ ...f, targets: e.target.value })} /></Field>
+        <Field label="ملاحظة على الأجر خاصة بهذا التخصص" hint="اختيارية؛ الأجر نفسه يأتي من الدرجة"><Input id="cat-snote" value={f.salaryNote} onChange={(e) => setF({ ...f, salaryNote: e.target.value })} /></Field>
         <Field label="وصف قصير"><Textarea id="cat-desc" rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div>
           <p className="mb-2 text-sm font-medium">الأيقونة</p>

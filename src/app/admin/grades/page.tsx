@@ -70,6 +70,9 @@ function GradeModal({ grade, onClose }: { grade: Partial<Gr>; onClose: () => voi
     slug: grade.slug ?? "",
     scale: grade.scale ?? "",
     diploma: grade.diploma ?? "",
+    salaryMin: String(grade.salaryMin ?? 0),
+    salaryMax: String(grade.salaryMax ?? 0),
+    salaryNote: grade.salaryNote ?? "",
     description: grade.description ?? "",
     icon: grade.icon ?? "wrench",
     order: String(grade.order ?? 0),
@@ -84,7 +87,7 @@ function GradeModal({ grade, onClose }: { grade: Partial<Gr>; onClose: () => voi
       open
       onClose={onClose}
       title={grade.id ? "تعديل الدرجة" : "درجة جديدة"}
-      footer={<><Button variant="ghost" onClick={onClose}>إلغاء</Button><Button disabled={save.isPending} onClick={() => save.mutate({ id: grade.id, ...f, order: Number(f.order) })}>حفظ</Button></>}
+      footer={<><Button variant="ghost" onClick={onClose}>إلغاء</Button><Button disabled={save.isPending} onClick={() => save.mutate({ id: grade.id, ...f, order: Number(f.order), salaryMin: Number(f.salaryMin) || 0, salaryMax: Number(f.salaryMax) || 0 })}>حفظ</Button></>}
     >
       <div className="grid gap-4">
         <Field label="الاسم الكامل"><Input id="gr-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="تقني من الدرجة الثالثة" /></Field>
@@ -97,6 +100,11 @@ function GradeModal({ grade, onClose }: { grade: Partial<Gr>; onClose: () => voi
           <Field label="السلم"><Input id="gr-scale" value={f.scale} onChange={(e) => setF({ ...f, scale: e.target.value })} placeholder="السلم 9" /></Field>
           <Field label="الشهادة المطلوبة غالبا"><Input id="gr-dip" value={f.diploma} onChange={(e) => setF({ ...f, diploma: e.target.value })} /></Field>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="الأجر الصافي: الرتبة الأولى (درهم)" hint="0 = غير معروف"><Input id="gr-smin" type="number" value={f.salaryMin} onChange={(e) => setF({ ...f, salaryMin: e.target.value })} dir="ltr" /></Field>
+          <Field label="الأجر الصافي: آخر رتبة (درهم)"><Input id="gr-smax" type="number" value={f.salaryMax} onChange={(e) => setF({ ...f, salaryMax: e.target.value })} dir="ltr" /></Field>
+        </div>
+        <Field label="ملاحظة على الأجر" hint="اختيارية، تظهر تحت الأجر في صفحة التخصص"><Input id="gr-snote" value={f.salaryNote} onChange={(e) => setF({ ...f, salaryNote: e.target.value })} /></Field>
         <Field label="وصف قصير"><Textarea id="gr-desc" rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div>
           <p className="mb-2 text-sm font-medium">الأيقونة</p>
