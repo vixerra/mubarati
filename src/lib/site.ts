@@ -1,5 +1,6 @@
 /** Public identity of the site, used for SEO (metadata, sitemap, structured data, llms.txt). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mubarati.com").replace(/\/$/, "");
+// The live site answers on www (the bare domain redirects there), so URLs given to search engines use www
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mubarati.com").replace(/\/$/, "");
 export const SITE_NAME = "مباراتي";
 export const SITE_NAME_LATIN = "Mubarati";
 export const SITE_TITLE = "مباراتي — التحضير لمباريات الوظيفة العمومية بالمغرب";
