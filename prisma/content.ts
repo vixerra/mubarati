@@ -20,6 +20,8 @@ import { finComptaGenerale, finCultureEco, finDevInfo, finEcoGestion, finFiscali
 import { adm2Audit, adm2RH, droitAffaires, ingCyberIA, ingIndusLog, ingSIGStats, justiceQCM, lessonAudit, lessonCyber, lessonDroitAffaires, tech3Commerce } from "./exams-emploi-public";
 import { lessonMAE, lessonSante, maeDiplo, maeDroitIntl, maeEcoIntl, santeBiomed, santeManagement, santeSysteme } from "./exams-mae-sante";
 import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, finIngSecu, finIngStat, lessonFinIngData, lessonFinIngEcoStat, lessonFinIngSys } from "./exams-fin-ing";
+import { indAgroEco, indMecaAuto, indMetroQualite, indMissions, lessonIndMeca, lessonIndMetro, lessonIndMinistere } from "./exams-industrie-2027";
+import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing, t4Synthese, t4TP } from "./exams-sante-tech4";
 import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info } from "./exams-real-2026";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
 
@@ -188,6 +190,8 @@ const lessonJustice: LessonDef = {
 export type GradeDef = { slug: string; name: string; shortName: string; scale: string; diploma: string; description: string; icon: string };
 
 export const GRADES: GradeDef[] = [
+  { slug: "asst2", name: "مساعد تقني من الدرجة الثانية", shortName: "مساعد تقني د2", scale: "التأهيل المهني", diploma: "دبلوم التأهيل المهني في التخصص", description: "اختبار كتابي في التخصص، ثم شفوي أو تطبيقي.", icon: "wrench" },
+  { slug: "tech4", name: "تقني من الدرجة الرابعة", shortName: "تقني د4", scale: "السلم 8", diploma: "دبلوم تقني (التكوين المهني) أو ما يعادله", description: "اختبار في التخصص، واختبار عام في التلخيص والترجمة.", icon: "wrench" },
   { slug: "tech3", name: "تقني من الدرجة الثالثة", shortName: "تقني د3", scale: "السلم 9", diploma: "دبلوم تقني متخصص، DUT، BTS (باك+2)", description: "أكثر المباريات عددا: اختبار عام واختبار في التخصص.", icon: "wrench" },
   { slug: "tech2", name: "تقني من الدرجة الثانية", shortName: "تقني د2", scale: "السلم 10", diploma: "حسب الإعلان، غالبا إجازة مهنية أو ما يعادلها", description: "مستوى أعلى في التخصص التقني.", icon: "wrench" },
   { slug: "tech1", name: "تقني من الدرجة الأولى", shortName: "تقني د1", scale: "السلم 11", diploma: "حسب الإعلان", description: "أعلى درجات التقنيين، أسئلة قريبة من مستوى المهندسين.", icon: "wrench" },
@@ -209,7 +213,7 @@ const S = (slug: string, grade: string, name: string, icon: string, description:
 
 /** Notice of the concours « Techniciens des finances 3e grade », exam on 27 December 2026 */
 /** Ministry of Industry & Commerce: 5 concours on 21 March 2027 (arrêté on emploi-public.ma) */
-const IND = (posts: number, tech = false) => `مباراة 21 مارس 2027 · ${posts} ${posts > 2 ? "مناصب" : "منصب"} · اختبار كتابي ${tech ? "في التخصص (3 ساعات، المعامل 3)" : "سؤال عام أو QCM (3 ساعات، المعامل 4)"} · 12/20 على الأقل للشفوي`;
+const IND = (posts: number, tech = false) => `مباراة 21 مارس 2027 · ${posts === 1 ? "منصب واحد" : posts === 2 ? "منصبان" : `${posts} ${posts <= 10 ? "مناصب" : "منصبا"}`} · اختبار كتابي ${tech ? "في التخصص (3 ساعات، المعامل 3)" : "سؤال عام أو QCM (3 ساعات، المعامل 4)"} · 12/20 على الأقل للشفوي`;
 /** Ministry of Housing & Urban planning: concours on 3 January 2027 */
 const HAB = (posts: number, n: number) => `مباراة 3 يناير 2027 · ${posts} منصبا موزعة على ${n} تخصصات · تحقق من الإعلان الرسمي لتفاصيل الاختبار`;
 /** Foreign affairs: 2026 session (40 secrétaires, 25 conseillers) */
@@ -217,6 +221,7 @@ const MAE = (posts: number) => `آخر دورة: ${posts} منصبا (2026) · �
 /** Health: recurring concours; specialties of the latest notices */
 const SANTE = (what: string) => `${what} · 12/20 على الأقل في الكتابي للمرور إلى الشفوي · تحقق من الإعلان الرسمي`;
 const FIN_ING = (posts: number) => `آخر مباراة: 20 شتنبر 2026 · ${posts} منصبا · اختبار كتابي QCM أو سؤال عام (3 ساعات، المعامل 2) · شفوي و/أو تطبيقي 15–30 د (المعامل 2) · 12/20 على الأقل للشفوي`;
+const SANTE_T4 = (posts: number) => `مباراة 28 مارس 2027 · ${posts} منصبا · اختبار في التخصص (3 ساعات، المعامل 3) · اختبار عام: تلخيص نص والتعليق عليه وترجمة الملخص (3 ساعات، المعامل 2) · شفوي 15 د على الأقل (المعامل 2) · 12/20 على الأقل للشفوي · التسجيل قبل 12 مارس 2027`;
 const FIN_T3 = (posts: number) => `مباراة 27 دجنبر 2026 · ${posts} منصبا · اختبار كتابي QCM (ساعتان، المعامل 2) · 12/20 على الأقل للشفوي`;
 
 export const MINISTRIES: MinistryDef[] = [
@@ -283,17 +288,20 @@ export const MINISTRIES: MinistryDef[] = [
     shortName: "الصناعة",
     icon: "factory",
     description: "وزارة الصناعة والتجارة والاستثمار والإدماج الاقتصادي: مهندسون، متصرفون، تقنيون.",
-    posts: "مهندس دولة، متصرف د2 ود3، تقني د3",
+    posts: "مهندس دولة، متصرف د2 ود3، تقني د3، مساعد تقني د2",
     filieres: [
-      S("ind-ing-cyber", "ing", "الأمن السيبراني والذكاء الاصطناعي", "code", "مبادئ الأمن، التشفير، الهجمات، التعلم الآلي.", [ingCyberIA, ingSI, finReseaux], [lessonCyber], IND(2)),
-      S("ind-ing-indus", "ing", "الهندسة الصناعية واللوجستيك", "cog", "Lean، الجودة، تدبير المخزون، سلاسل الإمداد.", [ingIndusLog, adm2Audit], [], IND(9)),
-      S("ind-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil, "ing-1"], [lessonGC, "ing-1"], IND(1)),
-      S("ind-adm2-audit", "adm2", "التدقيق ومراقبة التسيير والتدبير المالي", "chart", "المراقبة الداخلية، عتبة المردودية، الانحرافات، التحليل المالي.", [adm2Audit, finComptaGenerale, finFiscalite], [lessonAudit, lessonFinCompta], IND(6)),
-      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion], [lessonDroitAffaires], IND(4)),
-      S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion], [], IND(1)),
-      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0"], [lessonDroitAffaires, "qanun-0"], IND(2)),
-      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, "info-2"], ["info-2"], IND(4, true)),
-      S("ind-tech3-com", "tech3", "التجارة", "chart", "التقنيات التجارية، الهوامش، التسويق، حماية المستهلك.", [tech3Commerce, finEcoGestion], [], IND(1, true)),
+      S("ind-ing-cyber", "ing", "الأمن السيبراني والذكاء الاصطناعي", "code", "مبادئ الأمن، التشفير، الهجمات، التعلم الآلي.", [ingCyberIA, ingSI, finReseaux, indMissions], [lessonCyber, lessonIndMinistere], IND(2)),
+      S("ind-ing-indus", "ing", "الهندسة الصناعية واللوجستيك", "cog", "Lean، الجودة، تدبير المخزون، سلاسل الإمداد.", [ingIndusLog, adm2Audit, indMissions], [lessonIndMinistere], IND(9)),
+      S("ind-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil, "ing-1", indMissions], [lessonGC, "ing-1", lessonIndMinistere], IND(1)),
+      S("ind-adm2-audit", "adm2", "التدقيق ومراقبة التسيير والتدبير المالي", "chart", "المراقبة الداخلية، عتبة المردودية، الانحرافات، التحليل المالي.", [adm2Audit, finComptaGenerale, finFiscalite, indMissions], [lessonAudit, lessonFinCompta, lessonIndMinistere], IND(6)),
+      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions], [lessonDroitAffaires, lessonIndMinistere], IND(4)),
+      S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
+      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions], [lessonDroitAffaires, "qanun-0", lessonIndMinistere], IND(2)),
+      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, "info-2", indMissions], ["info-2", lessonIndMinistere], IND(4, true)),
+      S("ind-ing-agro", "ing", "الاقتصاد الزراعي وهندسة التنمية الاقتصادية والاجتماعية", "chart", "تحليل المشاريع (VAN، TRI)، السياسات الفلاحية، التنمية البشرية، سلاسل القيمة.", [indAgroEco, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
+      S("ind-adm2-metro", "adm2", "علم القياس والجودة والعلوم التحليلية", "factory", "التعيير، الارتيابات، ISO 9001 و17025، أدوات الجودة، التحاليل الكيميائية.", [indMetroQualite, adm2Audit, indMissions], [lessonIndMetro, lessonIndMinistere], IND(2)),
+      S("ind-asst2-meca", "asst2", "ميكانيك السيارات أو مصلح مركبات", "wrench", "المحرك، الفرامل، الكهرباء، التشخيص والصيانة. يشترط التوفر على رخصة السياقة صنف « ب ».", [indMecaAuto, indMissions], [lessonIndMeca, lessonIndMinistere], IND(2, true)),
+      S("ind-tech3-com", "tech3", "التجارة", "chart", "التقنيات التجارية، الهوامش، التسويق، حماية المستهلك.", [tech3Commerce, finEcoGestion, indMissions], [lessonIndMinistere], IND(1, true)),
     ],
   },
   {
@@ -337,6 +345,10 @@ export const MINISTRIES: MinistryDef[] = [
     description: "المباريات الإدارية والتقنية: تقنيون، متصرفون، مهندسون (دون مباريات الأطباء والممرضين).",
     posts: "تقني د3، متصرف د2 ود3، مهندس دولة",
     filieres: [
+      S("sante-tech4-compta", "tech4", "المحاسبة", "calc", "المحاسبة العامة: العمليات الجارية، الأداءات، الأجور، الاهتلاكات والجرد.", [t4Compta, realChuCompta, t4Synthese, santeSysteme], [lessonFinCompta, lessonT4Synthese, lessonSante], SANTE_T4(30)),
+      S("sante-tech4-gestinfo", "tech4", "التسيير المعلوماتي", "code", "المكتبيات (Excel، Word، Access)، قواعد المعطيات وSQL، برانم التدبير، الشبكات والأمن.", [t4GestInfo, tsInfoMerise, t4Synthese, santeSysteme], ["info-1", lessonT4Synthese, lessonSante], SANTE_T4(30)),
+      S("sante-tech4-tp", "tech4", "الأشغال العمومية", "building", "الطرق، الحفريات، الخرسانة، الطبوغرافيا، المتري وتتبع الأوراش.", [t4TP, genieCivil, t4Synthese, santeSysteme], [lessonT4Synthese, lessonSante], SANTE_T4(5)),
+      S("sante-tech4-mkt", "tech4", "التسويق", "chart", "المزيج التسويقي، دراسات السوق، التواصل والتسويق الاجتماعي في الصحة.", [t4Marketing, t4Synthese, santeSysteme], [lessonT4Marketing, lessonT4Synthese, lessonSante], SANTE_T4(5)),
       S("sante-tech3-compta", "tech3", "المالية والمحاسبة", "calc", "المحاسبة العامة، الجبايات، والمنظومة الصحية.", [finComptaGenerale, finFiscalite, santeSysteme], [lessonFinCompta, lessonSante], SANTE("تقني من الدرجة الثالثة")),
       S("sante-tech3-info", "tech3", "المعلوميات", "code", "الشبكات، قواعد المعطيات، البرمجة.", [finReseaux, finDevInfo, tsInfoMerise], ["info-1", "info-2"], SANTE("تقني من الدرجة الثالثة")),
       S("sante-tech3-sec", "tech3", "كتابة الإدارة", "briefcase", "المراسلات، الأرشيف، تنظيم المكتب، والمنظومة الصحية.", [finSecretariat, santeSysteme], [lessonFinSecretariat, lessonSante], SANTE("تقني من الدرجة الثالثة")),
