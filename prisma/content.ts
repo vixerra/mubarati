@@ -20,6 +20,7 @@ import { finComptaGenerale, finCultureEco, finDevInfo, finEcoGestion, finFiscali
 import { adm2Audit, adm2RH, droitAffaires, ingCyberIA, ingIndusLog, ingSIGStats, justiceQCM, lessonAudit, lessonCyber, lessonDroitAffaires, tech3Commerce } from "./exams-emploi-public";
 import { lessonMAE, lessonSante, maeDiplo, maeDroitIntl, maeEcoIntl, santeBiomed, santeManagement, santeSysteme } from "./exams-mae-sante";
 import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, finIngSecu, finIngStat, lessonFinIngData, lessonFinIngEcoStat, lessonFinIngSys } from "./exams-fin-ing";
+import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info } from "./exams-real-2026";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
 
 export type FiliereDef = {
@@ -229,12 +230,12 @@ export const MINISTRIES: MinistryDef[] = [
     filieres: [
       S("fin-adm3-eco", "adm3", "الاقتصاد والتدبير", "chart", "الاقتصاد العام، المحاسبة، التدبير الاستراتيجي.", [ecoGenerale, "tasyir-0", "tasyir-1"], [lessonEco, "tasyir-0", "tasyir-1"]),
       S("fin-adm3-finpub", "adm3", "المالية العامة والجبايات", "calc", "قانون المالية، الميزانية، النظام الجبائي.", ["tasyir-2", fiscalite], ["tasyir-2", lessonFisc]),
-      S("fin-tech3-compta", "tech3", "تدبير المقاولات - المالية - المحاسبة", "calc", "المحاسبة العامة، الجبايات (IS، IR، TVA)، التحليل المالي، الاقتصاد وقانون الأعمال. لحاملي دبلوم تقني متخصص في المحاسبة والمالية أو محاسبة الشركات أو المحاسبة والضرائب أو المحاسبة والتسيير.", [finComptaGenerale, finFiscalite, finEcoGestion, finCultureEco, "tasyir-0", "tasyir-2"], [lessonFinCompta, "tasyir-0", "tasyir-2"], FIN_T3(320)),
-      S("fin-tech3-info", "tech3", "تنمية المعلوميات", "code", "SQL المتقدم، Merise، الخوارزميات، Java، الويب. على نمط مباراة الخزينة العامة 2014.", [finDevInfo, tsInfoMerise, finCultureEco, "info-0", "info-1"], ["info-1", "info-0"], FIN_T3(21)),
-      S("fin-tech3-res", "tech3", "شبكات المعلوميات والاتصالات", "code", "العنونة IP والشبكات الفرعية، OSI وTCP/IP، العتاد، الأمن المعلوماتي.", [finReseaux, tsReseaux, finCultureEco, "info-2"], ["info-2"], FIN_T3(26)),
-      S("fin-tech3-topo", "tech3", "الطبوغرافيا", "map", "الأجهزة، التسوية، الزوايا والمقاييس، الرفع والتوقيع. لحاملي دبلوم الطبوغرافيا أو الهندسة الطبوغرافية.", [finTopo, finCultureEco], [lessonFinTopo], FIN_T3(12)),
-      S("fin-tech3-gc", "tech3", "الهندسة المدنية والبناء", "cog", "الميترية، الخرسانة، قراءة التصاميم، تتبع الأوراش.", [tsBatiment, genieCivil, finCultureEco], [lessonGC], FIN_T3(5)),
-      S("fin-tech3-sec", "tech3", "سكرتارية الإدارة", "briefcase", "المراسلات الإدارية، الأرشيف، تنظيم المكتب، المكتبيات.", [finSecretariat, finCultureEco], [lessonFinSecretariat], FIN_T3(59)),
+      S("fin-tech3-compta", "tech3", "تدبير المقاولات - المالية - المحاسبة", "calc", "المحاسبة العامة، الجبايات (IS، IR، TVA)، التحليل المالي، الاقتصاد وقانون الأعمال. لحاملي دبلوم تقني متخصص في المحاسبة والمالية أو محاسبة الشركات أو المحاسبة والضرائب أو المحاسبة والتسيير.", [realFinT3Compta, realChuCompta, realFinT3Culture, finComptaGenerale, finFiscalite, finEcoGestion, finCultureEco, "tasyir-0", "tasyir-2"], [lessonFinCompta, "tasyir-0", "tasyir-2"], FIN_T3(320)),
+      S("fin-tech3-info", "tech3", "تنمية المعلوميات", "code", "SQL المتقدم، Merise، الخوارزميات، Java، الويب. على نمط مباراة الخزينة العامة 2014.", [realFinT3Info, realFinT3Culture, finDevInfo, tsInfoMerise, finCultureEco, "info-0", "info-1"], ["info-1", "info-0"], FIN_T3(21)),
+      S("fin-tech3-res", "tech3", "شبكات المعلوميات والاتصالات", "code", "العنونة IP والشبكات الفرعية، OSI وTCP/IP، العتاد، الأمن المعلوماتي.", [finReseaux, tsReseaux, realFinT3Culture, finCultureEco, "info-2"], ["info-2"], FIN_T3(26)),
+      S("fin-tech3-topo", "tech3", "الطبوغرافيا", "map", "الأجهزة، التسوية، الزوايا والمقاييس، الرفع والتوقيع. لحاملي دبلوم الطبوغرافيا أو الهندسة الطبوغرافية.", [finTopo, realFinT3Culture, finCultureEco], [lessonFinTopo], FIN_T3(12)),
+      S("fin-tech3-gc", "tech3", "الهندسة المدنية والبناء", "cog", "الميترية، الخرسانة، قراءة التصاميم، تتبع الأوراش.", [tsBatiment, genieCivil, realFinT3Culture, finCultureEco], [lessonGC], FIN_T3(5)),
+      S("fin-tech3-sec", "tech3", "سكرتارية الإدارة", "briefcase", "المراسلات الإدارية، الأرشيف، تنظيم المكتب، المكتبيات.", [finSecretariat, realFinT3Culture, finCultureEco], [lessonFinSecretariat], FIN_T3(59)),
       S("fin-ing-info", "ing", "هندسة البرمجيات والتطوير", "code", "هندسة البرمجيات، الخوارزميات، قواعد المعطيات المتقدمة، تطوير الويب.", [finIngDev, ingSI, devWeb, finIngPolPub, "info-1"], [lessonWeb, "info-1"], FIN_ING(20)),
       S("fin-ing-eco", "ing", "الاقتصاد والإحصاء", "chart", "الإحصاء والاحتمالات، الاقتصاد القياسي، الرياضيات المالية والأكتوارية، البحث العملياتي.", [finIngStat, finIngEcoQuant, finIngPolPub], [lessonFinIngEcoStat, lessonEco], FIN_ING(38)),
       S("fin-ing-gc", "ing", "الهندسة المدنية", "cog", "الخرسانة المسلحة، البنيات والهيدروليك، الطبوغرافيا، تتبع الأوراش والصفقات.", [ingStructures, genieCivil, finIngPolPub], [lessonGC], FIN_ING(5)),
@@ -341,7 +342,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("sante-tech3-sec", "tech3", "كتابة الإدارة", "briefcase", "المراسلات، الأرشيف، تنظيم المكتب، والمنظومة الصحية.", [finSecretariat, santeSysteme], [lessonFinSecretariat, lessonSante], SANTE("تقني من الدرجة الثالثة")),
       S("sante-adm2-gestion", "adm2", "تدبير المؤسسات الصحية والاقتصاد الصحي", "chart", "مؤشرات المستشفى، التمويل، الجودة، مراقبة التسيير.", [santeManagement, santeSysteme, adm2Audit], [lessonSante, lessonAudit], SANTE("متصرف من الدرجة الثانية")),
       S("sante-adm2-rh", "adm2", "تدبير الموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التكوين، والمنظومة الصحية.", [adm2RH, santeSysteme], [lessonSante], SANTE("متصرف من الدرجة الثانية")),
-      S("sante-adm3", "adm3", "الاقتصاد والتدبير والقانون", "landmark", "المنظومة الصحية والحماية الاجتماعية، الاقتصاد والمالية العامة.", [santeSysteme, finCultureEco, "qanun-0"], [lessonSante, lessonFisc], SANTE("متصرف من الدرجة الثالثة")),
+      S("sante-adm3", "adm3", "الاقتصاد والتدبير والقانون", "landmark", "المنظومة الصحية والحماية الاجتماعية، الاقتصاد والمالية العامة.", [santeSysteme, realChuCompta, finCultureEco, "qanun-0"], [lessonSante, lessonFisc], SANTE("متصرف من الدرجة الثالثة")),
       S("sante-ing-biomed", "ing", "الهندسة البيوطبية", "cog", "التصوير الطبي، صيانة التجهيزات، التعقيم، الوقاية من الإشعاع.", [santeBiomed, ingIndusLog], [], SANTE("مهندس دولة")),
       S("sante-ing-si", "ing", "نظم المعلومات", "code", "هندسة البرمجيات، الأمن السيبراني، قواعد المعطيات.", [ingSI, ingCyberIA, finDevInfo], [lessonCyber, lessonWeb], SANTE("مهندس دولة")),
     ],
