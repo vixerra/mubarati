@@ -2,14 +2,15 @@ import { Lock } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { ButtonLink, Card } from "~/components/ui";
-import { canAccess, parseOptions } from "~/server/access";
+import { activeSubscription, canAccess, isAdmin, parseOptions } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { perAttempt } from "~/lib/utils";
 import { ExamRunner } from "./exam-runner";
 
-export default async function ExamPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ExamPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ offer?: string }> }) {
   const { id } = await params;
+  const { offer } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/login?callbackUrl=/exam/${id}`);
 
@@ -35,6 +36,19 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
     );
   }
 
+  // Free users get the subscription offer when they finish (not while a transfer is awaiting validation)
+  const userId = session.user.id;
+  const [sub, admin, pending] = await Promise.all([
+    activeSubscription(userId),
+    isAdmin(userId),
+    db.paymentRequest.count({ where: { userId, status: "PENDING" } }),
+  ]);
+  // Admins can preview the offer with ?offer=1
+  const upsell =
+    (sub || admin || pending) && !(admin && offer === "1")
+      ? null
+      : (await db.plan.findMany({ where: { active: true }, orderBy: { order: "asc" }, select: { id: true, name: true, priceMad: true, durationDays: true, highlighted: true } }));
+
   const best = await db.attempt.aggregate({ where: { userId: session.user.id, examId: id }, _max: { score: true }, _count: true });
 
   return (
@@ -51,6 +65,7 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
       }}
       best={best._max.score}
       attempts={best._count}
+      upsell={upsell?.length ? upsell : null}
     />
   );
 }

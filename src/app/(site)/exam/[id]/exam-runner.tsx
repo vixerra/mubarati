@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, GraduationCap, Loader2, RotateCcw, Send, Timer, Trophy, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, GraduationCap, Loader2, LockOpen, RotateCcw, Send, Timer, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Modal } from "~/components/modal";
 import { ShareScore } from "~/components/share-score";
+import { UpsellDialog, type UpsellPlan } from "~/components/subscribe-dialog";
 import { Badge, Button, ButtonLink, Card, Progress } from "~/components/ui";
 import { LANG_LABEL, cn, scoreTone, shuffle } from "~/lib/utils";
 import { api, type RouterOutputs } from "~/trpc/react";
@@ -24,7 +25,7 @@ type Saved = { mode: Mode; paper: Drawn[]; answers: Record<string, number>; chec
 const LETTERS = { ar: ["أ", "ب", "ج", "د", "هـ", "و"], fr: ["A", "B", "C", "D", "E", "F"] };
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number | null; attempts: number }) {
+export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best: number | null; attempts: number; upsell?: UpsellPlan[] | null }) {
   const key = `exam:${exam.id}`;
   const fr = exam.lang === "fr";
   const letters = fr ? LETTERS.fr : LETTERS.ar;
@@ -39,6 +40,14 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
   const [now, setNow] = useState(() => Date.now());
   const [result, setResult] = useState<Result | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [offer, setOffer] = useState(false);
+
+  // Free users: open the subscription offer shortly after the score appears
+  useEffect(() => {
+    if (!result || !upsell) return;
+    const t = setTimeout(() => setOffer(true), 1200);
+    return () => clearTimeout(t);
+  }, [result, upsell]);
 
   const check = api.exam.check.useMutation();
   const submit = api.exam.submit.useMutation({
@@ -227,6 +236,18 @@ export function ExamRunner({ exam, best, attempts }: { exam: Exam; best: number 
             </div>
           </div>
         </Card>
+        {upsell && (
+          <>
+            <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl border border-brand-600/30 bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-start gap-2 text-sm">
+                <LockOpen className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                <span><span className="font-semibold">واصل التدريب:</span> افتح كل الامتحانات والمواضيع الحقيقية والدروس في كل التخصصات.</span>
+              </p>
+              <Button onClick={() => setOffer(true)} className="shrink-0">عروض الاشتراك</Button>
+            </div>
+            <UpsellDialog open={offer} onClose={() => setOffer(false)} plans={upsell} score={result.score} />
+          </>
+        )}
         <h2 className="mt-10 mb-4 text-lg font-semibold">التصحيح المفصل</h2>
         <div className="space-y-4" dir={fr ? "ltr" : "rtl"}>
           {qs.map((qq, i) => {

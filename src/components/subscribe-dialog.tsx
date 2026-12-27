@@ -353,3 +353,87 @@ export function SubscribeButton({ plan, signedIn, highlighted }: { plan: Plan; s
     </>
   );
 }
+
+export type UpsellPlan = Plan & { highlighted: boolean };
+
+/**
+ * Shown at the end of an exam to users without a paid plan: why subscribe, the plans,
+ * then the same bank-transfer flow as the pricing page.
+ */
+export function UpsellDialog({ open, onClose, plans, score }: { open: boolean; onClose: () => void; plans: UpsellPlan[]; score: number }) {
+  const best = plans.find((p) => p.highlighted) ?? plans[plans.length - 1];
+  const [chosen, setChosen] = useState<string | undefined>(best?.id);
+  const [paying, setPaying] = useState(false);
+  const plan = plans.find((p) => p.id === chosen) ?? best;
+
+  useEffect(() => {
+    if (open) {
+      setPaying(false);
+      track("paywall_open");
+    }
+  }, [open]);
+
+  if (!plan) return null;
+  const perMonth = (p: Plan) => (p.durationDays >= 60 ? Math.round((p.priceMad * 30) / p.durationDays) : null);
+  const headline = score >= 14 ? "مستوى جيد! حافظ عليه حتى يوم المباراة" : score >= 10 ? "أنت قريب من المعدل، والتدريب يصنع الفرق" : "لا بأس، التدريب المنتظم هو الطريق للنجاح";
+
+  return (
+    <Modal open={open} onClose={onClose} title={paying ? `الاشتراك · ${plan.name}` : "افتح كل الامتحانات"}>
+      {paying ? (
+        <PaymentFlow plan={plan} onClose={onClose} />
+      ) : (
+        <div className="space-y-5">
+          <div>
+            <p className="text-lg font-bold">{headline}</p>
+            <p className="mt-1 text-sm text-muted">في الحساب المجاني امتحان واحد وملخص واحد في كل تخصص. مع الاشتراك:</p>
+            <ul className="mt-3 grid gap-2 text-sm">
+              {[
+                "كل الامتحانات في كل الوزارات والتخصصات، بما فيها المواضيع الحقيقية",
+                "أسئلة جديدة في كل محاولة، مع التصحيح والشرح",
+                "كل الدروس والملخصات بالخطاطات",
+                "«أخطائي» لمراجعة الأسئلة التي أخطأت فيها حتى تتقنها",
+              ].map((t) => (
+                <li key={t} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" />{t}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid gap-2" role="radiogroup" aria-label="اختر العرض">
+            {plans.map((p) => {
+              const on = p.id === plan.id;
+              const pm = perMonth(p);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setChosen(p.id)}
+                  className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 text-start transition-colors", on ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/15" : "border-line hover:bg-subtle")}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className={cn("grid size-5 place-items-center rounded-full border-2", on ? "border-brand-600" : "border-line")}>{on && <span className="size-2.5 rounded-full bg-brand-600" />}</span>
+                    <span>
+                      <span className="font-semibold">{p.name}</span>
+                      {p.highlighted && <span className="ms-2 rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-semibold text-white">الأكثر توفيرا</span>}
+                      {pm && <span className="block text-xs text-muted">أي حوالي {pm} درهم في الشهر</span>}
+                    </span>
+                  </span>
+                  <span className="font-bold tabular-nums">{fmtMAD(p.priceMad)}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row-reverse">
+            <Button className="flex-1" onClick={() => setPaying(true)}>
+              اشترك الآن <ArrowLeft className="size-4" />
+            </Button>
+            <Button variant="ghost" onClick={onClose}>لاحقا</Button>
+          </div>
+          <p className="text-center text-xs text-muted">الأداء بتحويل بنكي، ثم نرسل لك رمز التفعيل عبر الهاتف.</p>
+        </div>
+      )}
+    </Modal>
+  );
+}
