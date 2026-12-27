@@ -2,6 +2,8 @@ import { CheckCircle2 } from "lucide-react";
 
 import { Logo } from "~/components/site-chrome";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">

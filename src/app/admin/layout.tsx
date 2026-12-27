@@ -4,7 +4,7 @@ import { isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { AdminShell } from "./shell";
 
-export const metadata = { title: { default: "لوحة الإدارة", template: "%s · إدارة مباراتي" } };
+export const metadata = { title: { default: "لوحة الإدارة", template: "%s · إدارة مباراتي" }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

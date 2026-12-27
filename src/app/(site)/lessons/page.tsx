@@ -10,7 +10,7 @@ import { activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 
-export const metadata = { title: "الدروس" };
+export const metadata = { title: "دروس وملخصات للتحضير لمباريات الوظيفة العمومية", description: "ملخصات مركزة بخطاطات لكل تخصص: الثقافة العامة، التنظيم الإداري، المحاسبة، المعلوميات، القانون، علوم التربية والديداكتيك…", alternates: { canonical: "/lessons" } };
 
 const PER_PAGE = 12;
 

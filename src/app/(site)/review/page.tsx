@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "~/server/auth";
 import { ReviewRunner } from "./review-runner";
 
-export const metadata = { title: "أخطائي" };
+export const metadata = { title: "أخطائي", robots: { index: false, follow: false } };
 
 export default async function ReviewPage() {
   const session = await auth();

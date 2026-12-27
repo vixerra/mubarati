@@ -17,7 +17,7 @@ import { badges as badgeList, bestStreakFrom, MASTERED_BOX, streakFrom } from "~
 import { DailyQuestion } from "./daily-question";
 import { GoalCard, type GoalProps } from "./goal-card";
 
-export const metadata = { title: "لوحة التحكم" };
+export const metadata = { title: "لوحة التحكم", robots: { index: false, follow: false } };
 
 const TZ = "Africa/Casablanca";
 const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ }); // YYYY-MM-DD

@@ -16,11 +16,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import type { Metadata } from "next";
+
+import { JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
 import { PathFinder, type PathData } from "~/components/path-finder";
 import { PlanCards } from "~/components/plan-cards";
 import { cn, fmtNum } from "~/lib/utils";
 import { getCatalog } from "~/server/catalog";
+import { abs, FAQ, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_LATIN, SITE_URL } from "~/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const { ministries, grades, specialties, questions, lessons } = await getCatalog();
@@ -36,8 +42,39 @@ export default async function Home() {
   };
   const usedGrades = grades.filter((g) => specialties.some((s) => s.grade.slug === g.slug));
 
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "@id": `${SITE_URL}/#org`,
+      name: SITE_NAME,
+      alternateName: SITE_NAME_LATIN,
+      url: SITE_URL,
+      logo: abs("/brand/icon-512.png"),
+      description: SITE_DESCRIPTION,
+      areaServed: { "@type": "Country", name: "Morocco" },
+      knowsLanguage: ["ar", "fr"],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: SITE_NAME_LATIN,
+      url: SITE_URL,
+      inLanguage: "ar-MA",
+      publisher: { "@id": `${SITE_URL}/#org` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ];
+
   return (
     <>
+      <JsonLd data={ld} />
       {/* ───────── Hero ───────── */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="zellige-soft pointer-events-none absolute inset-0 opacity-60" />
@@ -211,13 +248,7 @@ export default async function Home() {
       <section className="mx-auto max-w-3xl px-4 pt-28">
         <SectionTitle eyebrow="أسئلة شائعة" title="قبل أن تبدأ" />
         <div className="divide-y divide-line rounded-2xl border border-line bg-white">
-          {[
-            ["هل الأسئلة مأخوذة من المباريات الرسمية؟", "الأسئلة مبنية على محاور ونمط المباريات السابقة لكل درجة (اختبار عام واختبار في التخصص)، لكنها مؤلفة من طرفنا وليست نسخا من الأوراق الرسمية."],
-            ["ما الفرق بين الدرجات؟", "تقني الدرجة الثالثة (السلم 9) مستوى باك+2، ثم الدرجتان الثانية والأولى بمستوى أعلى، ومهندس الدولة (السلم 11). الشروط الدقيقة يحددها إعلان كل مباراة."],
-            ["هل يمكنني التجربة قبل الدفع؟", "نعم. أنشئ حسابا مجانيا وستجد امتحانا ودرسا مجانيين في كل تخصص."],
-            ["كيف أدفع وأفعّل اشتراكي؟", "تحوّل المبلغ إلى حسابنا البنكي وترفع صورة الوصل في التطبيق، فنتحقق منه ونرسل إليك رمز التفعيل."],
-            ["هل الاشتراك يشمل كل الدرجات؟", "نعم. اشتراك واحد يفتح كل الوزارات والدرجات والتخصصات والدروس."],
-          ].map(([q, a]) => (
+          {FAQ.map(([q, a]) => (
             <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                 {q}

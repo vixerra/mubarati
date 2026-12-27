@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MinistryMark } from "~/components/ministry-mark";
 import { getCatalog } from "~/server/catalog";
 
-export const metadata = { title: "الوزارات" };
+export const metadata = { title: "مباريات الوظيفة العمومية حسب الوزارة والدرجة", description: "كل الوزارات والدرجات والتخصصات: المالية، الداخلية، العدل، الصحة، الصناعة، الإسكان، الشؤون الخارجية، والتعليم. امتحانات QCM مصححة ودروس لكل مباراة.", alternates: { canonical: "/ministries" } };
 
 /** Entry point of the catalogue: every ministry, then a secondary way in by grade. */
 export default async function MinistriesIndex() {

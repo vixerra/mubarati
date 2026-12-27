@@ -2,12 +2,26 @@ import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Info, ListChecks, Netwo
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import type { Metadata } from "next";
+
+import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
+import { abs, clip, SITE_URL } from "~/lib/site";
 import { BenefitsList, PAY_DISCLAIMER, SalaryChip } from "~/components/pay";
 import { specialtyInclude, toCard } from "~/components/specialty-card";
 import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
 import { db } from "~/server/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const m = await db.ministry.findUnique({ where: { slug }, select: { name: true, shortName: true, description: true, published: true, filieres: { where: { published: true }, select: { grade: { select: { shortName: true, order: true } } } } } });
+  if (!m?.published) return {};
+  const grades = [...new Map(m.filieres.map((f) => [f.grade.shortName, f.grade.order])).entries()].sort((a, b) => a[1] - b[1]).map(([n]) => n);
+  const title = `مباريات ${m.name}: امتحانات مصححة ودروس`;
+  const description = clip(`استعد لمباريات ${m.name}: ${grades.join("، ")}. ${m.filieres.length} تخصصا، امتحانات QCM بتصحيح فوري وشرح، مواضيع حقيقية وملخصات. ${m.description}`);
+  return { title, description, alternates: { canonical: `/ministries/${slug}` }, openGraph: { title, description, url: `/ministries/${slug}` } };
+}
 
 /** A ministry shows one grade at a time: tabs on top, that grade's specialties below. */
 export default async function MinistryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ g?: string }> }) {
@@ -32,8 +46,19 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const specs = grade ? m.filieres.filter((f) => f.gradeId === grade.id) : [];
   const notice = specs.find((f) => f.targets)?.targets;
 
+  const ld = [
+    breadcrumb([["مباراتي", SITE_URL], ["الوزارات", abs("/ministries")], [m.name, abs(`/ministries/${m.slug}`)]]),
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: `تخصصات مباريات ${m.name}`,
+      itemListElement: m.filieres.map((f, i) => ({ "@type": "ListItem", position: i + 1, name: `${f.grade.shortName} · ${f.name}`, url: abs(`/tracks/${f.slug}`) })),
+    },
+  ];
+
   return (
     <>
+      <JsonLd data={ld} />
       <section className="border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:pt-10">
           <Link href="/ministries" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات</Link>

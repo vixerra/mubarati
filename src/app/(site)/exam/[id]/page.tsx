@@ -8,6 +8,8 @@ import { db } from "~/server/db";
 import { perAttempt } from "~/lib/utils";
 import { ExamRunner } from "./exam-runner";
 
+export const metadata = { title: "امتحان", robots: { index: false, follow: false } };
+
 export default async function ExamPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ offer?: string }> }) {
   const { id } = await params;
   const { offer } = await searchParams;

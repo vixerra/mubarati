@@ -2,11 +2,26 @@ import { ArrowLeft, ArrowRight, BookOpen, Clock3, Lightbulb, ListChecks, Lock } 
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import type { Metadata } from "next";
+
+import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { LessonBody, lessonStats, parseLesson } from "~/components/lesson-body";
+import { abs, clip, lessonExcerpt, lessonPreview, SITE_URL } from "~/lib/site";
+import { canonicalLessonId } from "~/server/seo";
 import { Badge, ButtonLink, Card } from "~/components/ui";
 import { canAccess } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const l = await db.lesson.findUnique({ where: { id }, select: { title: true, content: true, lang: true, published: true, category: { select: { name: true, grade: { select: { shortName: true } }, ministry: { select: { shortName: true } } } } } });
+  if (!l?.published) return {};
+  const canonical = `/lesson/${await canonicalLessonId(l.title, id)}`;
+  const title = `${l.title}: ملخص للمراجعة`;
+  const description = clip(`درس للتحضير لمباراة ${l.category.grade.shortName} ${l.category.name} (${l.category.ministry.shortName}). ${lessonExcerpt(l.content, 300)}`);
+  return { title, description, alternates: { canonical }, openGraph: { type: "article", title, description, url: canonical } };
+}
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,8 +39,27 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const idx = siblings.findIndex((s) => s.id === lesson.id);
   const next = siblings[idx + 1];
 
+  const ld = [
+    breadcrumb([["مباراتي", SITE_URL], [lesson.category.ministry.name, abs(`/ministries/${lesson.category.ministry.slug}`)], [lesson.category.name, abs(`/tracks/${lesson.category.slug}`)], [lesson.title, abs(`/lesson/${lesson.id}`)]]),
+    {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: lesson.title,
+      description: lessonExcerpt(lesson.content, 300),
+      inLanguage: lesson.lang,
+      learningResourceType: "summary",
+      educationalUse: "exam preparation",
+      timeRequired: `PT${st.minutes}M`,
+      isAccessibleForFree: lesson.isFree,
+      dateModified: lesson.updatedAt.toISOString(),
+      url: abs(`/lesson/${lesson.id}`),
+      provider: { "@type": "EducationalOrganization", "@id": `${SITE_URL}/#org`, name: "مباراتي", url: SITE_URL },
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <JsonLd data={ld} />
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
         <Link href="/lessons" className="hover:text-ink">الدروس</Link>
         <ArrowLeft className="size-3.5" />
@@ -73,7 +107,18 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           </div>
         </>
       ) : (
-        <Card className="mt-8 p-8 text-center">
+        <>
+          {sections.length > 1 && (
+            <div className="mt-6 rounded-xl bg-subtle p-4 text-sm">
+              <p className="mb-2 font-semibold">محتوى الدرس</p>
+              <ol className="list-inside list-decimal space-y-1 text-muted" dir="auto">{sections.map((s, i) => <li key={i}>{s.kind === "h" && s.text}</li>)}</ol>
+            </div>
+          )}
+          {/* Public preview: the first key points, faded out */}
+          <div className="mt-6 max-h-80 overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" aria-label="مقتطف من الدرس">
+            <LessonBody content={lessonPreview(lesson.content)} lang={lesson.lang} />
+          </div>
+        <Card className="mt-4 p-8 text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Lock className="size-6" /></span>
           <p className="mt-4 text-lg font-semibold">هذا الدرس للمشتركين</p>
           <p className="mt-1 text-muted">{st.points} نقطة أساسية{st.tips ? ` و${st.tips} نقاط مهمة للامتحان` : ""} في انتظارك.</p>
@@ -82,6 +127,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <ButtonLink href={`/tracks/${lesson.category.slug}`} variant="outline"><ArrowRight className="size-4" />الدروس المجانية</ButtonLink>
           </div>
         </Card>
+        </>
       )}
     </div>
   );

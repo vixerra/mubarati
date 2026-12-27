@@ -8,7 +8,7 @@ import { auth } from "~/server/auth";
 import { MyPayments } from "./my-payments";
 import { RedeemForm } from "./redeem-form";
 
-export const metadata = { title: "الأسعار والاشتراك" };
+export const metadata = { title: "الأسعار والاشتراك", description: "ابدأ مجانا: امتحان ودرس مجانيان في كل تخصص. اشتراك شهري أو سنوي يفتح كل الوزارات والدرجات والتخصصات.", alternates: { canonical: "/pricing" } };
 
 export default async function PricingPage() {
   const session = await auth();

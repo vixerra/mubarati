@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+
+import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
+import { abs, clip, SITE_URL } from "~/lib/site";
 import { ArrowRight, BadgeCheck, GraduationCap, Info, Layers } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +14,15 @@ import { cn } from "~/lib/utils";
 import { db } from "~/server/db";
 
 const PER_PAGE = 9;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const g = await db.grade.findUnique({ where: { slug }, select: { name: true, scale: true, diploma: true, description: true, published: true, _count: { select: { specialties: { where: { published: true } } } } } });
+  if (!g?.published) return {};
+  const title = `مباريات ${g.name} (${g.scale}): امتحانات ودروس حسب الوزارة`;
+  const description = clip(`كل مباريات ${g.name} في وزارات المغرب: ${g._count.specialties} تخصصا، امتحانات QCM مصححة، ودروس. الشهادة: ${g.diploma}. ${g.description}`);
+  return { title, description, alternates: { canonical: `/grades/${slug}` }, openGraph: { title, description, url: `/grades/${slug}` } };
+}
 
 export default async function GradePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ m?: string; page?: string }> }) {
   const { slug } = await params;
@@ -50,6 +63,7 @@ export default async function GradePage({ params, searchParams }: { params: Prom
 
   return (
     <>
+      <JsonLd data={breadcrumb([["مباراتي", SITE_URL], ["الوزارات والدرجات", abs("/ministries")], [grade.name, abs(`/grades/${grade.slug}`)]])} />
       <section className="border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <Link href="/ministries" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات والدرجات</Link>

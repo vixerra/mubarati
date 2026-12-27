@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import type { Metadata } from "next";
+
+import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { lessonStats } from "~/components/lesson-body";
+import { abs, clip, SITE_URL } from "~/lib/site";
 import { BenefitsList, SalaryCard, salaryLabel } from "~/components/pay";
 import { Badge, ButtonLink } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
@@ -13,6 +17,18 @@ import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 
 type Tab = "exams" | "lessons" | "concours";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const c = await db.category.findUnique({
+    where: { slug },
+    select: { name: true, description: true, targets: true, published: true, ministry: { select: { name: true, shortName: true } }, grade: { select: { name: true } }, _count: { select: { exams: { where: { published: true } }, lessons: { where: { published: true } } } } },
+  });
+  if (!c?.published) return {};
+  const title = `مباراة ${c.grade.name} ${c.name} · ${c.ministry.shortName}: امتحانات مصححة`;
+  const description = clip(`${c.name} (${c.grade.name}، ${c.ministry.name}): ${c._count.exams} امتحانات QCM بتصحيح فوري وشرح، و${c._count.lessons} دروس للمراجعة. ${c.description}${c.targets ? ` ${c.targets}` : ""}`);
+  return { title, description, alternates: { canonical: `/tracks/${slug}` }, openGraph: { title, description, url: `/tracks/${slug}` } };
+}
 
 export default async function TrackPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { slug } = await params;
@@ -55,8 +71,27 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
     { id: "concours", label: "عن المباراة" },
   ];
 
+  const ld = [
+    breadcrumb([["مباراتي", SITE_URL], [cat.ministry.name, abs(`/ministries/${cat.ministry.slug}`)], [`${cat.grade.shortName} · ${cat.name}`, abs(`/tracks/${cat.slug}`)]]),
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: `التحضير لمباراة ${cat.grade.name}: ${cat.name} (${cat.ministry.shortName})`,
+      description: cat.description,
+      url: abs(`/tracks/${cat.slug}`),
+      inLanguage: [...new Set(cat.exams.map((e) => e.lang))],
+      educationalLevel: cat.grade.name,
+      provider: { "@type": "EducationalOrganization", "@id": `${SITE_URL}/#org`, name: "مباراتي", url: SITE_URL },
+      hasPart: [
+        ...cat.exams.map((e) => ({ "@type": "Quiz", name: e.title, educationalUse: "practice exam", isAccessibleForFree: e.isFree })),
+        ...cat.lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: abs(`/lesson/${l.id}`), isAccessibleForFree: l.isFree })),
+      ],
+    },
+  ];
+
   return (
     <>
+      <JsonLd data={ld} />
       {/* ───────── Header ───────── */}
       <section className="border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
