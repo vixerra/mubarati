@@ -469,7 +469,7 @@ function ScoreChart({ scores }: { scores: number[] }) {
         <path d={line} fill="none" stroke="var(--color-brand-600)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {scores.map((s, i) => (
           <circle key={i} cx={x(i)} cy={y(s)} r={i === scores.length - 1 ? 5 : 3.5} fill="white" stroke={s >= ORAL ? "var(--color-ok)" : s >= 10 ? "var(--color-warn)" : "var(--color-bad)"} strokeWidth="2.5">
-            <title>{s}/20</title>
+            <title>{`${s}/20`}</title>
           </circle>
         ))}
       </svg>
