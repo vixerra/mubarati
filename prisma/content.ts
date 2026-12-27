@@ -19,6 +19,8 @@ import { cultureGenerale, ingSI, ingStructures, tsBatiment, tsInfoMerise, tsRese
 import { finComptaGenerale, finCultureEco, finDevInfo, finEcoGestion, finFiscalite, finReseaux, finSecretariat, finTopo, lessonFinCompta, lessonFinSecretariat, lessonFinTopo } from "./exams-fin-tech3";
 import { adm2Audit, adm2RH, droitAffaires, ingCyberIA, ingIndusLog, ingSIGStats, justiceQCM, lessonAudit, lessonCyber, lessonDroitAffaires, tech3Commerce } from "./exams-emploi-public";
 import { lessonMAE, lessonSante, maeDiplo, maeDroitIntl, maeEcoIntl, santeBiomed, santeManagement, santeSysteme } from "./exams-mae-sante";
+import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, finIngSecu, finIngStat, lessonFinIngData, lessonFinIngEcoStat, lessonFinIngSys } from "./exams-fin-ing";
+import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
 
 export type FiliereDef = {
   slug: string;
@@ -213,6 +215,7 @@ const HAB = (posts: number, n: number) => `مباراة 3 يناير 2027 · ${p
 const MAE = (posts: number) => `آخر دورة: ${posts} منصبا (2026) · تحرير موضوع عام أو ترجمة (ساعتان) ثم اختبار في التخصص · لغتان أجنبيتان على الأقل`;
 /** Health: recurring concours; specialties of the latest notices */
 const SANTE = (what: string) => `${what} · 12/20 على الأقل في الكتابي للمرور إلى الشفوي · تحقق من الإعلان الرسمي`;
+const FIN_ING = (posts: number) => `آخر مباراة: 20 شتنبر 2026 · ${posts} منصبا · اختبار كتابي QCM أو سؤال عام (3 ساعات، المعامل 2) · شفوي و/أو تطبيقي 15–30 د (المعامل 2) · 12/20 على الأقل للشفوي`;
 const FIN_T3 = (posts: number) => `مباراة 27 دجنبر 2026 · ${posts} منصبا · اختبار كتابي QCM (ساعتان، المعامل 2) · 12/20 على الأقل للشفوي`;
 
 export const MINISTRIES: MinistryDef[] = [
@@ -232,7 +235,12 @@ export const MINISTRIES: MinistryDef[] = [
       S("fin-tech3-topo", "tech3", "الطبوغرافيا", "map", "الأجهزة، التسوية، الزوايا والمقاييس، الرفع والتوقيع. لحاملي دبلوم الطبوغرافيا أو الهندسة الطبوغرافية.", [finTopo, finCultureEco], [lessonFinTopo], FIN_T3(12)),
       S("fin-tech3-gc", "tech3", "الهندسة المدنية والبناء", "cog", "الميترية، الخرسانة، قراءة التصاميم، تتبع الأوراش.", [tsBatiment, genieCivil, finCultureEco], [lessonGC], FIN_T3(5)),
       S("fin-tech3-sec", "tech3", "سكرتارية الإدارة", "briefcase", "المراسلات الإدارية، الأرشيف، تنظيم المكتب، المكتبيات.", [finSecretariat, finCultureEco], [lessonFinSecretariat], FIN_T3(59)),
-      S("fin-ing-info", "ing", "هندسة المعلوميات", "code", "هندسة البرمجيات، قواعد المعطيات، الأمن.", [ingSI, "info-1", devWeb, "info-2"], [lessonWeb, "info-1", "info-2"]),
+      S("fin-ing-info", "ing", "هندسة البرمجيات والتطوير", "code", "هندسة البرمجيات، الخوارزميات، قواعد المعطيات المتقدمة، تطوير الويب.", [finIngDev, ingSI, devWeb, finIngPolPub, "info-1"], [lessonWeb, "info-1"], FIN_ING(20)),
+      S("fin-ing-eco", "ing", "الاقتصاد والإحصاء", "chart", "الإحصاء والاحتمالات، الاقتصاد القياسي، الرياضيات المالية والأكتوارية، البحث العملياتي.", [finIngStat, finIngEcoQuant, finIngPolPub], [lessonFinIngEcoStat, lessonEco], FIN_ING(38)),
+      S("fin-ing-gc", "ing", "الهندسة المدنية", "cog", "الخرسانة المسلحة، البنيات والهيدروليك، الطبوغرافيا، تتبع الأوراش والصفقات.", [ingStructures, genieCivil, finIngPolPub], [lessonGC], FIN_ING(5)),
+      S("fin-ing-res", "ing", "الشبكات وإدارة النظم", "code", "العنونة والتوجيه، VLAN، أنظمة Linux وWindows، الافتراضية والسحابة، استمرارية الخدمة.", [finIngReseaux, finReseaux, finIngPolPub, "info-2"], [lessonFinIngSys, "info-2"], FIN_ING(15)),
+      S("fin-ing-secu", "ing", "الأمن المعلوماتي", "shield", "أمن نظم المعلومات، التشفير، القانون 05.20، ISO 27001، أمن التطبيقات.", [finIngSecu, ingCyberIA, finIngPolPub], [lessonCyber, lessonFinIngSys], FIN_ING(16)),
+      S("fin-ing-data", "ing", "النظم التقريرية وعلوم البيانات", "chart", "مستودعات البيانات وETL، ذكاء الأعمال، تعلم الآلة، البيانات الضخمة.", [finIngData, finIngStat, finIngPolPub], [lessonFinIngData, lessonFinIngEcoStat], FIN_ING(9)),
     ],
   },
   {
@@ -250,6 +258,8 @@ export const MINISTRIES: MinistryDef[] = [
       S("int-tech1-gc", "tech1", "الهندسة المدنية", "cog", "مقاومة المواد، الهياكل، الهيدروليك.", ["ing-1", ingStructures, genieCivil], ["ing-1", lessonGC]),
       S("int-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الهيدروليك، الرياضيات.", [ingStructures, "ing-1", "ing-0"], [lessonGC, "ing-1", "ing-0"]),
       S("int-ing-dev", "ing", "التطوير المعلوماتي", "code", "تطوير الويب، هندسة البرمجيات، قواعد المعطيات.", [devWeb, ingSI, "info-1"], [lessonWeb, "info-1", "info-0"]),
+      S("int-ing-biomed", "ing", "الهندسة البيوطبية (Génie biomédical)", "health", "التجهيزات الطبية، التصوير الطبي والوقاية من الإشعاعات، الصيانة البيوطبية والمعايير.", [intBiomedInstrum, intBiomedImagerie, intBiomedMaint, santeBiomed, intAttributions], [lessonIntBiomed],
+        "آخر مباراة: 5 يوليوز 2026 · 7 مناصب · اختبار كتابي سؤال عام أو QCM (3 ساعات، المعامل 4) · شفوي و/أو تطبيقي (المعامل 3) · 12/20 على الأقل للشفوي"),
     ],
   },
   {

@@ -5,9 +5,10 @@
 import type { PrismaClient } from "../generated/prisma";
 import { BANK_AR } from "./bank-ar";
 import { BANK_FR } from "./bank-fr";
+import { BANK_ING } from "./bank-ing";
 import type { Q } from "./content";
 
-export const BANKS: Record<string, Q[]> = { ...BANK_AR, ...BANK_FR };
+export const BANKS: Record<string, Q[]> = { ...BANK_AR, ...BANK_FR, ...BANK_ING };
 
 export async function extendBanks(db: PrismaClient) {
   const exams = await db.exam.findMany({
