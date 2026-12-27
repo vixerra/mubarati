@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 
 import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { abs, SITE_URL } from "~/lib/site";
+import { getAnnouncements } from "~/server/announcements";
 import { auth } from "~/server/auth";
 import { getConcours } from "~/server/concours";
 import { db } from "~/server/db";
 
+import { AnnouncementList } from "./announcements";
 import { ConcoursFinder } from "./finder";
 
 export const metadata: Metadata = {
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ConcoursPage() {
-  const [items, session] = await Promise.all([getConcours(), auth()]);
+  const [items, session, announcements] = await Promise.all([getConcours(), auth(), getAnnouncements()]);
   const uid = session?.user?.id;
   const me = uid ? await db.user.findUnique({ where: { id: uid }, select: { eligLevel: true, eligField: true, birthYear: true } }) : null;
   const initial = me ? { level: me.eligLevel ?? "", field: me.eligField ?? "", birthYear: me.birthYear } : null;
@@ -44,12 +46,16 @@ export default async function ConcoursPage() {
           <div className="mt-5 flex flex-wrap gap-6 text-sm">
             <p><span className="text-2xl font-bold text-ink">{open}</span> <span className="text-muted">مفتوحة للترشيح</span></p>
             <p><span className="text-2xl font-bold text-ink">{upcoming}</span> <span className="text-muted">امتحانات قادمة</span></p>
+            {announcements.length > 0 && (
+              <a href="#all" className="hover:underline"><span className="text-2xl font-bold text-ink">{announcements.length}</span> <span className="text-muted">إعلانا مفتوحا على بوابة التشغيل العمومي</span></a>
+            )}
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
         <ConcoursFinder items={items} initial={initial} signedIn={!!uid} />
+        {announcements.length > 0 && <AnnouncementList items={announcements} />}
         <p className="mt-10 text-xs leading-relaxed text-muted">
           نلخص المعلومات من قرارات فتح المباريات المنشورة. قد تتغير التواريخ أو الشروط: ارجع دائما إلى الإعلان الرسمي على بوابة التشغيل العمومي emploi-public.ma قبل الترشيح.
         </p>

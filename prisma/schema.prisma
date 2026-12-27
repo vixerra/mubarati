@@ -330,7 +330,37 @@ model Concours {
     updatedAt   DateTime   @updatedAt
     specialties Category[] @relation("ConcoursSpecialties")
     followers   User[]     @relation("FollowedConcours")
+    announcement Announcement?
 
     @@index([ministryId])
     @@index([examDate])
+}
+
+// A notice fetched from emploi-public.ma by the admin import (or the daily cron).
+// Visible ones are listed on /concours; one can be turned into a full Concours.
+model Announcement {
+    id          String    @id @default(cuid())
+    source      String    @default("emploi-public")
+    externalId  String    @unique // the notice UUID on the source site
+    code        String    @default("") // e.g. 45402/26
+    title       String
+    grade       String    @default("")
+    specialty   String    @default("")
+    organizer   String    @default("")
+    logo        String    @default("") // absolute URL of the organizer logo
+    posts       Int       @default(0)
+    deadline    DateTime?
+    examDate    DateTime?
+    publishedAt DateTime?
+    url         String // notice page on the source site
+    applyUrl    String    @default("")
+    visible     Boolean   @default(true)
+    concoursId  String?   @unique
+    concours    Concours? @relation(fields: [concoursId], references: [id], onDelete: SetNull)
+    detailed    Boolean   @default(false) // detail page fetched (grade, specialty, publication date)
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    @@index([deadline])
+    @@index([createdAt])
 }

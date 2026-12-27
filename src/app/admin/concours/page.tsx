@@ -2,7 +2,7 @@
 
 import { CalendarCheck, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Modal } from "~/components/modal";
@@ -23,6 +23,15 @@ export default function ConcoursAdmin() {
   const { data, isLoading } = api.concours.adminList.useQuery();
   const [edit, setEdit] = useState<Partial<Row> | null>(null);
   const [del, setDel] = useState<Row | null>(null);
+  // ?edit=<id> opens that notice (used by the emploi-public import)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("edit");
+    const row = id && data?.find((c) => c.id === id);
+    if (row) {
+      setEdit(row);
+      window.history.replaceState(null, "", "/admin/concours");
+    }
+  }, [data]);
   const remove = api.concours.delete.useMutation({
     onSuccess: () => { toast.success("تم الحذف"); setDel(null); void utils.concours.adminList.invalidate(); },
     onError: (e) => toast.error(e.message),

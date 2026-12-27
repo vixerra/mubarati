@@ -4,6 +4,7 @@ import { BrandMark } from "~/components/brand-mark";
 import {
   BookOpen,
   CalendarCheck,
+  Newspaper,
   Building2,
   ExternalLink,
   FolderTree,
@@ -36,6 +37,7 @@ const NAV = [
   { href: "/admin/plans", label: "العروض", icon: Package },
   { section: "المحتوى" },
   { href: "/admin/concours", label: "المباريات", icon: CalendarCheck },
+  { href: "/admin/annonces", label: "إعلانات البوابة", icon: Newspaper },
   { href: "/admin/ministries", label: "الوزارات", icon: Building2 },
   { href: "/admin/grades", label: "الدرجات", icon: GraduationCap },
   { href: "/admin/categories", label: "التخصصات", icon: FolderTree },

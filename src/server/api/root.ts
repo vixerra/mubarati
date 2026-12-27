@@ -1,4 +1,5 @@
 import { adminRouter } from "~/server/api/routers/admin";
+import { announcementsRouter } from "~/server/api/routers/announcements";
 import { concoursRouter } from "~/server/api/routers/concours";
 import { authRouter, billingRouter, examRouter } from "~/server/api/routers/student";
 import { studyRouter } from "~/server/api/routers/study";
@@ -10,6 +11,7 @@ export const appRouter = createTRPCRouter({
   billing: billingRouter,
   study: studyRouter,
   concours: concoursRouter,
+  announcements: announcementsRouter,
   admin: adminRouter,
 });
 
