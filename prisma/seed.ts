@@ -1,4 +1,5 @@
 import { extendBanks } from "./extend-banks";
+import { seedConcours } from "./concours";
 import { addDiagrams } from "./diagrams";
 import { readFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
@@ -110,6 +111,7 @@ async function main() {
   const banks = await extendBanks(db);
   console.log(`Question banks: +${banks.added} questions`);
   await addDiagrams(db);
+  console.log(`Concours +${await seedConcours(db)}`);
   console.log(`Seed done. Admin: ${email}. New lessons: ${added}`);
 }
 

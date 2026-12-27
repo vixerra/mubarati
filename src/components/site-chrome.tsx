@@ -58,6 +58,7 @@ export function SiteFooter() {
           <p>امتحانات تجريبية لمباريات الوظيفة العمومية بالمغرب. أسئلة يعدها أشخاص لهم تجربة في هذه المباريات، على نمط المباريات السابقة، وليست نسخا رسمية منها.</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/concours" className="hover:text-ink">المباريات المفتوحة</Link>
           <Link href="/ministries" className="hover:text-ink">الوزارات</Link>
           <Link href="/lessons" className="hover:text-ink">الدروس</Link>
           <Link href="/pricing" className="hover:text-ink">الأسعار</Link>
@@ -73,6 +74,7 @@ function NavLinks({ uid }: { uid?: string }) {
   const c = "shrink-0 rounded-lg px-3 py-2 hover:bg-subtle hover:text-ink";
   return (
     <>
+      <Link className={c} href="/concours">المباريات</Link>
       <Link className={c} href="/ministries">الوزارات</Link>
       <Link className={c} href="/lessons">الدروس</Link>
       <Link className={c} href="/pricing">الأسعار</Link>

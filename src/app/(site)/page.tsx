@@ -18,18 +18,23 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 
+import { ConcoursRows } from "~/components/concours-strip";
 import { JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
 import { PathFinder, type PathData } from "~/components/path-finder";
 import { PlanCards } from "~/components/plan-cards";
 import { cn, fmtNum } from "~/lib/utils";
 import { getCatalog } from "~/server/catalog";
+import { getConcours } from "~/server/concours";
 import { abs, FAQ, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_LATIN, SITE_URL } from "~/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+// Countdowns of the "upcoming concours" block stay right to the hour
+export const revalidate = 3600;
 
 export default async function Home() {
-  const { ministries, grades, specialties, questions, lessons } = await getCatalog();
+  const [{ ministries, grades, specialties, questions, lessons }, allConcours] = await Promise.all([getCatalog(), getConcours()]);
+  const nextConcours = allConcours.filter((c) => c.status !== "past").slice(0, 4);
   const exams = specialties.reduce((s, x) => s + x.exams.length, 0);
 
   const pathData: PathData = {
@@ -136,6 +141,26 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* ───────── Upcoming concours ───────── */}
+      {nextConcours.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-20">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <div>
+              <Eyebrow>لا تفوّت أي مباراة</Eyebrow>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">المباريات المفتوحة والقادمة</h2>
+              <p className="mt-4 text-lg leading-relaxed text-muted">آخر أجل للترشيح، تاريخ الامتحان، الشروط والوثائق. واختبار أهلية يخبرك في ثوان بالمباريات التي تناسب شهادتك.</p>
+              <Link href="/concours" className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-6 font-semibold text-white transition-colors hover:bg-brand-700">
+                هل أنا مؤهل؟ <ArrowLeft className="size-4" />
+              </Link>
+            </div>
+            <div>
+              <ConcoursRows items={nextConcours} />
+              <Link href="/concours" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">كل المباريات <ArrowLeft className="size-4" /></Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ───────── Finder ───────── */}
       <section id="finder" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-24">

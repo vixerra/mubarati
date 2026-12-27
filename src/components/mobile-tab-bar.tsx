@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Home, Landmark, LayoutDashboard, LogIn } from "lucide-react";
+import { BookOpen, CalendarCheck, Home, Landmark, LayoutDashboard, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,6 +14,7 @@ export function MobileTabBar({ signedIn }: { signedIn: boolean }) {
   const tabs = [
     { href: "/", label: "الرئيسية", Icon: Home, match: (p: string) => p === "/" },
     { href: "/ministries", label: "الوزارات", Icon: Landmark, match: (p: string) => p.startsWith("/ministries") || p.startsWith("/tracks") || p.startsWith("/grades") },
+    { href: "/concours", label: "المباريات", Icon: CalendarCheck, match: (p: string) => p.startsWith("/concours") },
     { href: "/lessons", label: "الدروس", Icon: BookOpen, match: (p: string) => p.startsWith("/lesson") },
     signedIn
       ? { href: "/dashboard", label: "لوحتي", Icon: LayoutDashboard, match: (p: string) => p.startsWith("/dashboard") || p.startsWith("/pricing") }
@@ -25,7 +26,7 @@ export function MobileTabBar({ signedIn }: { signedIn: boolean }) {
       aria-label="التنقل الرئيسي"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {tabs.map(({ href, label, Icon, match }) => {
           const active = match(path);
           return (

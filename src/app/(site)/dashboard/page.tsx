@@ -6,6 +6,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { ConcoursRows } from "~/components/concours-strip";
 import { MinistryMark } from "~/components/ministry-mark";
 import { Badge, ButtonLink, Card } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
@@ -13,6 +14,8 @@ import { cn, daysLeft, fmtDate, fmtDateTime, scoreTone } from "~/lib/utils";
 import { activeSubscription } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { getConcours } from "~/server/concours";
+import { eligibility } from "~/lib/concours";
 import { badges as badgeList, bestStreakFrom, MASTERED_BOX, streakFrom } from "~/server/study";
 import { DailyQuestion } from "./daily-question";
 import { GoalCard, type GoalProps } from "./goal-card";
@@ -30,7 +33,7 @@ export default async function Dashboard() {
   const uid = session.user.id;
 
   const today0 = new Date();
-  const [sub, attempts, me, studyDays, reviewDue, reviewLearning, reviewMastered, dailyToday, dailyRight, categories] = await Promise.all([
+  const [sub, attempts, me, studyDays, reviewDue, reviewLearning, reviewMastered, dailyToday, dailyRight, categories, allConcours] = await Promise.all([
     activeSubscription(uid),
     db.attempt.findMany({
       where: { userId: uid },
@@ -46,7 +49,10 @@ export default async function Dashboard() {
     }),
     db.user.findUnique({
       where: { id: uid },
-      select: { goalDate: true, goalCategory: { select: { id: true, name: true, slug: true, ministry: { select: { shortName: true } } } } },
+      select: {
+        goalDate: true, goalCategory: { select: { id: true, name: true, slug: true, ministry: { select: { shortName: true } } } },
+        eligLevel: true, eligField: true, birthYear: true, followedConcours: { select: { id: true } },
+      },
     }),
     db.studyDay.findMany({ where: { userId: uid }, select: { day: true } }),
     db.reviewItem.count({ where: { userId: uid, box: { lt: MASTERED_BOX }, dueAt: { lte: today0 } } }),
@@ -59,6 +65,7 @@ export default async function Dashboard() {
       orderBy: [{ ministry: { order: "asc" } }, { grade: { order: "asc" } }, { order: "asc" }],
       select: { id: true, name: true, ministry: { select: { shortName: true } }, grade: { select: { shortName: true } } },
     }),
+    getConcours(),
   ]);
 
   // ───────── Figures ─────────
@@ -153,6 +160,16 @@ export default async function Dashboard() {
     tasks,
     categories: categories.map((c) => ({ id: c.id, name: c.name, ministry: c.ministry.shortName, grade: c.grade.shortName })),
   };
+  // ───────── My concours: followed, matching the eligibility profile, or in the specialties worked on ─────────
+  const profile = { level: me?.eligLevel ?? "", field: me?.eligField ?? "", birthYear: me?.birthYear ?? null };
+  const hasProfile = !!(profile.level || profile.field || profile.birthYear);
+  const followed = new Set(me?.followedConcours.map((f) => f.id));
+  const workedOn = new Set([...specMap.keys(), ...(goalCat ? [goalCat.id] : [])]);
+  const myConcours = allConcours
+    .filter((c) => c.status !== "past")
+    .filter((c) => followed.has(c.id) || (hasProfile && eligibility(c, profile).ok === "yes") || c.specialties.some((s) => workedOn.has(s.id)))
+    .slice(0, 5);
+  const newConcours = myConcours.filter((c) => Date.now() - new Date(c.createdAt).getTime() < 7 * 86_400_000).length;
   const myBadges = badgeList({ exams: best.size, attempts: attempts.length, bestScore: bestAll, streak, bestStreak, mastered: reviewMastered, dailyRight });
 
   const firstName = (session.user.name ?? "").split(" ")[0] || "طالب";
@@ -212,6 +229,24 @@ export default async function Dashboard() {
         </div>
 
         <div className="mt-6"><GoalCard {...goalProps} /></div>
+
+        {/* ───────── My concours ───────── */}
+        <Card className="mt-6 p-5 sm:p-6">
+          <SectionHead
+            title="مبارياتي"
+            text={myConcours.length ? (newConcours ? `${newConcours} ${newConcours === 1 ? "مباراة أضيفت" : "مباريات أضيفت"} هذا الأسبوع` : "المباريات التي تتابعها أو تناسب ملفك") : "المباريات المفتوحة والقادمة التي تناسبك"}
+            icon={<Flag className="size-4" />}
+            action={<Link href="/concours" className="text-sm font-medium text-brand-600 hover:underline">كل المباريات</Link>}
+          />
+          {myConcours.length ? (
+            <ConcoursRows items={myConcours} />
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line p-4">
+              <p className="text-sm text-muted">{hasProfile ? "لا توجد حاليا مباراة قادمة تناسب ملفك. تابع المباريات التي تهمك لتظهر هنا مع العد التنازلي." : "أدخل شهادتك ومجالك وسنة ازديادك، ونعرض لك هنا المباريات التي يمكنك اجتيازها."}</p>
+              <ButtonLink href="/concours" size="sm">{hasProfile ? "تصفح المباريات" : "اختبار الأهلية"}</ButtonLink>
+            </div>
+          )}
+        </Card>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* ───────── Main column ───────── */}

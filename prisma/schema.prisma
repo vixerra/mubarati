@@ -33,6 +33,11 @@ model User {
     reviewItems    ReviewItem[]
     studyDays      StudyDay[]
     dailyAnswers   DailyAnswer[]
+    // Eligibility profile (concours finder) and followed concours
+    eligLevel        String?
+    eligField        String?
+    birthYear        Int?
+    followedConcours Concours[] @relation("FollowedConcours")
 }
 
 // A ministry that organises competitive exams, e.g. Ministry of Economy and Finance
@@ -50,6 +55,7 @@ model Ministry {
     published   Boolean    @default(true)
     createdAt   DateTime   @default(now())
     filieres    Category[]
+    concours    Concours[]
 }
 
 // A grade / corps targeted by a competition, e.g. "Technicien 3ème grade" or "Ingénieur d'État"
@@ -68,6 +74,7 @@ model Grade {
     order       Int        @default(0)
     published   Boolean    @default(true)
     specialties Category[]
+    concours    Concours[]
 }
 
 // A filière (field of study) accepted by a ministry's competition, e.g. "IT" at the Ministry of Interior
@@ -89,6 +96,7 @@ model Category {
     exams       Exam[]
     lessons     Lesson[]
     goalUsers   User[]   @relation("GoalCategory")
+    concours    Concours[] @relation("ConcoursSpecialties")
 
     @@index([ministryId])
     @@index([gradeId])
@@ -293,4 +301,36 @@ model DailyAnswer {
 
     @@id([userId, day])
     @@index([day, questionId])
+}
+
+/// A competition notice (arrete d'ouverture): dates, conditions, documents, specialties to prepare.
+model Concours {
+    id          String     @id @default(cuid())
+    slug        String     @unique
+    title       String
+    organizer   String     @default("") // body that recruits, when not the ministry itself
+    ministryId  String
+    ministry    Ministry   @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+    gradeId     String?
+    grade       Grade?     @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+    posts       Int        @default(0)
+    levels      String     @default("") // accepted diploma levels, comma list of keys (src/lib/concours.ts); empty = see notice
+    fields      String     @default("") // fields of study, comma list of keys; empty = any field
+    diplomas    String     @default("") // accepted diplomas as worded in the notice
+    maxAge      Int        @default(0) // 0 = no limit stated
+    deadline    DateTime? // last day to apply
+    examDate    DateTime? // written exam
+    applyUrl    String     @default("")
+    sourceUrl   String     @default("") // official notice
+    tests       String     @default("") // one test per line
+    documents   String     @default("") // one document per line
+    notes       String     @default("")
+    published   Boolean    @default(true)
+    createdAt   DateTime   @default(now())
+    updatedAt   DateTime   @updatedAt
+    specialties Category[] @relation("ConcoursSpecialties")
+    followers   User[]     @relation("FollowedConcours")
+
+    @@index([ministryId])
+    @@index([examDate])
 }

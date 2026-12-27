@@ -1,12 +1,14 @@
 import { abs, FAQ, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_LATIN } from "~/lib/site";
 import { db } from "~/server/db";
+import { fmtDate } from "~/lib/concours";
+import { getConcours } from "~/server/concours";
 import { getCanonicalLessons } from "~/server/seo";
 
 export const revalidate = 3600;
 
 /** /llms.txt: a plain-text map of the site for AI assistants (llmstxt.org convention). */
 export async function GET() {
-  const [ministries, plans, lessons, questions] = await Promise.all([
+  const [ministries, plans, lessons, questions, concours] = await Promise.all([
     db.ministry.findMany({
       where: { published: true },
       orderBy: { order: "asc" },
@@ -22,6 +24,7 @@ export async function GET() {
     db.plan.findMany({ where: { active: true }, orderBy: { order: "asc" }, select: { name: true, priceMad: true, durationDays: true } }),
     getCanonicalLessons(),
     db.question.count({ where: { exam: { published: true } } }),
+    getConcours(),
   ]);
 
   const out: string[] = [
@@ -33,6 +36,7 @@ export async function GET() {
     "",
     "## Key pages",
     `- [Home](${abs("/")}): what the platform offers, how to start for free`,
+    `- [Open and upcoming concours](${abs("/concours")}): deadlines, exam dates, posts, conditions, documents, and a free eligibility test`,
     `- [All ministries](${abs("/ministries")}): every ministry, grade and specialty`,
     `- [Revision lessons](${abs("/lessons")}): summaries per specialty`,
     `- [Pricing](${abs("/pricing")}): free account (one exam and one lesson per specialty), then ${plans.map((p) => `${p.name} ${p.priceMad} MAD/${p.durationDays} days`).join(", ")}`,
@@ -43,6 +47,12 @@ export async function GET() {
     for (const f of m.filieres) {
       out.push(`- [${f.grade.name} · ${f.name}](${abs(`/tracks/${f.slug}`)}): ${f.description} (${f._count.exams} exams, ${f._count.lessons} lessons)${f.targets ? ` — ${f.targets}` : ""}`);
     }
+    out.push("");
+  }
+  const live = concours.filter((c) => c.status !== "past");
+  if (live.length) {
+    out.push("## Open and upcoming concours", "");
+    for (const c of live) out.push(`- [${c.title}](${abs(`/concours/${c.slug}`)})${c.posts ? `: ${c.posts} posts` : ""}${c.deadline ? `, apply by ${fmtDate(c.deadline)}` : ""}${c.examDate ? `, written exam ${fmtDate(c.examDate)}` : ""}`);
     out.push("");
   }
   out.push("## Revision lessons", "");

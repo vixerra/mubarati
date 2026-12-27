@@ -9,6 +9,8 @@ import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { lessonStats } from "~/components/lesson-body";
 import { abs, clip, SITE_URL } from "~/lib/site";
 import { BenefitsList, SalaryCard, salaryLabel } from "~/components/pay";
+import { ConcoursRows, countdown } from "~/components/concours-strip";
+import { getConcours } from "~/server/concours";
 import { Badge, ButtonLink } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
 import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
@@ -48,11 +50,13 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
 
   const session = await auth();
   const uid = session?.user?.id;
-  const [sub, admin, best] = await Promise.all([
+  const [sub, admin, best, allConcours] = await Promise.all([
     activeSubscription(uid),
     isAdmin(uid),
     uid ? db.attempt.groupBy({ by: ["examId"], where: { userId: uid, examId: { in: cat.exams.map((e) => e.id) } }, _max: { score: true } }) : Promise.resolve([]),
+    getConcours(),
   ]);
+  const concours = allConcours.filter((c) => c.status !== "past" && c.specialties.some((s) => s.id === cat.id));
   const full = !!sub || admin;
   const bestOf = (id: string) => best.find((b) => b.examId === id)?._max.score ?? null;
   const done = cat.exams.filter((e) => bestOf(e.id) != null).length;
@@ -110,6 +114,11 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                 {cat.grade.salaryMin > 0 && (
                   <Link href={`/tracks/${cat.slug}?tab=concours`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3 py-1 text-xs font-semibold text-ok hover:underline">
                     الأجر الصافي التقديري: {salaryLabel(cat.grade.salaryMin, cat.grade.salaryMax)} شهريا
+                  </Link>
+                )}
+                {concours[0] && (
+                  <Link href={`/concours/${concours[0].slug}`} className={cn("mt-2 ms-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold hover:underline", countdown(concours[0]).urgent ? "bg-warn-soft text-warn" : "bg-brand-50 text-brand-600")}>
+                    <CalendarDays className="size-3.5" />{countdown(concours[0]).text}
                   </Link>
                 )}
               </div>
@@ -206,6 +215,12 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
         {/* ───────── About the competition ───────── */}
         {tab === "concours" && (
           <div className="grid max-w-3xl gap-3">
+            {concours.length > 0 && (
+              <div className="mb-3">
+                <h2 className="mb-2 font-semibold">المباريات المفتوحة والقادمة في هذا التخصص</h2>
+                <ConcoursRows items={concours} />
+              </div>
+            )}
             {cat.targets && <Fact icon={<CalendarDays className="size-4" />} label="آخر إعلان" value={cat.targets} />}
             <Fact icon={<Briefcase className="size-4" />} label="الدرجة" value={`${cat.grade.name} · ${cat.grade.scale}`} />
             <Fact icon={<GraduationCap className="size-4" />} label="الشهادة المطلوبة" value={cat.grade.diploma} />
