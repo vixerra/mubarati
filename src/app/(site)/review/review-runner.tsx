@@ -63,7 +63,7 @@ export function ReviewRunner() {
   }
 
   const it = items[idx]!;
-  const fr = it.question.exam.lang === "fr";
+  const fr = it.question.exam.lang !== "ar";
   const letters = fr ? LETTERS.fr : LETTERS.ar;
 
   const choose = (k: number) => {

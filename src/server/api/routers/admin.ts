@@ -18,7 +18,7 @@ const dayKey = (d: Date) =>
 const lastDays = (n: number) =>
   Array.from({ length: n }, (_, i) => dayKey(new Date(Date.now() - (n - 1 - i) * DAY)));
 
-const lang = z.enum(["ar", "fr"]);
+const lang = z.enum(["ar", "fr", "en"]);
 
 export const adminRouter = createTRPCRouter({
   // ───────────── Overview ─────────────

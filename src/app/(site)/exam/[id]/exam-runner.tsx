@@ -27,7 +27,7 @@ const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${St
 
 export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best: number | null; attempts: number; upsell?: UpsellPlan[] | null }) {
   const key = `exam:${exam.id}`;
-  const fr = exam.lang === "fr";
+  const fr = exam.lang !== "ar";
   const letters = fr ? LETTERS.fr : LETTERS.ar;
   const t = (ar: string, frText: string) => (fr ? frText : ar);
 

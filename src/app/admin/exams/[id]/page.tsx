@@ -43,14 +43,14 @@ function Editor() {
   const { data: cats } = api.admin.categories.useQuery();
   const { data: exam, isLoading } = api.admin.exam.useQuery(id, { enabled: !isNew });
 
-  const [meta, setMeta] = useState({ title: "", description: "", categoryId: params.get("category") ?? "", lang: "ar" as "ar" | "fr", durationMin: "10", perAttempt: "0", isCommon: false, isFree: false, published: true, order: "0" });
+  const [meta, setMeta] = useState({ title: "", description: "", categoryId: params.get("category") ?? "", lang: "ar" as "ar" | "fr" | "en", durationMin: "10", perAttempt: "0", isCommon: false, isFree: false, published: true, order: "0" });
   const [qs, setQs] = useState<Q[]>([blankQ()]);
   const [dirty, setDirty] = useState(false);
   const [bulk, setBulk] = useState<string | null>(null);
 
   useEffect(() => {
     if (exam) {
-      setMeta({ title: exam.title, description: exam.description, categoryId: exam.categoryId, lang: exam.lang as "ar" | "fr", durationMin: String(exam.durationMin), perAttempt: String(exam.perAttempt), isCommon: exam.isCommon, isFree: exam.isFree, published: exam.published, order: String(exam.order) });
+      setMeta({ title: exam.title, description: exam.description, categoryId: exam.categoryId, lang: exam.lang as "ar" | "fr" | "en", durationMin: String(exam.durationMin), perAttempt: String(exam.perAttempt), isCommon: exam.isCommon, isFree: exam.isFree, published: exam.published, order: String(exam.order) });
       setQs(exam.questions.map((q) => ({ key: q.id, text: q.text, options: q.options, answer: q.answer, explanation: q.explanation })));
     }
   }, [exam]);
@@ -104,7 +104,7 @@ function Editor() {
   };
 
   if (!isNew && isLoading) return <div className="space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-48" /><Skeleton className="h-64" /></div>;
-  const fr = meta.lang === "fr";
+  const fr = meta.lang !== "ar";
 
   return (
     <div className="pb-24">
@@ -119,9 +119,10 @@ function Editor() {
           </Select>
         </Field>
         <Field label="لغة الامتحان">
-          <Select id="ex-lang" value={meta.lang} onChange={(e) => m({ lang: e.target.value as "ar" | "fr" })}>
+          <Select id="ex-lang" value={meta.lang} onChange={(e) => m({ lang: e.target.value as "ar" | "fr" | "en" })}>
             <option value="ar">العربية</option>
             <option value="fr">الفرنسية</option>
+            <option value="en">الإنجليزية</option>
           </Select>
         </Field>
         <Field label="المدة (دقائق)"><Input id="ex-dur" type="number" min={1} value={meta.durationMin} onChange={(e) => m({ durationMin: e.target.value })} dir="ltr" /></Field>

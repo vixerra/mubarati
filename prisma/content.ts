@@ -11,8 +11,8 @@
 
 export type Q = { text: string; options: string[]; answer: number; explanation: string };
 /** `common`: the general test shared by every specialty, listed apart on specialty pages. */
-export type ExamDef = { title: string; lang: "ar" | "fr"; durationMin: number; common?: boolean; questions: Q[] };
-export type LessonDef = { title: string; lang: "ar" | "fr"; content: string };
+export type ExamDef = { title: string; lang: "ar" | "fr" | "en"; durationMin: number; common?: boolean; questions: Q[] };
+export type LessonDef = { title: string; lang: "ar" | "fr" | "en"; content: string };
 export type Ref<T> = string | T;
 
 import { cultureGenerale, ingSI, ingStructures, tsBatiment, tsInfoMerise, tsReseaux } from "./exams-grades";
@@ -23,6 +23,7 @@ import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, fin
 import { indAgroEco, indMecaAuto, indMetroQualite, indMissions, lessonIndMeca, lessonIndMetro, lessonIndMinistere } from "./exams-industrie-2027";
 import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing, t4Synthese, t4TP } from "./exams-sante-tech4";
 import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info, realFinT3Reseaux } from "./exams-real-2026";
+import { amazighExam, eduDidactique, eduSciences, eduSysteme, lessonEduDidactique, lessonEduMethode, lessonEduOrg, lessonEduReforme, lessonEduSciences, primArabe, primFrancais, primMaths, primSciences, secAnglais, secArabe, secEPS, secFrancais, secHistGeo, secInfo, secIslamique, secMaths, secPC, secPhilo, secSVT } from "./exams-education";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
 
 export type FiliereDef = {
@@ -202,6 +203,9 @@ export const GRADES: GradeDef[] = [
   { slug: "greffe", name: "هيئة كتابة الضبط", shortName: "كتابة الضبط", scale: "منتدب ومحرر قضائي", diploma: "حسب الدرجة والتخصص", description: "مباريات وزارة العدل: المنتدبون والمحررون القضائيون.", icon: "gavel" },
   { slug: "secae", name: "كاتب الشؤون الخارجية", shortName: "كاتب ش. خارجية", scale: "السلم 10", diploma: "الإجازة، مع إتقان لغتين أجنبيتين", description: "السلك الدبلوماسي والقنصلي: تحرير أو ترجمة، ثم اختبار في التخصص.", icon: "globe" },
   { slug: "consae", name: "مستشار الشؤون الخارجية", shortName: "مستشار ش. خارجية", scale: "السلم 11", diploma: "الماستر أو ما يعادله، مع إتقان لغتين أجنبيتين", description: "أطر السلك الدبلوماسي: العلاقات الدولية، القانون الدولي، الدبلوماسية الاقتصادية.", icon: "globe" },
+  { slug: "prof-prim", name: "أستاذ التعليم الابتدائي", shortName: "التعليم الابتدائي", scale: "السلم 10", diploma: "الإجازة أو ما يعادلها، و35 سنة على الأكثر", description: "مباراة ولوج سلك التأهيل بالمراكز الجهوية لمهن التربية والتكوين: التخصص المزدوج أو الأمازيغية.", icon: "school" },
+  { slug: "prof-col", name: "أستاذ التعليم الثانوي الإعدادي", shortName: "الثانوي الإعدادي", scale: "السلم 10", diploma: "الإجازة في التخصص أو ما يعادلها، و35 سنة على الأكثر", description: "اختبار في مادة التخصص، ديداكتيك المادة، وعلوم التربية، ثم الشفوي وسنة تكوين.", icon: "school" },
+  { slug: "prof-lyc", name: "أستاذ التعليم الثانوي التأهيلي", shortName: "الثانوي التأهيلي", scale: "السلم 11", diploma: "الإجازة في التخصص أو ما يعادلها، و35 سنة على الأكثر", description: "اختبار في مادة التخصص، ديداكتيك المادة، وعلوم التربية، ثم الشفوي وسنة تكوين.", icon: "school" },
 ];
 
 // ───────────────────────── Ministries → grades → specialties ─────────────────────────
@@ -222,6 +226,11 @@ const MAE = (posts: number) => `آخر دورة: ${posts} منصبا (2026) · �
 const SANTE = (what: string) => `${what} · 12/20 على الأقل في الكتابي للمرور إلى الشفوي · تحقق من الإعلان الرسمي`;
 const FIN_ING = (posts: number) => `آخر مباراة: 20 شتنبر 2026 · ${posts} منصبا · اختبار كتابي QCM أو سؤال عام (3 ساعات، المعامل 2) · شفوي و/أو تطبيقي 15–30 د (المعامل 2) · 12/20 على الأقل للشفوي`;
 const SANTE_T4 = (posts: number) => `مباراة 28 مارس 2027 · ${posts} منصبا · اختبار في التخصص (3 ساعات، المعامل 3) · اختبار عام: تلخيص نص والتعليق عليه وترجمة الملخص (3 ساعات، المعامل 2) · شفوي 15 د على الأقل (المعامل 2) · 12/20 على الأقل للشفوي · التسجيل قبل 12 مارس 2027`;
+/** Teachers (CRMEF): written tests of the November 2026 session, without the general culture test of other ministries */
+const E = (slug: string, grade: string, name: string, icon: string, description: string, exams: Ref<ExamDef>[], lessons: Ref<LessonDef>[], targets = ""): FiliereDef => ({ slug, grade, name, icon, description, targets, exams, lessons });
+const EDU_PRIM = "آخر دورة: 28 نونبر 2026 · اختبار في المواد: العربية والفرنسية والرياضيات (ساعة لكل مادة، المعامل 6) والعلوم (المعامل 2) · ديداكتيك المواد (45 دقيقة لكل مادة، المعامل 3) · علوم التربية (ساعة، المعامل 8) · ثم الشفوي وسنة تكوين بالمركز الجهوي";
+const EDU_AMZ = "آخر دورة: 28 نونبر 2026 · الأمازيغية (المعامل 10) وديداكتيكها (المعامل 9) · العربية أو الفرنسية والرياضيات (المعامل 4) والعلوم (المعامل 2) · علوم التربية (ساعة، المعامل 8) · ثم الشفوي وسنة تكوين";
+const EDU_SEC = "آخر دورة: 28 نونبر 2026 · اختبار في مادة التخصص (4 ساعات، المعامل 20) · ديداكتيك المادة (ساعتان، المعامل 12) · علوم التربية (ساعتان، المعامل 8) · ثم الشفوي وسنة تكوين بالمركز الجهوي";
 const FIN_T3 = (posts: number) => `مباراة 27 دجنبر 2026 · ${posts} منصبا · اختبار كتابي QCM (ساعتان، المعامل 2) · 12/20 على الأقل للشفوي`;
 
 export const MINISTRIES: MinistryDef[] = [
@@ -357,6 +366,38 @@ export const MINISTRIES: MinistryDef[] = [
       S("sante-adm3", "adm3", "الاقتصاد والتدبير والقانون", "landmark", "المنظومة الصحية والحماية الاجتماعية، الاقتصاد والمالية العامة.", [santeSysteme, realChuCompta, finCultureEco, "qanun-0"], [lessonSante, lessonFisc], SANTE("متصرف من الدرجة الثالثة")),
       S("sante-ing-biomed", "ing", "الهندسة البيوطبية", "cog", "التصوير الطبي، صيانة التجهيزات، التعقيم، الوقاية من الإشعاع.", [santeBiomed, ingIndusLog], [], SANTE("مهندس دولة")),
       S("sante-ing-si", "ing", "نظم المعلومات", "code", "هندسة البرمجيات، الأمن السيبراني، قواعد المعطيات.", [ingSI, ingCyberIA, finDevInfo], [lessonCyber, lessonWeb], SANTE("مهندس دولة")),
+    ],
+  },
+  {
+    slug: "education",
+    name: "وزارة التربية الوطنية والتعليم الأولي والرياضة",
+    shortName: "التعليم",
+    icon: "school",
+    description: "مباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتكوين (CRMEF): الابتدائي، الثانوي الإعدادي والثانوي التأهيلي.",
+    posts: "أستاذ التعليم الابتدائي، أستاذ الثانوي الإعدادي، أستاذ الثانوي التأهيلي",
+    filieres: [
+      E("edu-prim-bil", "prof-prim", "التخصص المزدوج (عربية–فرنسية)", "school", "العربية، الفرنسية، الرياضيات، النشاط العلمي، مع ديداكتيك كل مادة وعلوم التربية.", [primMaths, primArabe, primFrancais, primSciences, eduDidactique, eduSciences, eduSysteme], [lessonEduOrg, ...[lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme]], EDU_PRIM),
+      E("edu-prim-amz", "prof-prim", "اللغة الأمازيغية", "lang", "الأمازيغية وتيفيناغ وديداكتيكها، مع الرياضيات والعلوم وعلوم التربية.", [amazighExam, primMaths, primSciences, primArabe, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_AMZ),
+      E("edu-col-maths", "prof-col", "الرياضيات", "calc", "الجبر، الهندسة، الدوال والإحصاء، وديداكتيك الرياضيات.", [secMaths, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-pc", "prof-col", "الفيزياء والكيمياء", "cog", "الميكانيك، الكهرباء، الكيمياء، والنهج التجريبي.", [secPC, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-svt", "prof-col", "علوم الحياة والأرض", "health", "البيولوجيا، الجيولوجيا، المناعة والوراثة، والنهج العلمي.", [secSVT, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-ar", "prof-col", "اللغة العربية", "book", "النحو والصرف والبلاغة، الأدب العربي، وديداكتيك النصوص.", [secArabe, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-fr", "prof-col", "اللغة الفرنسية", "lang", "Langue, littérature, œuvres au programme et didactique du FLE.", [secFrancais, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-en", "prof-col", "اللغة الإنجليزية", "lang", "Grammar, skills, TEFL methods (CLT, PPP, TBLT).", [secAnglais, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-hg", "prof-col", "الاجتماعيات", "globe", "تاريخ المغرب والعالم، الجغرافيا، ودراسة الوثيقة.", [secHistGeo, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-islam", "prof-col", "التربية الإسلامية", "book", "المداخل الخمسة، الفقه المالكي، الحديث والسيرة.", [secIslamique, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-col-eps", "prof-col", "التربية البدنية والرياضية", "chart", "الصفات البدنية، الرياضات الجماعية والفردية، ديداكتيك الحصة.", [secEPS, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-maths", "prof-lyc", "الرياضيات", "calc", "الجبر، الهندسة، الدوال والإحصاء، وديداكتيك الرياضيات.", [secMaths, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-pc", "prof-lyc", "الفيزياء والكيمياء", "cog", "الميكانيك، الكهرباء، الكيمياء، والنهج التجريبي.", [secPC, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-svt", "prof-lyc", "علوم الحياة والأرض", "health", "البيولوجيا، الجيولوجيا، المناعة والوراثة، والنهج العلمي.", [secSVT, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-ar", "prof-lyc", "اللغة العربية", "book", "النحو والصرف والبلاغة، الأدب العربي، وديداكتيك النصوص.", [secArabe, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-fr", "prof-lyc", "اللغة الفرنسية", "lang", "Langue, littérature, œuvres au programme et didactique du FLE.", [secFrancais, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-en", "prof-lyc", "اللغة الإنجليزية", "lang", "Grammar, skills, TEFL methods (CLT, PPP, TBLT).", [secAnglais, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-hg", "prof-lyc", "الاجتماعيات", "globe", "تاريخ المغرب والعالم، الجغرافيا، ودراسة الوثيقة.", [secHistGeo, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-islam", "prof-lyc", "التربية الإسلامية", "book", "المداخل الخمسة، الفقه المالكي، الحديث والسيرة.", [secIslamique, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-philo", "prof-lyc", "الفلسفة", "scale", "مجزوءات الفلسفة، الكتابة الإنشائية، الأشكلة والمفهمة والحجاج.", [secPhilo, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-info", "prof-lyc", "المعلوميات", "code", "الخوارزميات، البرمجة بـ Python، قواعد البيانات والشبكات.", [secInfo, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
+      E("edu-lyc-eps", "prof-lyc", "التربية البدنية والرياضية", "chart", "الصفات البدنية، الرياضات الجماعية والفردية، ديداكتيك الحصة.", [secEPS, eduDidactique, eduSciences, eduSysteme], [lessonEduMethode, lessonEduSciences, lessonEduDidactique, lessonEduReforme], EDU_SEC),
     ],
   },
 ];

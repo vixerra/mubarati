@@ -25,7 +25,7 @@ export function DailyQuestion() {
 
   if (isLoading) return <Skeleton className="h-64" />;
   if (!q) return null;
-  const fr = q.lang === "fr";
+  const fr = q.lang !== "ar";
   const letters = fr ? LETTERS.fr : LETTERS.ar;
   const mine = q.mine;
   const rightPct = q.stats.total ? Math.round((q.stats.right / q.stats.total) * 100) : null;

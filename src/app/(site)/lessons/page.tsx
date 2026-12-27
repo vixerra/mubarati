@@ -119,7 +119,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
                     <span>{st.points} نقطة</span>
                     {st.diagrams > 0 && <span className="inline-flex items-center gap-1 text-brand-600"><Network className="size-3.5" />{st.diagrams} مخطط</span>}
                     {st.tips > 0 && <span className="inline-flex items-center gap-1 text-warn"><Lightbulb className="size-3.5" />{st.tips}</span>}
-                    <span>{l.lang === "fr" ? "FR" : "ع"}</span>
+                    <span>{l.lang === "ar" ? "ع" : l.lang.toUpperCase()}</span>
                   </div>
                 </article>
               </Link>

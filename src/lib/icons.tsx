@@ -16,6 +16,7 @@ import {
   Shield,
   Stethoscope,
   Wrench,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,6 +39,7 @@ export const TRACK_ICONS: Record<string, { icon: LucideIcon; label: string }> = 
   briefcase: { icon: Briefcase, label: "سكرتارية" },
   factory: { icon: Factory, label: "صناعة" },
   building: { icon: Building2, label: "إسكان وتعمير" },
+  school: { icon: GraduationCap, label: "تعليم" },
 };
 
 export function TrackIcon({ name, className }: { name: string; className?: string }) {

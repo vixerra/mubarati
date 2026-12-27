@@ -72,7 +72,7 @@ function LessonModal({ lesson, cats, onClose }: { lesson: Partial<Lesson>; cats:
   const [f, setF] = useState({
     title: lesson.title ?? "",
     categoryId: lesson.categoryId ?? cats[0]?.id ?? "",
-    lang: (lesson.lang ?? "ar") as "ar" | "fr",
+    lang: (lesson.lang ?? "ar") as "ar" | "fr" | "en",
     content: lesson.content ?? "",
     isFree: lesson.isFree ?? false,
     published: lesson.published ?? true,
@@ -88,7 +88,7 @@ function LessonModal({ lesson, cats, onClose }: { lesson: Partial<Lesson>; cats:
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="العنوان" className="sm:col-span-3"><Input id="les-title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} dir="auto" /></Field>
         <Field label="الشعبة"><Select id="les-cat2" value={f.categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.ministry.shortName} · {c.grade.shortName} · {c.name}</option>)}</Select></Field>
-        <Field label="اللغة"><Select id="les-lang" value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value as "ar" | "fr" })}><option value="ar">العربية</option><option value="fr">الفرنسية</option></Select></Field>
+        <Field label="اللغة"><Select id="les-lang" value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value as "ar" | "fr" | "en" })}><option value="ar">العربية</option><option value="fr">الفرنسية</option><option value="en">الإنجليزية</option></Select></Field>
         <Field label="الترتيب"><Input id="les-order" type="number" value={f.order} onChange={(e) => setF({ ...f, order: e.target.value })} dir="ltr" /></Field>
         <div className="sm:col-span-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -112,7 +112,7 @@ function LessonModal({ lesson, cats, onClose }: { lesson: Partial<Lesson>; cats:
                   <button key={label} type="button" onClick={() => setF({ ...f, content: (f.content && !f.content.endsWith("\n") ? f.content + "\n" : f.content) + pre })} className="rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-subtle">+ {label}</button>
                 ))}
               </div>
-              <Textarea id="les-content" rows={14} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} dir={f.lang === "fr" ? "ltr" : "rtl"} className="font-mono text-sm" />
+              <Textarea id="les-content" rows={14} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} dir={f.lang === "ar" ? "rtl" : "ltr"} className="font-mono text-sm" />
               <p className="mt-2 text-xs leading-relaxed text-muted">سطر لكل نقطة. <b>#</b> في بداية السطر = عنوان قسم، <b>!</b> = نقطة مهمة للامتحان (تظهر مميزة)، <b>مصطلح: شرح</b> = يظهر المصطلح بخط عريض. المخططات تبدأ بـ <b>@org</b> أو <b>@mind</b> أو <b>@flow</b> أو <b>@pyramid</b> وتنتهي بـ <b>@end</b>؛ عدد الشرطات <b>-</b> يحدد المستوى، و<b>~</b> لهيئة ملحقة. شاهد النتيجة في «معاينة».</p>
             </>
           ) : (

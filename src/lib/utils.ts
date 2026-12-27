@@ -13,7 +13,7 @@ export const daysLeft = (d: Date | string) => Math.max(0, Math.ceil((new Date(d)
 
 export const scoreTone = (s: number) => (s >= 14 ? "ok" : s >= 10 ? "warn" : "bad");
 
-export const LANG_LABEL: Record<string, string> = { ar: "بالعربية", fr: "بالفرنسية" };
+export const LANG_LABEL: Record<string, string> = { ar: "بالعربية", fr: "بالفرنسية", en: "بالإنجليزية" };
 
 /**
  * Questions drawn per attempt. An explicit value wins; otherwise small banks are taken whole

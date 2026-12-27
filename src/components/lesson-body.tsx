@@ -49,7 +49,7 @@ export function lessonStats(content: string) {
 
 export function LessonBody({ content, lang }: { content: string; lang: string }) {
   const blocks = parseLesson(content);
-  const fr = lang === "fr";
+  const fr = lang !== "ar";
   // Group into sections so each heading gets its own card
   const sections: { title?: string; items: Block[] }[] = [];
   for (const b of blocks) {
