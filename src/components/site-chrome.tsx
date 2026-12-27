@@ -55,7 +55,7 @@ export function SiteFooter() {
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <Logo className="text-ink" />
-          <p>امتحانات تجريبية لمباريات الوظيفة العمومية بالمغرب. الأسئلة مؤلفة على نمط المباريات السابقة وليست نسخا رسمية منها.</p>
+          <p>امتحانات تجريبية لمباريات الوظيفة العمومية بالمغرب. أسئلة يعدها أشخاص لهم تجربة في هذه المباريات، على نمط المباريات السابقة، وليست نسخا رسمية منها.</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/ministries" className="hover:text-ink">الوزارات</Link>
