@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, Clock, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, UserCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { hasProfile, ProfileForm, useProfile, VerdictBadge } from "~/components/concours-client";
+import { hasProfile, useProfile, VerdictBadge } from "~/components/concours-client";
+import { EligibilityWizard, ProfileSummary } from "~/components/eligibility-wizard";
 import { MinistryMark } from "~/components/ministry-mark";
 import { Badge, EmptyState } from "~/components/ui";
 import { daysLeft, eligibility, fmtDate, type ConcoursStatus, type Profile } from "~/lib/concours";
@@ -24,6 +25,7 @@ export function ConcoursFinder({ items, initial, signedIn }: { items: ConcoursIt
   const [onlyMine, setOnlyMine] = useState(false);
   const [ministry, setMinistry] = useState("");
   const known = hasProfile(profile);
+  const [wizard, setWizard] = useState(false);
 
   const ministries = useMemo(() => {
     const m = new Map<string, string>();
@@ -41,24 +43,38 @@ export function ConcoursFinder({ items, initial, signedIn }: { items: ConcoursIt
 
   return (
     <>
-      <section className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold">اختبار الأهلية</h2>
-            <p className="text-sm text-muted">ثلاث معلومات لتعرف المباريات التي يمكنك اجتيازها.</p>
+      <section className="rounded-3xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+        {wizard ? (
+          <>
+            <p className="text-sm font-medium text-brand-700">اختبار الأهلية · 3 أسئلة فقط</p>
+            <EligibilityWizard profile={profile} onChange={setProfile} onDone={() => { setWizard(false); setOnlyMine(true); }} />
+          </>
+        ) : !known ? (
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><UserCheck className="size-7" /></span>
+            <div className="flex-1">
+              <h2 className="text-xl font-bold">هل أنا مؤهل؟</h2>
+              <p className="mt-1 text-muted">أجب عن 3 أسئلة بسيطة، ونريك المباريات التي يمكنك اجتيازها.</p>
+            </div>
+            <button type="button" onClick={() => setWizard(true)} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-7 text-lg font-semibold text-white transition active:scale-[0.98] hover:bg-brand-700 sm:w-auto">
+              ابدأ الاختبار <ArrowLeft className="size-5" />
+            </button>
           </div>
-          {known && (
-            <p className="text-sm font-medium text-ok">
-              {matching ? `${matching} ${matching === 1 ? "مباراة مفتوحة أو قادمة تناسبك" : "مباريات مفتوحة أو قادمة تناسبك"}` : "لا توجد حاليا مباراة قادمة تناسب ملفك بالكامل"}
-            </p>
-          )}
-        </div>
-        <div className="mt-4"><ProfileForm profile={profile} onChange={setProfile} /></div>
-        {known && (
-          <label className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-            <input type="checkbox" className="size-4 accent-[var(--color-brand-600)]" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
-            إخفاء المباريات التي لا تناسب ملفي
-          </label>
+        ) : (
+          <div>
+            <div className="flex items-center gap-4">
+              <span className={cn("grid size-16 shrink-0 place-items-center rounded-2xl text-3xl font-bold tabular-nums", matching ? "bg-ok-soft text-ok" : "bg-subtle text-muted")}>{matching}</span>
+              <div>
+                <h2 className="text-xl font-bold">{matching ? (matching === 1 ? "مباراة واحدة تناسبك" : "مباريات تناسبك") : "لا توجد الآن مباراة تناسبك"}</h2>
+                <p className="mt-0.5 text-muted">{matching ? "مفتوحة للترشيح أو امتحانها قريب." : "تابع الصفحة: تضاف مباريات جديدة كل أسبوع."}</p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-2xl bg-subtle p-3"><ProfileSummary profile={profile} onEdit={() => setWizard(true)} /></div>
+            <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2.5 font-medium">
+              <input type="checkbox" className="size-5 accent-[var(--color-brand-600)]" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
+              أظهر فقط المباريات التي تناسبني
+            </label>
+          </div>
         )}
       </section>
 

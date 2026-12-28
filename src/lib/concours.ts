@@ -74,11 +74,12 @@ export type Verdict = { ok: "yes" | "no" | "check"; reasons: string[] };
  * Eligibility against a notice. Approximate: age is counted from the birth year at the exam
  * year, and "check" means the notice data or the profile is incomplete.
  */
-export function eligibility(c: { levels: string; fields: string; maxAge: number; examDate: Date | string | null; deadline: Date | string | null }, p: Profile): Verdict {
+export function eligibility(c: { levels: string; fields: string; diplomas?: string; maxAge: number; examDate: Date | string | null; deadline: Date | string | null }, p: Profile): Verdict {
   const reasons: string[] = [];
   let unknown = false;
   const levels = splitKeys(c.levels);
-  const fields = splitKeys(c.fields);
+  // No field set on the notice (imported and not reviewed yet): read it from the specialty text
+  const fields = splitKeys(c.fields).length ? splitKeys(c.fields) : guessFields(c.diplomas ?? "");
 
   if (!p.level) unknown = true;
   else if (!levels.length) unknown = true;
@@ -109,4 +110,42 @@ export function shareText(c: { title: string; slug: string; posts: number; deadl
   if (c.examDate) parts.push(`تاريخ الامتحان: ${fmtDate(c.examDate)}`);
   parts.push(`التفاصيل والتحضير: ${site}/concours/${c.slug}`);
   return parts.join("\n");
+}
+
+/**
+ * Fields of study named in a notice's specialty text (Arabic or French), e.g.
+ * "الهندسة المعمارية أو العلوم الاقتصادية" → gc, eco. Keyword based: the admin can correct it.
+ */
+const FIELD_WORDS: [FieldKey, RegExp][] = [
+  ["info", /معلومي|برمج|نظم المعلومات|الأنظمة المعلوماتية|ذكاء اصطناعي|الذكاء الاصطناعي|سيبران|الرقمي|informati|développement|logiciel|data|numérique/i],
+  ["reseaux", /شبك|اتصالات|réseau|télécom/i],
+  ["gestion", /تدبير|محاسب|المالية|مالية|تسيير|الموارد البشرية|تدقيق|gestion|comptab|financ|audit|ressources humaines/i],
+  ["eco", /اقتصاد|إحصاء|احصاء|écono|statisti/i],
+  ["droit", /قانون|القانون|شريعة|الحقوق|العقود|droit|juridi/i],
+  ["gc", /الهندسة المدنية|هندسة مدنية|البناء|بناء|الأشغال العمومية|طبوغراف|تعمير|التعمير|معمار|مساح|رسام|جيوماتي|القناطر|génie civil|topograph|architect|urbanis|bâtiment/i],
+  ["indus", /صناع|ميكانيك|كهرباء|كهربائ|إلكترون|الكترون|مركبات|لوجستيك|électr|mécani|industri|logistique|automobile/i],
+  ["sante", /الطب|طبيب|أطباء|الطبي|صيدل|صيادل|أسنان|الصحة|صحي|تمريض|بيوطب|ممرض|médec|pharma|santé|infirm|biomédical|dentaire/i],
+  ["commerce", /تجارة|التجارة|تسويق|commerce|marketing/i],
+  ["secretariat", /سكرتار|secrétari/i],
+  ["lettres", /اللغة|لغات|آداب|الآداب|ترجمة|تاريخ|الفنون|فنون|تراث|علوم إنسانية|lettres|langue|traduction|histoire|arts/i],
+  ["sciences", /رياضيات|الرياضيات|فيزياء|كيمياء|علوم الحياة|mathém|physique|chimie/i],
+  ["agro", /فلاح|زراع|غابات|البيئ|بيئ|agro|agric|environnement|forest/i],
+];
+
+export function guessFields(text: string): FieldKey[] {
+  if (!text.trim()) return [];
+  return FIELD_WORDS.filter(([, re]) => re.test(text)).map(([k]) => k);
+}
+
+/** Diploma levels usually required for a grade, from its name ("مهندس دولة من الدرجة الأولى - سلم 11"). */
+export function guessLevels(grade: string): LevelKey[] {
+  const g = grade.replace(/\s+/g, " ");
+  if (/طبيب|صيدلي|جراح أسنان|أستاذ محاضر|أستاذ التعليم العالي|أستاذ باحث/.test(g)) return ["doctorat"];
+  if (/مهندس/.test(g)) return ["ing", "master"];
+  if (/متصرف من الدرجة الثانية|متصرف من الدرجة 2/.test(g)) return ["master"];
+  if (/متصرف من الدرجة الثالثة|متصرف من الدرجة 3/.test(g)) return ["licence"];
+  if (/مساعد تقني|مساعد إداري/.test(g)) return ["qualif"];
+  if (/تقني من الدرجة الرابعة/.test(g)) return ["tech"];
+  if (/تقني من الدرجة الثالثة/.test(g)) return ["bac2"];
+  return [];
 }

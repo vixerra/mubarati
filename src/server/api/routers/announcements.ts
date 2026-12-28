@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { guessFields, guessLevels } from "~/lib/concours";
 
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 import { guessGradeSlug, guessMinistrySlug, scrapeEmploiPublic } from "~/server/scrape/emploi-public";
@@ -114,6 +115,9 @@ export const announcementsRouter = createTRPCRouter({
           applyUrl: a.applyUrl || a.url,
           sourceUrl: a.url,
           diplomas: a.specialty ? `التخصص: ${a.specialty}` : "",
+          // Guessed from the notice (specialty and grade text): the admin can correct them in the editor
+          levels: guessLevels(`${a.grade} ${a.title}`).join(","),
+          fields: guessFields(a.specialty).join(","),
           maxAge: 0,
           notes: a.code ? `رمز المباراة على بوابة التشغيل العمومي: ${a.code}` : "",
           published: false,

@@ -10,6 +10,7 @@ import { Button, Field, Input, Select } from "~/components/ui";
 import { eligibility, FIELDS, LEVELS, type Profile, type Verdict } from "~/lib/concours";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import { EligibilityWizard, ProfileSummary } from "~/components/eligibility-wizard";
 
 const KEY = "mb-elig";
 const EMPTY: Profile = { level: "", field: "", birthYear: null };
@@ -105,22 +106,34 @@ export function EligibilityCheck({ concours, initial, signedIn }: {
   const tone = v.ok === "yes" ? "border-ok/30 bg-ok-soft" : v.ok === "no" ? "border-bad/30 bg-bad-soft" : "border-line bg-subtle";
 
   return (
-    <div className={cn("rounded-2xl border p-4 sm:p-5", known ? tone : "border-line bg-white")}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-semibold">هل تناسبك هذه المباراة؟</p>
-          {known ? (
-            <p className="mt-1 text-sm">
-              {v.ok === "yes" ? "حسب معلوماتك، يستوفي ملفك الشروط الأساسية." : v.ok === "no" ? v.reasons.join(" · ") : "أكمل معلوماتك، أو قارن ملفك بالإعلان الرسمي."}
-            </p>
-          ) : (
-            <p className="mt-1 text-sm text-muted">أدخل شهادتك ومجال تكوينك وسنة ازديادك لتعرف ذلك فورا.</p>
-          )}
+    <div className={cn("rounded-3xl border p-5 sm:p-6", known && !editing ? tone : "border-line bg-white")}>
+      {editing ? (
+        <>
+          <p className="text-sm font-medium text-brand-700">هل تناسبك هذه المباراة؟ · 3 أسئلة</p>
+          <EligibilityWizard profile={profile} onChange={setProfile} onDone={() => setEditing(false)} />
+        </>
+      ) : !known ? (
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><CircleHelp className="size-6" /></span>
+          <div className="flex-1">
+            <p className="text-lg font-bold">هل تناسبك هذه المباراة؟</p>
+            <p className="mt-0.5 text-muted">أجب عن 3 أسئلة بسيطة لتعرف ذلك فورا.</p>
+          </div>
+          <Button size="lg" className="w-full sm:w-auto" onClick={() => setEditing(true)}>ابدأ</Button>
         </div>
-        {known && !editing && <Button variant="outline" size="sm" onClick={() => setEditing(true)}>تعديل ملفي</Button>}
-      </div>
-      {(!known || editing) && <div className="mt-4"><ProfileForm profile={profile} onChange={setProfile} compact /></div>}
-      <p className="mt-3 text-xs text-muted">تحقق تقريبي: الشروط الدقيقة (الشهادة المطلوبة بالضبط، والسن في تاريخ محدد) موجودة في الإعلان الرسمي.</p>
+      ) : (
+        <>
+          <div className="flex items-start gap-3">
+            {v.ok === "yes" ? <CheckCircle2 className="mt-0.5 size-7 shrink-0 text-ok" /> : v.ok === "no" ? <XCircle className="mt-0.5 size-7 shrink-0 text-bad" /> : <CircleHelp className="mt-0.5 size-7 shrink-0 text-muted" />}
+            <div>
+              <p className="text-lg font-bold">{v.ok === "yes" ? "نعم، هذه المباراة تناسبك" : v.ok === "no" ? "هذه المباراة لا تناسب ملفك" : "تحقق من الشروط في الإعلان"}</p>
+              <p className="mt-0.5">{v.ok === "yes" ? "حسب أجوبتك، يستوفي ملفك الشروط الأساسية." : v.ok === "no" ? v.reasons.join(" · ") : "بعض الشروط غير محددة، قارن ملفك بالإعلان الرسمي."}</p>
+            </div>
+          </div>
+          <div className="mt-4"><ProfileSummary profile={profile} onEdit={() => setEditing(true)} /></div>
+        </>
+      )}
+      <p className="mt-4 text-xs text-muted">تحقق تقريبي: الشروط الدقيقة موجودة في الإعلان الرسمي.</p>
     </div>
   );
 }
