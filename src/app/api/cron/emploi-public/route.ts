@@ -4,17 +4,20 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "~/env";
 import { CATALOG_TAG } from "~/server/catalog";
 import { scrapeEmploiPublic } from "~/server/scrape/emploi-public";
+import { autoPublishNotices } from "~/server/scrape/to-concours";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Daily import of new notices from emploi-public.ma (Vercel Cron, see vercel.json). */
+/** Daily import of new notices from emploi-public.ma, published as concours pages (Vercel Cron, see vercel.json). */
 export async function GET(req: NextRequest) {
   if (!env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const result = await scrapeEmploiPublic({ pages: 3, details: 20 });
+  // Every new notice of a ministry of the site gets its concours page, published at once
+  const auto = await autoPublishNotices();
   revalidateTag(CATALOG_TAG);
   revalidatePath("/concours");
-  return NextResponse.json(result);
+  return NextResponse.json({ ...result, ...auto });
 }

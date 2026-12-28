@@ -48,7 +48,7 @@ export default function AnnoncesAdmin() {
 
   const scrape = api.announcements.scrape.useMutation({
     onSuccess: (r) => {
-      const parts = [`${r.created} جديدة`, `${r.updated} محدّثة`, `${r.detailed} قُرئت تفاصيلها`];
+      const parts = [`${r.created} جديدة`, `${r.updated} محدّثة`, `${r.detailed} قُرئت تفاصيلها`, `${r.published} صفحة مباراة نُشرت تلقائيا`, ...(r.linked ? [`${r.linked} رُبطت بمباراة موجودة`] : [])];
       if (r.errors.length) toast.warning(`${parts.join(" · ")}. ${r.errors.length} أخطاء: ${r.errors[0]}`);
       else toast.success(`تم الجلب من ${r.pages} صفحات: ${parts.join(" · ")}`);
       refresh();
@@ -59,7 +59,7 @@ export default function AnnoncesAdmin() {
   const remove = api.announcements.delete.useMutation({ onSuccess: () => { toast.success("تم الحذف"); refresh(); }, onError: (e) => toast.error(e.message) });
   const toConcours = api.announcements.toConcours.useMutation({
     onSuccess: (r) => {
-      toast.success(r.created ? "أُنشئت صفحة مباراة مخفية: أكملها وانشرها" : "صفحة المباراة موجودة");
+      toast.success(r.created ? "أُنشئت صفحة مباراة مخفية: أكملها وانشرها" : "رُبط الإعلان بصفحة المباراة الموجودة");
       setPickFor(null);
       void utils.concours.adminList.invalidate();
       router.push(`/admin/concours?edit=${r.id}`);
@@ -83,7 +83,7 @@ export default function AnnoncesAdmin() {
         title="إعلانات بوابة التشغيل العمومي"
         text={
           <>
-            جلب الإعلانات من emploi-public.ma. الإعلانات المعروضة والمفتوحة تظهر في صفحة «المباريات» ضمن «كل الإعلانات المفتوحة»، ويمكن تحويل أي إعلان إلى صفحة مباراة كاملة.
+            جلب الإعلانات من emploi-public.ma. الإعلانات المعروضة والمفتوحة تظهر في صفحة «المباريات» ضمن «كل الإعلانات المفتوحة»، وكل إعلان جديد تابع لوزارة موجودة في الموقع يتحول تلقائيا إلى صفحة مباراة منشورة (كل يوم على الساعة 8 صباحا، وعند الضغط على «جلب الإعلانات»).
             {data?.lastRun && <> آخر تحديث: {fmtTime(data.lastRun)}.</>}
           </>
         }

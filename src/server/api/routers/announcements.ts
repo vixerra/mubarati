@@ -1,9 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { guessFields, guessLevels } from "~/lib/concours";
 
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+import { CATALOG_TAG } from "~/server/catalog";
 import { guessGradeSlug, guessMinistrySlug, scrapeEmploiPublic } from "~/server/scrape/emploi-public";
+import { autoPublishNotices, noticeToConcours } from "~/server/scrape/to-concours";
 
 const PAGE = 30;
 
@@ -12,7 +15,13 @@ export const announcementsRouter = createTRPCRouter({
   /** Reads the newest list pages of emploi-public.ma and stores new notices. */
   scrape: adminProcedure
     .input(z.object({ pages: z.number().int().min(0).max(15) }))
-    .mutation(({ input }) => scrapeEmploiPublic({ pages: input.pages, details: 20 })),
+    .mutation(async ({ input }) => {
+      const result = await scrapeEmploiPublic({ pages: input.pages, details: 20 });
+      const auto = await autoPublishNotices();
+      revalidateTag(CATALOG_TAG);
+      revalidatePath("/concours");
+      return { ...result, ...auto };
+    }),
 
   list: adminProcedure
     .input(
@@ -84,47 +93,8 @@ export const announcementsRouter = createTRPCRouter({
       if (!a) throw new TRPCError({ code: "NOT_FOUND" });
       if (a.concoursId) return { id: a.concoursId, created: false };
 
-      const ministrySlug = guessMinistrySlug(a.organizer);
-      const ministry = input.ministryId
-        ? await ctx.db.ministry.findUnique({ where: { id: input.ministryId }, select: { id: true } })
-        : ministrySlug
-          ? await ctx.db.ministry.findUnique({ where: { slug: ministrySlug }, select: { id: true } })
-          : null;
-      if (!ministry) throw new TRPCError({ code: "BAD_REQUEST", message: "NO_MINISTRY" });
-
-      const gradeSlug = guessGradeSlug(`${a.grade} ${a.title}`);
-      const grade = gradeSlug ? await ctx.db.grade.findUnique({ where: { slug: gradeSlug }, select: { id: true } }) : null;
-      const specialties = grade
-        ? await ctx.db.category.findMany({ where: { ministryId: ministry.id, gradeId: grade.id, published: true }, select: { id: true } })
-        : [];
-
-      const base = `ep-${(a.code || a.externalId.slice(0, 8)).replace(/[^0-9a-z]+/gi, "-").toLowerCase()}`.replace(/-+$/, "");
-      let slug = base;
-      for (let i = 2; await ctx.db.concours.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${base}-${i}`;
-
-      const c = await ctx.db.concours.create({
-        data: {
-          slug,
-          title: a.title,
-          organizer: a.organizer,
-          ministryId: ministry.id,
-          gradeId: grade?.id ?? null,
-          posts: a.posts,
-          deadline: a.deadline,
-          examDate: a.examDate,
-          applyUrl: a.applyUrl || a.url,
-          sourceUrl: a.url,
-          diplomas: a.specialty ? `التخصص: ${a.specialty}` : "",
-          // Guessed from the notice (specialty and grade text): the admin can correct them in the editor
-          levels: guessLevels(`${a.grade} ${a.title}`).join(","),
-          fields: guessFields(a.specialty).join(","),
-          maxAge: 0,
-          notes: a.code ? `رمز المباراة على بوابة التشغيل العمومي: ${a.code}` : "",
-          published: false,
-          specialties: { connect: specialties },
-        },
-      });
-      await ctx.db.announcement.update({ where: { id: a.id }, data: { concoursId: c.id } });
-      return { id: c.id, created: true };
+      const c = await noticeToConcours(a, { ministryId: input.ministryId, publish: false });
+      if (!c) throw new TRPCError({ code: "BAD_REQUEST", message: "NO_MINISTRY" });
+      return { id: c.id, created: !c.linked };
     }),
 });

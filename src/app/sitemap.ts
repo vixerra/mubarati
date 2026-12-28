@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const [ministries, grades, tracks, lessons, concours, sessions, written] = await Promise.all([
-    db.ministry.findMany({ where: { published: true }, select: { slug: true } }),
+    db.ministry.findMany({ where: { published: true, filieres: { some: { published: true } } }, select: { slug: true } }),
     db.grade.findMany({ where: { published: true, specialties: { some: { published: true } } }, select: { slug: true } }),
     db.category.findMany({ where: { published: true, ministry: { published: true }, grade: { published: true } }, select: { slug: true, createdAt: true } }),
     getCanonicalLessons(),

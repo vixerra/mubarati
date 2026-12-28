@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export async function GET() {
   const [ministries, plans, lessons, questions, concours] = await Promise.all([
     db.ministry.findMany({
-      where: { published: true },
+      where: { published: true, filieres: { some: { published: true } } },
       orderBy: { order: "asc" },
       select: {
         slug: true, name: true, description: true,

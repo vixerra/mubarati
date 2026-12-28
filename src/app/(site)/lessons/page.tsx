@@ -21,7 +21,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
   const [sub, admin, ministries, rows] = await Promise.all([
     activeSubscription(uid),
     isAdmin(uid),
-    db.ministry.findMany({ where: { published: true }, orderBy: { order: "asc" }, select: { slug: true, name: true, shortName: true, icon: true, logo: true } }),
+    db.ministry.findMany({ where: { published: true, filieres: { some: { published: true } } }, orderBy: { order: "asc" }, select: { slug: true, name: true, shortName: true, icon: true, logo: true } }),
     db.lesson.findMany({
       where: {
         published: true,

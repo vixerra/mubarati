@@ -12,7 +12,7 @@ export const CATALOG_TAG = "catalog";
 export const getCatalog = unstable_cache(
   async () => {
     const [ministries, grades, specialties, questions, lessons] = await Promise.all([
-      db.ministry.findMany({ where: { published: true }, orderBy: { order: "asc" }, select: { id: true, slug: true, name: true, shortName: true, icon: true, logo: true, description: true } }),
+      db.ministry.findMany({ where: { published: true, filieres: { some: { published: true } } }, orderBy: { order: "asc" }, select: { id: true, slug: true, name: true, shortName: true, icon: true, logo: true, description: true } }),
       db.grade.findMany({ where: { published: true }, orderBy: { order: "asc" }, select: { id: true, slug: true, name: true, shortName: true, icon: true, scale: true, diploma: true, description: true } }),
       db.category.findMany({
         where: { published: true, ministry: { published: true }, grade: { published: true } },

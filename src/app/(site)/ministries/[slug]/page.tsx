@@ -12,6 +12,8 @@ import { specialtyInclude, toCard } from "~/components/specialty-card";
 import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
 import { db } from "~/server/db";
+import { ConcoursRows } from "~/components/concours-strip";
+import { getConcours } from "~/server/concours";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -45,6 +47,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const grade = grades.find((x) => x.slug === g) ?? grades[0];
   const specs = grade ? m.filieres.filter((f) => f.gradeId === grade.id) : [];
   const notice = specs.find((f) => f.targets)?.targets;
+  const concours = grade ? [] : (await getConcours()).filter((c) => c.ministry.slug === m.slug && c.status !== "past");
 
   const ld = [
     breadcrumb([["مباراتي", SITE_URL], ["الوزارات", abs("/ministries")], [m.name, abs(`/ministries/${m.slug}`)]]),
@@ -66,7 +69,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
             <MinistryMark logo={m.logo} icon={m.icon} name={m.name} size="lg" />
             <div className="min-w-0">
               <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{m.name}</h1>
-              <p className="mt-1 text-muted">{grades.length} درجات · {m.filieres.length} تخصصا</p>
+              {grades.length > 0 && <p className="mt-1 text-muted">{grades.length} درجات · {m.filieres.length} تخصصا</p>}
             </div>
           </div>
           {org && (
@@ -76,6 +79,15 @@ export default async function MinistryPage({ params, searchParams }: { params: P
           )}
         </div>
       </section>
+
+      {/* A body added from a notice, with no specialties yet: its competitions only */}
+      {!grade && (
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+          <h2 className="mb-4 text-xl font-bold">مباريات {m.shortName || m.name}</h2>
+          {concours.length ? <ConcoursRows items={concours} /> : <p className="text-muted">لا توجد حاليا مباراة مفتوحة أو قادمة.</p>}
+          <p className="mt-6 text-sm text-muted">الامتحانات التجريبية لهذه الإدارة قيد الإعداد. ابدأ بالاختبار العام المشترك في <Link href="/training" className="font-semibold text-brand-600 hover:underline">التدريب</Link>.</p>
+        </div>
+      )}
 
       {grade && (
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:py-10">
