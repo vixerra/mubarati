@@ -5,6 +5,8 @@ import { z } from "zod";
 import { parseOptions } from "~/server/access";
 import { conversionReport } from "~/server/conversion";
 import { getPaymentSettings, paymentSettingsSchema, savePaymentSettings } from "~/server/payments";
+import { AlreadyReviewed, approvePayment, NotFound, rejectPayment } from "~/server/payment-review";
+import { linkTelegram, telegramStatus } from "~/server/telegram";
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 const DAY = 86_400_000;
@@ -19,6 +21,17 @@ const lastDays = (n: number) =>
   Array.from({ length: n }, (_, i) => dayKey(new Date(Date.now() - (n - 1 - i) * DAY)));
 
 const lang = z.enum(["ar", "fr", "en"]);
+
+/** Turns the shared review errors into tRPC errors. */
+async function review<T>(run: () => Promise<T>) {
+  try {
+    return await run();
+  } catch (e) {
+    if (e instanceof NotFound) throw new TRPCError({ code: "NOT_FOUND" });
+    if (e instanceof AlreadyReviewed) throw new TRPCError({ code: "CONFLICT", message: e.message });
+    throw e;
+  }
+}
 
 export const adminRouter = createTRPCRouter({
   // ───────────── Overview ─────────────
@@ -402,33 +415,16 @@ export const adminRouter = createTRPCRouter({
       const count = Object.fromEntries(counts.map((c) => [c.status, c._count])) as Record<string, number>;
       return { total, pages: Math.max(1, Math.ceil(total / size)), rows, count };
     }),
-  approvePayment: adminProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) =>
-    ctx.db.$transaction(async (tx) => {
-      const req = await tx.paymentRequest.findUnique({ where: { id: input.id }, include: { plan: true, user: { select: { name: true } } } });
-      if (!req) throw new TRPCError({ code: "NOT_FOUND" });
-      if (req.status !== "PENDING") throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
-      const code = await tx.activationCode.create({
-        data: { code: newCode(), planId: req.planId, note: `تحويل بنكي · ${req.phone}` },
-      });
-      // Guard against two admins approving the same request at once
-      const done = await tx.paymentRequest.updateMany({
-        where: { id: req.id, status: "PENDING" },
-        data: { status: "APPROVED", codeId: code.id, reviewedAt: new Date() },
-      });
-      if (done.count !== 1) throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
-      return { code: code.code, phone: req.phone, plan: req.plan.name, name: req.user.name ?? req.payerName ?? "" };
-    }),
-  ),
+  approvePayment: adminProcedure.input(z.object({ id: z.string() })).mutation(({ input }) => review(() => approvePayment(input.id))),
   rejectPayment: adminProcedure
     .input(z.object({ id: z.string(), reason: z.string().trim().min(3).max(300) }))
-    .mutation(async ({ ctx, input }) => {
-      const r = await ctx.db.paymentRequest.updateMany({
-        where: { id: input.id, status: "PENDING" },
-        data: { status: "REJECTED", adminNote: input.reason, reviewedAt: new Date() },
-      });
-      if (!r.count) throw new TRPCError({ code: "CONFLICT", message: "تمت معالجة هذا الطلب من قبل" });
-      return r;
-    }),
+    .mutation(({ input }) => review(() => rejectPayment(input.id, input.reason))),
+  telegramStatus: adminProcedure.query(() => telegramStatus()),
+  linkTelegram: adminProcedure.mutation(async () => {
+    const r = await linkTelegram();
+    if (!r.ok) throw new TRPCError({ code: "BAD_REQUEST", message: r.error });
+    return r;
+  }),
   deleteCode: adminProcedure.input(z.string()).mutation(async ({ ctx, input }) => {
     const r = await ctx.db.activationCode.deleteMany({ where: { id: input, usedAt: null } });
     if (!r.count) throw new TRPCError({ code: "BAD_REQUEST", message: "لا يمكن حذف رمز مستعمل" });

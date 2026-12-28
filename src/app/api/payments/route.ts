@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { MAX_RECEIPT_BYTES, normalizeMoroccanPhone, sniffReceipt } from "~/server/payments";
+import { notifyPayment } from "~/server/telegram";
 
 const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status });
 
@@ -55,6 +56,9 @@ export async function POST(req: Request) {
   });
   // Keep the phone on the profile too, so the admin sees it everywhere
   await db.user.update({ where: { id: userId }, data: { phone } });
+
+  // Ping the admin on Telegram once the response is sent
+  after(() => notifyPayment(created.id).catch((e) => console.error("telegram notify", e)));
 
   return NextResponse.json({ id: created.id });
 }

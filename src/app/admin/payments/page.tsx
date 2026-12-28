@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, ExternalLink, FileText, Landmark, Loader2, MessageCircle, Phone, Plus, Receipt, Trash2, X } from "lucide-react";
+import { BellRing, Check, Copy, ExternalLink, FileText, Landmark, Loader2, MessageCircle, Phone, Plus, Receipt, Send, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +26,43 @@ const copy = async (text: string, msg = "تم النسخ") => {
     toast.error("تعذر النسخ");
   }
 };
+
+/** Links the admin's Telegram so each new receipt arrives on the phone with Approve / Reject buttons. */
+function TelegramCard() {
+  const utils = api.useUtils();
+  const { data } = api.admin.telegramStatus.useQuery();
+  const link = api.admin.linkTelegram.useMutation({
+    onSuccess: (r) => {
+      toast.success(`تم الربط مع ${r.name}`);
+      void utils.admin.telegramStatus.invalidate();
+    },
+    onError: (e) => toast.error(e.message, { duration: 10_000 }),
+  });
+  if (!data) return null;
+  return (
+    <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+      <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", data.linked ? "bg-ok-soft text-ok" : "bg-brand-50 text-brand-600")}>
+        <BellRing className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">إشعارات تيليغرام</p>
+        {data.linked ? (
+          <p className="text-sm text-muted">مربوط مع <b className="text-ink">{data.linked}</b>: كل وصل جديد يصلك على الهاتف مع زرّي القبول والرفض.</p>
+        ) : data.configured ? (
+          <p className="text-sm text-muted">أرسل <b>/start</b> إلى البوت الخاص بك على تيليغرام، ثم اضغط «ربط».</p>
+        ) : (
+          <p className="text-sm text-muted">أنشئ بوتا عبر <b>@BotFather</b>، وأضف رمزه في Vercel باسم <code className="rounded bg-subtle px-1">TELEGRAM_BOT_TOKEN</code> ثم أعد النشر.</p>
+        )}
+      </div>
+      {data.configured && (
+        <Button onClick={() => link.mutate()} disabled={link.isPending} variant={data.linked ? "outline" : undefined} className="shrink-0">
+          {link.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+          {data.linked ? "إعادة الربط" : "ربط"}
+        </Button>
+      )}
+    </Card>
+  );
+}
 
 function BankSettings() {
   const utils = api.useUtils();
@@ -328,6 +365,7 @@ export default function PaymentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="الأداءات" text="وصولات التحويل البنكي: تحقق منها، أنشئ رمز التفعيل وأرسله إلى هاتف المشترك." />
+      <TelegramCard />
       <Requests />
       <BankSettings />
     </div>
