@@ -1,149 +1,258 @@
-import { BookOpen, Clock3, Lightbulb, Lock, Network, Search, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock3, GraduationCap, LayoutGrid, Lock, PlayCircle, Search, X } from "lucide-react";
 import Link from "next/link";
 
-import { lessonStats } from "~/components/lesson-body";
+import { CourseCard, ProgressBar } from "~/components/course-card";
 import { MinistryMark } from "~/components/ministry-mark";
-import { Pager, paginate } from "~/components/pager";
-import { Badge } from "~/components/ui";
 import { cn } from "~/lib/utils";
 import { activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
-import { db } from "~/server/db";
+import { duration, getCourses, nextLesson, type Course } from "~/server/courses";
 
-export const metadata = { title: "دروس وملخصات للتحضير لمباريات الوظيفة العمومية", description: "ملخصات مركزة بخطاطات لكل تخصص: الثقافة العامة، التنظيم الإداري، المحاسبة، المعلوميات، القانون، علوم التربية والديداكتيك…", alternates: { canonical: "/lessons" } };
+export const metadata = {
+  title: "الدروس: مسارات تعلّم لكل تخصص في مباريات الوظيفة العمومية",
+  description: "مسارات دروس مرتبة حسب الوزارة والدرجة والتخصص: ملخصات بالمخططات، نقاط مهمة للامتحان، وتتبع تقدمك درسا بدرس.",
+  alternates: { canonical: "/lessons" },
+};
 
-const PER_PAGE = 12;
+type SP = { m?: string; g?: string; q?: string };
 
-export default async function LessonsPage({ searchParams }: { searchParams: Promise<{ m?: string; q?: string; t?: string; page?: string }> }) {
-  const { m, q, t, page: rawPage } = await searchParams;
+export default async function LessonsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const { m, g, q } = await searchParams;
   const session = await auth();
   const uid = session?.user?.id;
-  const [sub, admin, ministries, rows] = await Promise.all([
-    activeSubscription(uid),
-    isAdmin(uid),
-    db.ministry.findMany({ where: { published: true, filieres: { some: { published: true } } }, orderBy: { order: "asc" }, select: { slug: true, name: true, shortName: true, icon: true, logo: true } }),
-    db.lesson.findMany({
-      where: {
-        published: true,
-        category: { published: true, ministry: { published: true, ...(m ? { slug: m } : {}) } },
-        ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { content: { contains: q, mode: "insensitive" } }] } : {}),
-      },
-      orderBy: [{ category: { ministry: { order: "asc" } } }, { order: "asc" }],
-      select: { id: true, title: true, content: true, isFree: true, lang: true, category: { select: { name: true, ministry: { select: { slug: true, name: true, shortName: true, icon: true, logo: true } } } } },
-    }),
-  ]);
+  const [all, sub, admin] = await Promise.all([getCourses(uid), activeSubscription(uid), isAdmin(uid)]);
   const full = !!sub || admin;
 
-  // The same lesson is attached to several specialties: list it once, with how many it serves
-  const unique = new Map<string, { l: (typeof rows)[number]; specialties: string[] }>();
-  for (const r of rows) {
-    const key = `${r.category.ministry.slug}|${r.title}`;
-    const e = unique.get(key);
-    if (e) e.specialties.push(r.category.name);
-    else unique.set(key, { l: r, specialties: [r.category.name] });
-  }
-  let list = [...unique.values()].map((x) => ({ ...x, st: lessonStats(x.l.content) }));
-  const withDiagrams = list.filter((x) => x.st.diagrams > 0).length;
-  if (t === "dia") list = list.filter((x) => x.st.diagrams > 0);
-  const { page, pages, items, from, to } = paginate(list, rawPage, PER_PAGE);
+  // Categories (ministries) and their grades, from the courses themselves
+  const ministries = [...new Map(all.map((c) => [c.ministry.slug, c.ministry])).values()].map((mi) => ({
+    ...mi,
+    courses: all.filter((c) => c.ministry.slug === mi.slug).length,
+  }));
+  const current = ministries.find((x) => x.slug === m);
+  const inMinistry = current ? all.filter((c) => c.ministry.slug === current.slug) : [];
+  const grades = [...new Map(inMinistry.map((c) => [c.grade.slug, c.grade])).values()];
+  const shown = current ? inMinistry.filter((c) => !g || c.grade.slug === g) : [];
 
-  const href = (p: { m?: string; q?: string; t?: string; page?: number }) => {
+  const inProgress = all.filter((c) => c.done > 0 && c.done < c.lessons.length).sort((a, b) => (b.lastRead?.getTime() ?? 0) - (a.lastRead?.getTime() ?? 0)).slice(0, 3);
+  const totalLessons = new Set(all.flatMap((c) => c.lessons.map((l) => l.title))).size;
+  const totalMinutes = all.reduce((a, c) => a + c.minutes, 0);
+
+  // Search: courses by name, lessons by title
+  const needle = q?.trim().toLowerCase();
+  const courseHits = needle ? all.filter((c) => `${c.name} ${c.ministry.name} ${c.grade.name}`.toLowerCase().includes(needle)) : [];
+  const lessonHits = needle
+    ? [...new Map(all.flatMap((c) => c.lessons.filter((l) => l.title.toLowerCase().includes(needle)).map((l) => [l.title, { l, c }] as const))).values()].slice(0, 30)
+    : [];
+
+  const href = (p: SP) => {
     const s = new URLSearchParams();
-    const v = { m, q, t, ...p };
-    if (v.m) s.set("m", v.m);
-    if (v.q) s.set("q", v.q);
-    if (v.t) s.set("t", v.t);
-    if (v.page && v.page > 1) s.set("page", String(v.page));
+    if (p.m) s.set("m", p.m);
+    if (p.g) s.set("g", p.g);
+    if (p.q) s.set("q", p.q);
     const qs = s.toString();
     return qs ? `/lessons?${qs}` : "/lessons";
   };
 
   return (
     <>
-      <section className="border-b border-line bg-subtle">
+      {/* Header */}
+      <section className="zellige-soft border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-          <p className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600"><BookOpen className="size-4" />الدروس</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">دروس مختصرة لما يُطرح في المباراة</h1>
-          <p className="mt-2 max-w-2xl text-muted">كل درس يلخص محورا في صفحة: التعاريف والأرقام والمخططات، مع نقاط مهمة للامتحان.</p>
+          <p className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600"><GraduationCap className="size-4" />أكاديمية مباراتي</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">تعلّم بالمسارات، درسا بدرس</h1>
+          <p className="mt-2 max-w-2xl text-muted">لكل تخصص مسار دروس مرتب: ملخصات قصيرة بالمخططات ونقاط مهمة للامتحان، ونحفظ تقدمك.</p>
 
           <form className="mt-5 flex max-w-xl gap-2" action="/lessons">
-            {m && <input type="hidden" name="m" value={m} />}
-            {t && <input type="hidden" name="t" value={t} />}
             <label className="relative flex-1">
-              <span className="sr-only">ابحث في الدروس</span>
+              <span className="sr-only">ابحث عن مسار أو درس</span>
               <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              <input name="q" defaultValue={q} placeholder="الدستور، TVA، SQL..." className="h-11 w-full rounded-xl border border-line bg-white ps-9 pe-3 text-base shadow-sm outline-none focus:border-brand-500" />
+              <input name="q" defaultValue={q} placeholder="ابحث عن مسار أو درس: الدستور، TVA، SQL..." className="h-11 w-full rounded-xl border border-line bg-white ps-9 pe-3 text-base shadow-sm outline-none focus:border-brand-500" />
             </label>
             <button className="h-11 rounded-xl bg-brand-600 px-5 font-medium text-white hover:bg-brand-700">بحث</button>
           </form>
 
-          {/* Filters: swipe on phones */}
-          <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            <Chip href={href({ m: undefined, page: 1 })} active={!m}>كل الوزارات</Chip>
-            {ministries.map((x) => (
-              <Chip key={x.slug} href={href({ m: x.slug, page: 1 })} active={m === x.slug}>{x.shortName || x.name}</Chip>
-            ))}
-          </div>
-          <div className="mt-2 flex gap-2">
-            <Chip href={href({ t: t === "dia" ? undefined : "dia", page: 1 })} active={t === "dia"} tone="sun">
-              <Network className="size-3.5" />مع مخططات{t !== "dia" && ` · ${withDiagrams}`}
-            </Chip>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <span className="inline-flex items-center gap-1.5"><LayoutGrid className="size-4 text-brand-600" /><b className="text-ink">{all.length}</b> مسارا</span>
+            <span className="inline-flex items-center gap-1.5"><BookOpen className="size-4 text-brand-600" /><b className="text-ink">{totalLessons}</b> درسا</span>
+            <span className="inline-flex items-center gap-1.5"><Clock3 className="size-4 text-brand-600" /><b className="text-ink">{Math.round(totalMinutes / 60)}</b> ساعة من المحتوى</span>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-8">
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>{list.length} درسا</span>
-          {q && (
-            <Link href={href({ q: undefined, page: 1 })} className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-1 text-ink hover:bg-line">«{q}»<X className="size-3.5" /></Link>
-          )}
-        </div>
+        {/* Continue learning */}
+        {!needle && !current && inProgress.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-xl font-bold">تابع من حيث توقفت</h2>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {inProgress.map((c) => <ContinueCard key={c.slug} c={c} />)}
+            </div>
+          </section>
+        )}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ l, specialties, st }) => {
-            const open = l.isFree || full;
-            const mi = l.category.ministry;
-            return (
-              <Link key={l.id} href={`/lesson/${l.id}`} className="group">
-                <article className="flex h-full flex-col rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] transition-all active:scale-[.99] group-hover:-translate-y-0.5 group-hover:border-brand-200 group-hover:shadow-[var(--shadow-pop)] sm:p-5">
-                  <div className="flex items-center gap-2 text-xs text-muted">
-                    <MinistryMark logo={mi.logo} icon={mi.icon} name={mi.name} size="sm" tone="soft" className="!size-6" />
-                    <span className="truncate">{mi.shortName || mi.name}</span>
-                    <span className="ms-auto shrink-0">{open ? (l.isFree && !full ? <Badge tone="ok">مجاني</Badge> : null) : <Lock className="size-4" />}</span>
-                  </div>
-                  <h2 className="mt-3 font-semibold leading-snug" dir="auto">{l.title}</h2>
-                  <p className="mt-1 line-clamp-1 text-xs text-muted">{specialties.length > 1 ? `مشترك بين ${specialties.length} تخصصات` : specialties[0]}</p>
-                  <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-4 text-[13px] text-muted">
-                    <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" />{st.minutes} د</span>
-                    <span>{st.points} نقطة</span>
-                    {st.diagrams > 0 && <span className="inline-flex items-center gap-1 text-brand-600"><Network className="size-3.5" />{st.diagrams} مخطط</span>}
-                    {st.tips > 0 && <span className="inline-flex items-center gap-1 text-warn"><Lightbulb className="size-3.5" />{st.tips}</span>}
-                    <span>{l.lang === "ar" ? "ع" : l.lang.toUpperCase()}</span>
-                  </div>
-                </article>
-              </Link>
-            );
-          })}
-        </div>
-        {list.length === 0 && <p className="py-16 text-center text-muted">لا توجد دروس مطابقة.</p>}
+        {needle ? (
+          <SearchResults q={q!} courses={courseHits} lessons={lessonHits} full={full} clear={href({ m, g })} />
+        ) : (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[230px_1fr]">
+            {/* Categories */}
+            <aside className="lg:sticky lg:top-20 lg:self-start">
+              <h2 className="mb-2 hidden text-sm font-semibold text-muted lg:block">التصنيفات</h2>
+              <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0" aria-label="الوزارات">
+                <CatLink href="/lessons" active={!current} label="كل المسارات" count={all.length} />
+                {ministries.map((x) => (
+                  <CatLink key={x.slug} href={href({ m: x.slug })} active={current?.slug === x.slug} label={x.shortName || x.name} count={x.courses}
+                    mark={<MinistryMark logo={x.logo} icon={x.icon} name={x.name} size="sm" tone="soft" className="!size-6 !rounded-md !p-0.5" />} />
+                ))}
+              </nav>
+            </aside>
 
-        <Pager page={page} pages={pages} href={(p) => href({ page: p })} total={list.length} from={from} to={to} noun="درسا" />
+            <div className="min-w-0">
+              {current ? (
+                <>
+                  <div className="mb-5 flex items-center gap-3">
+                    <MinistryMark logo={current.logo} icon={current.icon} name={current.name} size="md" />
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-bold">{current.name}</h2>
+                      <p className="text-sm text-muted">{inMinistry.length} مسارا · {grades.length} درجات</p>
+                    </div>
+                  </div>
+                  {grades.length > 1 && (
+                    <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">
+                      <Pill href={href({ m })} active={!g}>كل الدرجات</Pill>
+                      {grades.map((x) => <Pill key={x.slug} href={href({ m, g: x.slug })} active={g === x.slug}>{x.shortName || x.name}</Pill>)}
+                    </div>
+                  )}
+                  {g ? (
+                    <Grid courses={shown} showMinistry={false} />
+                  ) : (
+                    grades.map((gr) => (
+                      <section key={gr.slug} className="mb-10">
+                        <h3 className="mb-3 text-base font-bold">{gr.name}</h3>
+                        <Grid courses={inMinistry.filter((c) => c.grade.slug === gr.slug)} showMinistry={false} />
+                      </section>
+                    ))
+                  )}
+                </>
+              ) : (
+                ministries.map((mi) => {
+                  const list = all.filter((c) => c.ministry.slug === mi.slug);
+                  return (
+                    <section key={mi.slug} className="mb-10">
+                      <div className="mb-3 flex items-center gap-2">
+                        <MinistryMark logo={mi.logo} icon={mi.icon} name={mi.name} size="sm" tone="soft" />
+                        <h2 className="min-w-0 truncate text-lg font-bold">{mi.name}</h2>
+                        {list.length > 1 && (
+                          <Link href={href({ m: mi.slug })} className="ms-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
+                            الكل ({list.length})<ArrowLeft className="size-4" />
+                          </Link>
+                        )}
+                      </div>
+                      {/* Carousel row: swipe on phones, scroll on desktop */}
+                      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] lg:mx-0 lg:px-0">
+                        {list.slice(0, 8).map((c) => (
+                          <div key={c.slug} className="w-[76%] shrink-0 snap-start sm:w-[260px]"><CourseCard c={c} showMinistry={false} /></div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
 }
 
-function Chip({ href, active, tone = "brand", children }: { href: string; active: boolean; tone?: "brand" | "sun"; children: React.ReactNode }) {
+function Grid({ courses, showMinistry = true }: { courses: Course[]; showMinistry?: boolean }) {
+  if (!courses.length) return <p className="py-10 text-center text-muted">لا توجد مسارات هنا بعد.</p>;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {courses.map((c) => <CourseCard key={c.slug} c={c} showMinistry={showMinistry} />)}
+    </div>
+  );
+}
+
+function ContinueCard({ c }: { c: Course }) {
+  const next = nextLesson(c);
+  const pct = (c.done / c.lessons.length) * 100;
+  return (
+    <Link href={`/lesson/${next.id}`} className="group">
+      <article className="lift flex h-full flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white"><PlayCircle className="size-6" /></span>
+          <div className="min-w-0">
+            <p className="truncate text-xs text-muted">{c.ministry.shortName || c.ministry.name} · {c.grade.shortName || c.grade.name}</p>
+            <p className="truncate font-bold">{c.name}</p>
+          </div>
+        </div>
+        <ProgressBar value={pct} />
+        <p className="truncate text-sm"><span className="text-muted">التالي: </span><span dir="auto">{next.title}</span></p>
+      </article>
+    </Link>
+  );
+}
+
+function SearchResults({ q, courses, lessons, full, clear }: { q: string; courses: Course[]; lessons: { l: Course["lessons"][number]; c: Course }[]; full: boolean; clear: string }) {
+  return (
+    <div>
+      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
+        <span>نتائج البحث عن</span>
+        <Link href={clear} className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-1 text-ink hover:bg-line">«{q}»<X className="size-3.5" /></Link>
+      </div>
+      {courses.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-lg font-bold">المسارات · {courses.length}</h2>
+          <Grid courses={courses} />
+        </section>
+      )}
+      <section>
+        <h2 className="mb-3 text-lg font-bold">الدروس · {lessons.length}</h2>
+        {lessons.length ? (
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+            {lessons.map(({ l, c }) => (
+              <li key={l.id}>
+                <Link href={`/lesson/${l.id}`} className="flex items-center gap-3 p-4 hover:bg-subtle">
+                  <BookOpen className="size-5 shrink-0 text-brand-600" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium" dir="auto">{l.title}</p>
+                    <p className="truncate text-xs text-muted">{c.name} · {c.ministry.shortName || c.ministry.name}</p>
+                  </div>
+                  <span className="shrink-0 text-xs text-muted">{duration(l.minutes)}</span>
+                  {!l.isFree && !full && <Lock className="size-4 shrink-0 text-muted" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="py-8 text-center text-muted">لا توجد دروس مطابقة.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function CatLink({ href, active, label, count, mark }: { href: string; active: boolean; label: string; count: number; mark?: React.ReactNode }) {
   return (
     <Link
       href={href}
       scroll={false}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-        active ? (tone === "sun" ? "bg-sun text-white" : "bg-brand-600 text-white") : "bg-white text-muted ring-1 ring-line hover:text-ink",
+        "inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors lg:rounded-xl lg:px-3",
+        active ? "bg-brand-600 text-white" : "bg-white text-muted ring-1 ring-line hover:text-ink lg:bg-transparent lg:ring-0 lg:hover:bg-subtle",
       )}
     >
+      <span className="hidden lg:inline-flex">{mark}</span>
+      <span className="truncate">{label}</span>
+      <span className={cn("ms-auto text-xs tabular-nums", active ? "text-white/80" : "text-muted")}>{count}</span>
+    </Link>
+  );
+}
+
+function Pill({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link href={href} scroll={false} className={cn("shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors", active ? "bg-ink text-white" : "bg-subtle text-muted hover:text-ink")}>
       {children}
     </Link>
   );

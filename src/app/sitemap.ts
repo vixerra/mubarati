@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [ministries, grades, tracks, lessons, concours, sessions, written] = await Promise.all([
     db.ministry.findMany({ where: { published: true, filieres: { some: { published: true } } }, select: { slug: true } }),
     db.grade.findMany({ where: { published: true, specialties: { some: { published: true } } }, select: { slug: true } }),
-    db.category.findMany({ where: { published: true, ministry: { published: true }, grade: { published: true } }, select: { slug: true, createdAt: true } }),
+    db.category.findMany({ where: { published: true, ministry: { published: true }, grade: { published: true } }, select: { slug: true, createdAt: true, _count: { select: { lessons: { where: { published: true } } } } } }),
     getCanonicalLessons(),
     getConcours(),
     db.mockSession.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...ministries.map((m) => ({ url: abs(`/ministries/${m.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 })),
     ...grades.map((g) => ({ url: abs(`/grades/${g.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...tracks.map((t) => ({ url: abs(`/tracks/${t.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...tracks.filter((t) => t._count.lessons > 0).map((t) => ({ url: abs(`/lessons/${t.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...concours.map((c) => ({ url: abs(`/concours/${c.slug}`), lastModified: new Date(c.updatedAt), changeFrequency: "weekly" as const, priority: c.status === "past" ? 0.4 : 0.9 })),
     ...lessons.map((l) => ({ url: abs(`/lesson/${l.id}`), lastModified: new Date(l.updatedAt), changeFrequency: "monthly" as const, priority: 0.6 })),
   ];

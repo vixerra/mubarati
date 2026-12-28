@@ -179,7 +179,7 @@ export default async function Dashboard() {
   const rightPct = answered ? Math.round((correct / answered) * 100) : null;
   const tiles: { href: string; label: string; icon: ReactNode; tint: string; count?: number }[] = [
     { href: goalCat ? `/tracks/${goalCat.slug}` : "/ministries", label: "الامتحانات", icon: <ClipboardList className="size-6" />, tint: "bg-brand-50 text-brand-600" },
-    { href: goalCat ? `/tracks/${goalCat.slug}?tab=lessons` : "/lessons", label: "الدروس", icon: <BookOpen className="size-6" />, tint: "bg-amber-50 text-amber-600" },
+    { href: goalCat ? `/lessons/${goalCat.slug}` : "/lessons", label: "الدروس", icon: <BookOpen className="size-6" />, tint: "bg-amber-50 text-amber-600" },
     { href: "/review", label: "أخطائي", icon: <Brain className="size-6" />, tint: "bg-rose-50 text-rose-600", count: reviewDue },
     { href: goalCat ? `/training/mock/${goalCat.slug}` : "/training", label: "امتحان أبيض", icon: <Timer className="size-6" />, tint: "bg-violet-50 text-violet-600" },
     { href: "/plan", label: "خطتي", icon: <CalendarRange className="size-6" />, tint: "bg-teal-50 text-teal-600" },
