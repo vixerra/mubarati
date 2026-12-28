@@ -98,13 +98,13 @@ export async function buildPlan(db: PrismaClient, userId: string) {
       // A lesson (learning phase: every day; then every other day)
       if (unread.length && (phase === "learn" || offset % 2 === 1)) {
         const l = unread[(offset + (phase === "learn" ? 0 : 1)) % unread.length]!;
-        out.push({ key: `lesson:${l.id}`, kind: "lesson", title: `درس: ${l.title}`, detail: "اقرأ الملخص ودوّن النقاط التي تجهلها", href: `/lesson/${l.id}`, minutes: 20, auto: false });
+        out.push({ key: `lesson:${l.id}`, kind: "lesson", title: l.title, detail: "اقرأ الملخص ودوّن النقاط التي تجهلها", href: `/lesson/${l.id}`, minutes: 20, auto: false });
       }
       // One exam on the weakest topics, rotating
       if (weakQueue.length && !mockDay) {
         const e = weakQueue[offset % Math.min(weakQueue.length, phase === "final" ? 3 : 4)]!;
         out.push({
-          key: `exam:${e.id}`, kind: "exam", title: `امتحان: ${e.title}`,
+          key: `exam:${e.id}`, kind: "exam", title: e.title,
           detail: e.score === null ? "محور لم تجربه بعد" : `أفضل نقطة لك ${e.score}/20${e.score < 12 ? " — محور ضعيف" : ""}`,
           href: `/exam/${e.id}`, minutes: Math.max(10, e.durationMin), auto: true,
         });
@@ -116,7 +116,7 @@ export async function buildPlan(db: PrismaClient, userId: string) {
     const writtenDay = phase === "learn" ? wd === 3 : phase === "consolidate" ? wd === 1 || wd === 4 : wd === 2;
     if (writtenDay && writtenTodo.length) {
       const w = writtenTodo[Math.floor(Math.max(offset, 0) / 7) % writtenTodo.length]!;
-      out.push({ key: `written:${w.id}`, kind: "written", title: `الكتابي: ${w.title}`, detail: "حرر الجواب في الوقت المحدد ثم قيّمه بشبكة التصحيح", href: `/training/written/${w.id}`, minutes: w.durationMin, auto: true });
+      out.push({ key: `written:${w.id}`, kind: "written", title: w.title, detail: "حرر الجواب في الوقت المحدد ثم قيّمه بشبكة التصحيح", href: `/training/written/${w.id}`, minutes: w.durationMin, auto: true });
     }
     const oralDay = phase === "final" ? true : phase === "consolidate" ? wd === 5 : false;
     if (oralDay) {
