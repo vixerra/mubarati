@@ -89,7 +89,7 @@ export default async function Home() {
               <span className="size-2 rounded-full bg-ok" />
               مباريات الوظيفة العمومية · {fmtNum(ministries.length)} وزارات
             </p>
-            <h1 className="mt-6 text-[2.5rem] leading-[1.2] font-bold tracking-tight sm:text-6xl sm:leading-[1.15]">
+            <h1 className="mt-6 text-4xl leading-[1.25] font-bold tracking-tight sm:text-[3.25rem] sm:leading-[1.2]">
               حضّر مباراتك
               <br />
               <span className="text-brand-600">بثقة، خطوة بخطوة</span>
@@ -98,10 +98,10 @@ export default async function Home() {
               امتحانات على نمط المباريات السابقة لكل وزارة وكل درجة، بتصحيح فوري يشرح كل جواب، ودروس مركزة على ما يتكرر يوم الاختبار.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-6 font-semibold text-white shadow-sm transition-colors hover:bg-brand-700">
+              <Link href="/register" className="inline-flex h-14 items-center gap-2 rounded-2xl bg-brand-600 px-7 font-semibold text-white transition-all hover:bg-brand-700 active:scale-[0.98]">
                 ابدأ مجانا <ArrowLeft className="size-4" />
               </Link>
-              <a href="#finder" className="inline-flex h-12 items-center rounded-xl border border-line bg-white px-6 font-semibold transition-colors hover:bg-subtle">
+              <a href="#finder" className="inline-flex h-14 items-center rounded-2xl border border-line bg-white px-7 font-semibold transition-all hover:bg-subtle active:scale-[0.98]">
                 جد مباراتك
               </a>
             </div>
@@ -119,14 +119,14 @@ export default async function Home() {
       {/* ───────── Numbers + ministries strip ───────── */}
       <section className="border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               [ministries.length, "وزارات"],
               [specialties.length, "تخصصا"],
               [exams, "امتحانا تجريبيا"],
               [questions, "سؤالا مصححا"],
-            ].map(([n, l]) => (
-              <div key={String(l)} className="text-center">
+            ].map(([n, l], i) => (
+              <div key={String(l)} className={cn("rounded-3xl px-4 py-5 text-center", ["bg-brand-50", "bg-amber-50", "bg-teal-50", "bg-violet-50"][i])}>
                 <dt className="text-3xl font-bold tabular-nums">{fmtNum(Number(n))}</dt>
                 <dd className="mt-1 text-sm text-muted">{l}</dd>
               </div>
@@ -144,13 +144,13 @@ export default async function Home() {
 
       {/* ───────── Upcoming concours ───────── */}
       {nextConcours.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-20">
+        <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
               <Eyebrow>لا تفوّت أي مباراة</Eyebrow>
               <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">المباريات المفتوحة والقادمة</h2>
               <p className="mt-4 text-lg leading-relaxed text-muted">آخر أجل للترشيح، تاريخ الامتحان، الشروط والوثائق. واختبار أهلية يخبرك في ثوان بالمباريات التي تناسب شهادتك.</p>
-              <Link href="/concours" className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-6 font-semibold text-white transition-colors hover:bg-brand-700">
+              <Link href="/concours" className="mt-6 inline-flex h-13 items-center gap-2 rounded-2xl bg-brand-600 px-6 font-semibold text-white transition-colors hover:bg-brand-700">
                 هل أنا مؤهل؟ <ArrowLeft className="size-4" />
               </Link>
             </div>
@@ -163,7 +163,7 @@ export default async function Home() {
       )}
 
       {/* ───────── Finder ───────── */}
-      <section id="finder" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-24">
+      <section id="finder" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:pt-24">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24">
             <Eyebrow>ابدأ من هنا</Eyebrow>
@@ -182,36 +182,36 @@ export default async function Home() {
       </section>
 
       {/* ───────── Features ───────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-28">
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:pt-28">
         <SectionTitle eyebrow="لماذا مباراتي" title="كل ما تحتاجه للنجاح، في مكان واحد" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Feature className="md:col-span-2" icon={CheckCircle2} title="تصحيح فوري يشرح" text="بعد كل سؤال تعرف الجواب الصحيح وسببه، فتفهم ولا تحفظ فقط.">
+          <Feature className="md:col-span-2" tint="bg-ok-soft text-ok" icon={CheckCircle2} title="تصحيح فوري يشرح" text="بعد كل سؤال تعرف الجواب الصحيح وسببه، فتفهم ولا تحفظ فقط.">
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               <div className="flex items-center gap-3 rounded-xl border border-bad/40 bg-bad-soft px-4 py-3 text-sm"><XCircle className="size-4 text-bad" />30 يوما</div>
               <div className="flex items-center gap-3 rounded-xl border border-ok bg-ok-soft px-4 py-3 text-sm"><CheckCircle2 className="size-4 text-ok" />60 يوما</div>
               <p className="rounded-xl bg-subtle px-4 py-3 text-sm sm:col-span-2"><b className="text-ok">التصحيح:</b> أجل الطعن بالإلغاء ستون يوما من تاريخ النشر أو التبليغ.</p>
             </div>
           </Feature>
-          <Feature icon={CalendarClock} title="مباراتي القادمة" text="حدد تاريخ مباراتك واتبع خطة يومية مع عد تنازلي.">
+          <Feature tint="bg-amber-50 text-amber-600" icon={CalendarClock} title="مباراتي القادمة" text="حدد تاريخ مباراتك واتبع خطة يومية مع عد تنازلي.">
             <div className="mt-6 flex items-baseline justify-center gap-2 rounded-xl bg-brand-50 py-5 text-brand-700">
               <span className="text-4xl font-bold tabular-nums">42</span><span className="text-sm font-medium">يوما متبقيا</span>
             </div>
           </Feature>
-          <Feature icon={RotateCcw} title="أخطائي" text="كل سؤال أخطأت فيه يعود إليك في الوقت المناسب حتى تتقنه.">
+          <Feature tint="bg-rose-50 text-rose-600" icon={RotateCcw} title="أخطائي" text="كل سؤال أخطأت فيه يعود إليك في الوقت المناسب حتى تتقنه.">
             <div className="mt-6 space-y-2 text-sm">
               {[["غدا", 3], ["بعد 3 أيام", 5], ["بعد أسبوع", 8]].map(([d, n]) => (
                 <div key={String(d)} className="flex items-center justify-between rounded-lg bg-subtle px-3 py-2"><span className="text-muted">{d}</span><b className="tabular-nums">{n} أسئلة</b></div>
               ))}
             </div>
           </Feature>
-          <Feature icon={BookOpenCheck} title="دروس بخطاطات" text={`${fmtNum(lessons)} درسا مختصرا: الهياكل التنظيمية، المراحل، والنقاط التي تتكرر.`}>
+          <Feature tint="bg-teal-50 text-teal-600" icon={BookOpenCheck} title="دروس بخطاطات" text={`${fmtNum(lessons)} درسا مختصرا: الهياكل التنظيمية، المراحل، والنقاط التي تتكرر.`}>
             <div className="mt-6 flex flex-col items-center gap-2 text-xs">
               <span className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white">الوزير</span>
               <span className="h-3 w-px bg-line" />
               <div className="flex gap-2">{["الكتابة العامة", "المفتشية", "المديريات"].map((t) => <span key={t} className="rounded-lg border border-line bg-white px-2.5 py-1.5">{t}</span>)}</div>
             </div>
           </Feature>
-          <Feature icon={Trophy} title="ترتيبك وشاراتك" text="سؤال كل يوم، سلسلة أيام، شارات، وترتيبك بين المترشحين.">
+          <Feature tint="bg-violet-50 text-violet-600" icon={Trophy} title="ترتيبك وشاراتك" text="سؤال كل يوم، سلسلة أيام، شارات، وترتيبك بين المترشحين.">
             <div className="mt-6 flex items-center justify-around">
               <span className="flex flex-col items-center gap-1 text-xs text-muted"><span className="grid size-11 place-items-center rounded-full bg-sun-soft text-sun"><Flame className="size-5" /></span>7 أيام</span>
               <span className="flex flex-col items-center gap-1 text-xs text-muted"><span className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-600"><Award className="size-5" /></span>16/20</span>
@@ -222,7 +222,7 @@ export default async function Home() {
       </section>
 
       {/* ───────── How it works ───────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-28">
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:pt-28">
         <SectionTitle eyebrow="كيف تعمل" title="من التسجيل إلى يوم المباراة" />
         <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
           {[
@@ -231,7 +231,7 @@ export default async function Home() {
             ["ادخل المباراة جاهزا", "تعرف المحاور وتتقن نمط الأسئلة ونقطتك تتحسن."],
           ].map(([t, d], i) => (
             <li key={t} className="relative text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full border border-line bg-white text-lg font-bold text-brand-600 tabular-nums shadow-[var(--shadow-card)]">{i + 1}</span>
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-600 text-xl font-bold text-white tabular-nums">{i + 1}</span>
               <h3 className="mt-4 text-lg font-semibold">{t}</h3>
               <p className="mx-auto mt-1 max-w-xs text-muted">{d}</p>
             </li>
@@ -240,13 +240,13 @@ export default async function Home() {
       </section>
 
       {/* ───────── Ministries ───────── */}
-      <section id="ministries" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-28">
+      <section id="ministries" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:pt-28">
         <SectionTitle eyebrow="الوزارات" title="مبارياتك حسب الوزارة" text="كل وزارة بدرجاتها وتخصصاتها، مبنية على آخر إعلانات المباريات." />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ministries.map((m) => {
             const n = specialties.filter((s) => s.ministry.slug === m.slug).length;
             return (
-              <Link key={m.id} href={`/ministries/${m.slug}`} className="group ring-glow flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-shadow hover:shadow-[var(--shadow-pop)]">
+              <Link key={m.id} href={`/ministries/${m.slug}`} className="lift group flex items-center gap-4 rounded-3xl border border-line bg-white p-4">
                 <MinistryMark logo={m.logo} icon={m.icon} name={m.name} size="md" />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate font-semibold">{m.shortName || m.name}</h3>
@@ -256,23 +256,23 @@ export default async function Home() {
               </Link>
             );
           })}
-          <Link href="/ministries" className="group flex items-center justify-center gap-2 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 p-4 font-semibold text-brand-700 transition-colors hover:bg-brand-50">
+          <Link href="/ministries" className="group flex items-center justify-center gap-2 rounded-3xl border border-dashed border-brand-300 bg-brand-50/50 p-4 font-semibold text-brand-700 transition-colors hover:bg-brand-50">
             كل الوزارات والدرجات <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </Link>
         </div>
       </section>
 
       {/* ───────── Pricing ───────── */}
-      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-28">
+      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:pt-28">
         <SectionTitle eyebrow="الأسعار" title="ابدأ مجانا، واشترك عندما تكون جاهزا" text="اشتراك واحد يفتح كل الوزارات والدرجات والتخصصات." />
         <PlanCards />
         <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted"><ShieldCheck className="size-4 text-ok" />أداء بتحويل بنكي، وتفعيل بعد التحقق من الوصل.</p>
       </section>
 
       {/* ───────── FAQ ───────── */}
-      <section className="mx-auto max-w-3xl px-4 pt-28">
+      <section className="mx-auto max-w-3xl px-4 pt-20 sm:pt-28">
         <SectionTitle eyebrow="أسئلة شائعة" title="قبل أن تبدأ" />
-        <div className="divide-y divide-line rounded-2xl border border-line bg-white">
+        <div className="divide-y divide-line rounded-3xl border border-line bg-white">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
@@ -286,15 +286,15 @@ export default async function Home() {
       </section>
 
       {/* ───────── Final CTA ───────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-28">
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:pt-28">
         <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-16 text-center text-white sm:px-12">
           <div className="zellige pointer-events-none absolute inset-0 opacity-40" />
           <Sparkles className="relative mx-auto size-8 text-brand-300" />
           <h2 className="relative mx-auto mt-4 max-w-2xl text-3xl leading-snug font-bold sm:text-4xl">كل امتحان تجريبي اليوم، نقطة إضافية يوم المباراة</h2>
           <p className="relative mx-auto mt-4 max-w-xl text-white/75">أنشئ حسابك في أقل من دقيقة وابدأ أول امتحان مجاني في تخصصك.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-semibold text-brand-900 transition-colors hover:bg-brand-50">أنشئ حسابي المجاني <ArrowLeft className="size-4" /></Link>
-            <Link href="/ministries" className="inline-flex h-12 items-center rounded-xl px-6 font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10">تصفح الوزارات</Link>
+            <Link href="/register" className="inline-flex h-14 items-center gap-2 rounded-2xl bg-white px-7 font-semibold text-brand-900 transition-colors hover:bg-brand-50">أنشئ حسابي المجاني <ArrowLeft className="size-4" /></Link>
+            <Link href="/ministries" className="inline-flex h-14 items-center rounded-2xl px-7 font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10">تصفح الوزارات</Link>
           </div>
         </div>
       </section>
@@ -343,10 +343,10 @@ function SectionTitle({ eyebrow, title, text }: { eyebrow: string; title: string
   );
 }
 
-function Feature({ icon: I, title, text, className, children }: { icon: React.ElementType; title: string; text: string; className?: string; children: React.ReactNode }) {
+function Feature({ icon: I, title, text, className, tint = "bg-brand-50 text-brand-600", children }: { icon: React.ElementType; title: string; text: string; className?: string; tint?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("flex flex-col rounded-2xl border border-line bg-white p-6", className)}>
-      <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><I className="size-5" /></span>
+    <div className={cn("lift flex flex-col rounded-3xl border border-line bg-white p-6", className)}>
+      <span className={cn("grid size-12 place-items-center rounded-2xl", tint)}><I className="size-6" /></span>
       <h3 className="mt-4 text-lg font-semibold">{title}</h3>
       <p className="mt-1 text-[15px] leading-relaxed text-muted">{text}</p>
       <div className="mt-auto">{children}</div>

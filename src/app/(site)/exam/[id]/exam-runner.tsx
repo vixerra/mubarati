@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, GraduationCap, Loader2, LockOpen, RotateCcw, Send, Timer, Trophy, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, CheckCircle2, CircleDashed, Clock3, GraduationCap, Languages, ListChecks, Loader2, LockOpen, RotateCcw, Send, Shuffle, Timer, Trophy, XCircle } from "lucide-react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -172,33 +173,38 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
   // ───────── Intro ─────────
   if (!mode) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-        <Link href={`/tracks/${exam.track.slug}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />{exam.track.name}</Link>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight" dir="auto">{exam.title}</h1>
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <Link href={`/tracks/${exam.track.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />{exam.track.name}</Link>
+        <h1 className="fade-up mt-4 text-2xl leading-snug font-bold tracking-tight sm:text-3xl" dir="auto">{exam.title}</h1>
+
+        <div className="fade-up delay-1 mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <Fact icon={<ListChecks className="size-5" />} tint="bg-brand-50 text-brand-600" value={total} label="سؤالا" />
+          <Fact icon={<Clock3 className="size-5" />} tint="bg-amber-50 text-amber-600" value={exam.durationMin} label="دقيقة" />
+          <Fact icon={<Languages className="size-5" />} tint="bg-teal-50 text-teal-600" value={LANG_LABEL[exam.lang] ?? exam.lang} label="لغة الامتحان" small />
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Badge>{total} سؤالا في كل محاولة</Badge>
-          {exam.questions.length > total && <Badge tone="brand">بنك من {exam.questions.length} سؤالا · أسئلة جديدة في كل مرة</Badge>}
-          <Badge>{exam.durationMin} دقيقة</Badge>
-          <Badge>{LANG_LABEL[exam.lang]}</Badge>
+          {exam.questions.length > total && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700"><Shuffle className="size-3.5" />بنك من {exam.questions.length} سؤالا · أسئلة جديدة في كل مرة</span>}
           {best != null && <Badge tone={scoreTone(best)}>أفضل نقطة {best}/20 · {attempts} محاولات</Badge>}
         </div>
-        <h2 className="mt-10 mb-4 font-semibold">اختر طريقة الاجتياز</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+        <h2 className="mt-10 mb-4 text-lg font-bold">كيف تريد أن تجتاز؟</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {[
-            { m: "practice" as const, I: GraduationCap, t: "وضع التدريب", d: "تظهر الإجابة الصحيحة وشرحها مباشرة بعد كل سؤال. بلا وقت محدد." },
-            { m: "timed" as const, I: Timer, t: "وضع الامتحان", d: `${exam.durationMin} دقيقة كما في المباراة. التصحيح والنقطة على 20 عند التسليم.` },
-          ].map(({ m, I, t: title, d }) => (
-            <button key={m} onClick={() => start(m)} className="group text-start">
-              <Card className="h-full p-6 transition-all group-hover:-translate-y-0.5 group-hover:border-brand-500/50 group-hover:shadow-[var(--shadow-pop)]">
-                <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><I className="size-5" /></span>
-                <p className="mt-4 text-lg font-semibold">{title}</p>
-                <p className="mt-1 text-[15px] leading-relaxed text-muted">{d}</p>
-                <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">ابدأ <ArrowLeft className="size-4" /></p>
-              </Card>
+            { m: "practice" as const, I: GraduationCap, tint: "bg-ok-soft text-ok", t: "وضع التدريب", d: "ترى الجواب الصحيح وشرحه بعد كل سؤال. بلا وقت.", tag: "للتعلّم" },
+            { m: "timed" as const, I: Timer, tint: "bg-violet-50 text-violet-600", t: "وضع الامتحان", d: `${exam.durationMin} دقيقة كما في المباراة، والنقطة على 20 في النهاية.`, tag: "لقياس مستواك" },
+          ].map(({ m, I, tint, t: title, d, tag }) => (
+            <button key={m} onClick={() => start(m)} className="lift group flex items-center gap-4 rounded-3xl border border-line bg-white p-5 text-start sm:flex-col sm:items-start sm:p-6">
+              <span className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", tint)}><I className="size-7" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2"><span className="text-lg font-bold">{title}</span><span className="rounded-full bg-subtle px-2 py-0.5 text-xs text-muted">{tag}</span></span>
+                <span className="mt-1 block text-[15px] leading-relaxed text-muted">{d}</span>
+                <span className="mt-3 hidden items-center gap-1 font-semibold text-brand-600 sm:inline-flex">ابدأ <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" /></span>
+              </span>
+              <ArrowLeft className="size-5 shrink-0 text-muted sm:hidden" />
             </button>
           ))}
         </div>
-        <p className="mt-6 text-sm text-muted">تُسحب الأسئلة عشوائيا ويتغير ترتيب الأجوبة في كل محاولة. نصيحة: استعمل الأرقام 1–4 للإجابة والأسهم للتنقل بين الأسئلة.</p>
+        <p className="mt-6 hidden text-sm text-muted sm:block">نصيحة: استعمل الأرقام 1–4 للإجابة والأسهم للتنقل بين الأسئلة.</p>
       </div>
     );
   }
@@ -206,9 +212,11 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
   // ───────── Results ─────────
   if (result) {
     const tone = scoreTone(result.score);
+    const blank = result.results.filter((r) => r.choice == null).length;
+    const wrong = result.total - result.correct - blank;
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <Card className="animate-in overflow-hidden">
+        <Card className="animate-in zellige-soft overflow-hidden">
           <div className="grid grid-cols-1 items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
             <ScoreRing score={result.score} tone={tone} />
             <div>
@@ -216,7 +224,12 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
               <h1 className="mt-1 text-2xl font-bold">
                 {result.score >= 16 ? "نتيجة ممتازة" : result.score >= 12 ? "نتيجة جيدة، واصل" : result.score >= 10 ? "قريب من المعدل" : "تحتاج إلى مراجعة هذا المحور"}
               </h1>
-              <p className="mt-2 text-muted">{result.correct} إجابات صحيحة من {result.total} · أفضل نقطة لك {result.best}/20</p>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <MiniStat icon={<CheckCircle2 className="size-4" />} tint="bg-ok-soft text-ok" n={result.correct} label="صحيحة" />
+                <MiniStat icon={<XCircle className="size-4" />} tint="bg-bad-soft text-bad" n={wrong} label="خاطئة" />
+                <MiniStat icon={<CircleDashed className="size-4" />} tint="bg-subtle text-muted" n={blank} label="بلا جواب" />
+              </div>
+              <p className="mt-3 text-sm text-muted">أفضل نقطة لك: <b className="text-ink tabular-nums">{result.best}/20</b></p>
               {result.rank && (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700">
                   <Trophy className="size-4" />أفضل من {result.rank.beatPct}٪ من {result.rank.others} مترشحا في هذا الامتحان
@@ -248,7 +261,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
             <UpsellDialog open={offer} onClose={() => setOffer(false)} plans={upsell} score={result.score} />
           </>
         )}
-        <h2 className="mt-10 mb-4 text-lg font-semibold">التصحيح المفصل</h2>
+        <h2 className="mt-10 mb-4 text-lg font-bold">التصحيح المفصل</h2>
         <div className="space-y-4" dir={fr ? "ltr" : "rtl"}>
           {qs.map((qq, i) => {
             const r = resultById.get(qq.id);
@@ -299,7 +312,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
 
       <div className="mx-auto max-w-3xl px-4 pt-8">
         {/* Navigator */}
-        <div className="mb-6 flex flex-wrap gap-2" aria-label="الأسئلة">
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none]" aria-label="الأسئلة">
           {qs.map((qq, i) => {
             const ch = checked[qq.id];
             return (
@@ -308,7 +321,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
                 onClick={() => setIdx(i)}
                 aria-current={i === idx}
                 className={cn(
-                  "grid size-10 place-items-center rounded-xl border text-sm font-semibold transition-colors",
+                  "grid size-10 shrink-0 place-items-center rounded-full border text-sm font-semibold transition-colors",
                   i === idx && "ring-2 ring-brand-500 ring-offset-2 ring-offset-bg",
                   ch ? (ch.correct ? "border-ok bg-ok-soft text-ok" : "border-bad bg-bad-soft text-bad") : answers[qq.id] != null ? "border-ink bg-ink text-bg" : "border-line bg-surface text-muted hover:bg-subtle",
                 )}
@@ -319,10 +332,10 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
           })}
         </div>
 
-        <Card key={q.id} className="animate-in p-5 sm:p-7" dir={fr ? "ltr" : "rtl"}>
-          <p className="text-sm text-muted">{t(`السؤال ${idx + 1} من ${total}`, `Question ${idx + 1} / ${total}`)}</p>
-          <h2 className="mt-2 mb-5 text-lg leading-relaxed font-semibold sm:text-xl">{q.text}</h2>
-          <div className="grid grid-cols-1 gap-2.5">
+        <Card key={q.id} className="animate-in p-5 sm:p-8" dir={fr ? "ltr" : "rtl"}>
+          <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 tabular-nums">{t(`السؤال ${idx + 1} من ${total}`, `Question ${idx + 1} / ${total}`)}</p>
+          <h2 className="mt-4 mb-6 text-lg leading-relaxed font-semibold sm:text-xl">{q.text}</h2>
+          <div className="grid grid-cols-1 gap-3">
             {q.options.map((o, k) => {
               const state = c ? (k === c.answer ? "ok" : k === chosen ? "bad" : "idle") : k === chosen ? (mode === "practice" ? "pending" : "selected") : "idle";
               return <Option key={k} letter={letters[k]!} text={o} state={state} disabled={!!c || (mode === "practice" && check.isPending)} onClick={() => choose(k)} />;
@@ -334,7 +347,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
 
       {/* Bottom action bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button variant="outline" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} aria-label="السابق"><ArrowRight className="size-4" /><span className="hidden sm:inline">السابق</span></Button>
           <span className="flex-1 text-center text-sm text-muted">{mode === "practice" ? Object.keys(checked).length : answered} / {total} مجاب</span>
           {mode === "timed" ? (
@@ -372,8 +385,8 @@ function Option({ letter, text, state, disabled, onClick }: { letter: string; te
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex min-h-13 w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-start text-[15px] transition-colors sm:text-base",
-        state === "idle" && "border-line bg-surface enabled:hover:border-muted/60 enabled:hover:bg-subtle",
+        "flex min-h-14 w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-start text-[15px] transition-all enabled:active:scale-[0.99] sm:text-base",
+        state === "idle" && "border-line bg-surface enabled:hover:border-brand-200 enabled:hover:bg-brand-50/40",
         state === "selected" && "border-ink bg-subtle",
         state === "pending" && "border-brand-500 bg-brand-50",
         state === "ok" && "border-ok bg-ok-soft",
@@ -383,7 +396,7 @@ function Option({ letter, text, state, disabled, onClick }: { letter: string; te
     >
       <span
         className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-lg text-sm font-semibold",
+          "grid size-9 shrink-0 place-items-center rounded-xl text-sm font-semibold",
           state === "ok" ? "bg-ok text-white" : state === "bad" ? "bg-bad text-white" : state === "selected" ? "bg-ink text-bg" : state === "pending" ? "bg-brand-600 text-white" : "bg-subtle text-muted",
         )}
       >
@@ -398,7 +411,7 @@ function Option({ letter, text, state, disabled, onClick }: { letter: string; te
 
 function Explanation({ text, fr, correct }: { text: string; fr: boolean; correct?: boolean }) {
   return (
-    <div className="animate-in mt-4 rounded-xl bg-subtle p-4 leading-relaxed">
+    <div className={cn("animate-in mt-5 rounded-2xl p-4 leading-relaxed sm:p-5", correct === false ? "bg-bad-soft/60" : correct ? "bg-ok-soft/70" : "bg-subtle")}>
       <p className={cn("mb-1 font-semibold", correct === false ? "text-bad" : "text-ok")}>
         {correct === undefined ? (fr ? "Correction" : "التصحيح") : correct ? (fr ? "Bonne réponse" : "إجابة صحيحة") : fr ? "Mauvaise réponse" : "إجابة خاطئة"}
       </p>
@@ -414,11 +427,31 @@ function ScoreRing({ score, tone }: { score: number; tone: "ok" | "warn" | "bad"
     <div className="relative mx-auto size-36">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-subtle)" strokeWidth="10" />
-        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 20)} />
+        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 20)} className="ring-anim" style={{ ["--ring-c" as string]: c }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div><span className="text-4xl font-bold tabular-nums">{score}</span><span className="text-muted">/20</span></div>
       </div>
+    </div>
+  );
+}
+
+function Fact({ icon, tint, value, label, small }: { icon: ReactNode; tint: string; value: ReactNode; label: string; small?: boolean }) {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-3 sm:p-4">
+      <span className={cn("grid size-9 place-items-center rounded-xl", tint)}>{icon}</span>
+      <p className={cn("mt-2 font-bold tabular-nums", small ? "text-base" : "text-2xl")}>{value}</p>
+      <p className="text-sm text-muted">{label}</p>
+    </div>
+  );
+}
+
+function MiniStat({ icon, tint, n, label }: { icon: ReactNode; tint: string; n: number; label: string }) {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-3 text-center">
+      <span className={cn("mx-auto grid size-8 place-items-center rounded-full", tint)}>{icon}</span>
+      <p className="mt-1.5 text-xl font-bold tabular-nums">{n}</p>
+      <p className="text-xs text-muted">{label}</p>
     </div>
   );
 }

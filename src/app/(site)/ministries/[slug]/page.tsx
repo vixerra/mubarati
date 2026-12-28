@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Info, ListChecks, Network } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, GraduationCap, Info, ListChecks, Network } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
 import { abs, clip, SITE_URL } from "~/lib/site";
-import { BenefitsList, PAY_DISCLAIMER, SalaryChip } from "~/components/pay";
+import { BenefitsList, PAY_DISCLAIMER, SalaryChip, salaryLabel } from "~/components/pay";
 import { specialtyInclude, toCard } from "~/components/specialty-card";
 import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
@@ -59,88 +59,99 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   return (
     <>
       <JsonLd data={ld} />
-      <section className="border-b border-line bg-subtle">
-        <div className="mx-auto max-w-6xl px-4 pt-8 sm:pt-10">
-          <Link href="/ministries" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات</Link>
-          <div className="mt-5 flex items-center gap-4">
+      <section className="zellige-soft border-b border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
+          <Link href="/ministries" className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-[15px] text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات</Link>
+          <div className="fade-up mt-5 flex items-center gap-4">
             <MinistryMark logo={m.logo} icon={m.icon} name={m.name} size="lg" />
             <div className="min-w-0">
               <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{m.name}</h1>
-              <p className="mt-1 text-sm text-muted">{grades.length} درجات · {m.filieres.length} تخصصا</p>
+              <p className="mt-1 text-muted">{grades.length} درجات · {m.filieres.length} تخصصا</p>
             </div>
           </div>
           {org && (
-            <Link href={`/lesson/${org.id}`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-brand-700 ring-1 ring-line transition-colors hover:bg-brand-50">
-              <Network className="size-4" />الهيكل التنظيمي للوزارة<ArrowLeft className="size-3.5" />
+            <Link href={`/lesson/${org.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 font-medium text-brand-700 transition-colors hover:bg-brand-100">
+              <Network className="size-4" />الهيكل التنظيمي للوزارة<ArrowLeft className="size-4" />
             </Link>
           )}
-
-          {/* Grade tabs */}
-          <nav className="-mb-px mt-7 flex gap-1 overflow-x-auto" aria-label="الدرجات">
-            {grades.map((x) => {
-              const active = x.id === grade?.id;
-              return (
-                <Link
-                  key={x.slug}
-                  href={`/ministries/${slug}?g=${x.slug}`}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition-colors", active ? "border-brand-600 text-brand-600" : "border-transparent text-muted hover:text-ink")}
-                >
-                  {x.shortName}
-                  <span className={cn("ms-2 inline-grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums", active ? "bg-brand-600 text-white" : "bg-line text-muted")}>{m.filieres.filter((f) => f.gradeId === x.id).length}</span>
-                </Link>
-              );
-            })}
-          </nav>
         </div>
       </section>
 
       {grade && (
-        <div className="mx-auto max-w-6xl px-4 py-8">
-          {/* What this grade is */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-line bg-white p-4 text-sm">
-            <p className="font-semibold">{grade.name}</p>
-            <p className="flex items-center gap-1.5 text-muted"><GraduationCap className="size-4" />{grade.diploma}</p>
-            <p className="text-muted">{grade.scale}</p>
-            <SalaryChip min={grade.salaryMin} max={grade.salaryMax} />
-            {notice && <p className="basis-full text-muted">{notice}</p>}
-          </div>
+        <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:py-10">
+          {/* Step 1: grade */}
+          <section>
+            <StepTitle n={1}>اختر درجتك</StepTitle>
+            <nav className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap" aria-label="الدرجات">
+              {grades.map((x) => {
+                const active = x.id === grade.id;
+                return (
+                  <Link
+                    key={x.slug}
+                    href={`/ministries/${slug}?g=${x.slug}`}
+                    aria-current={active ? "page" : undefined}
+                    scroll={false}
+                    className={cn("flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-medium transition-all active:scale-[0.98]", active ? "bg-brand-600 text-white" : "border border-line bg-white hover:border-brand-200")}
+                  >
+                    {x.shortName}
+                    <span className={cn("grid min-w-6 place-items-center rounded-full px-1.5 text-xs leading-6 tabular-nums", active ? "bg-white/20" : "bg-subtle text-muted")}>{m.filieres.filter((f) => f.gradeId === x.id).length}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+            <details className="group mt-3 rounded-3xl border border-line bg-white">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="grid size-9 place-items-center rounded-xl bg-ok-soft text-ok"><Info className="size-4" /></span>
+                <span className="flex-1 font-medium">الأجر وشروط المباراة</span>
+                {grade.salaryMin > 0 && <span className="hidden text-sm text-ok sm:inline">{salaryLabel(grade.salaryMin, grade.salaryMax)}</span>}
+                <ChevronDown className="size-5 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="grid gap-3 border-t border-line p-5">
+                <p className="font-semibold">{grade.name}</p>
+                <p className="flex items-center gap-2 text-muted"><GraduationCap className="size-5 shrink-0" />{grade.diploma}</p>
+                {grade.scale && <p className="text-muted">{grade.scale}</p>}
+                <SalaryChip min={grade.salaryMin} max={grade.salaryMax} />
+                {notice && <p className="text-muted">{notice}</p>}
+                {m.benefits && <BenefitsList text={m.benefits} title={`المنح والامتيازات في ${m.shortName || m.name}`} />}
+                <p className="text-sm text-muted">مبنية على آخر إعلانات المباريات، وقد تتغير. تحقق دائما من الإعلان الرسمي. {grade.salaryMin ? PAY_DISCLAIMER : ""}</p>
+              </div>
+            </details>
+          </section>
 
-          <h2 className="mt-8 mb-4 font-semibold">اختر تخصصك</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {specs.map((f) => {
-              const c = toCard(f);
-              return (
-                <Link key={f.id} href={`/tracks/${f.slug}`} className="group">
-                  <div className="ring-glow flex h-full items-start gap-3 rounded-2xl border border-line bg-white p-4 transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-pop)]">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"><TrackIcon name={f.icon} className="size-5" /></span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="leading-snug font-bold">{f.name}</h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-muted">{f.description}</p>
-                      <p className="mt-3 flex items-center gap-3 text-xs text-muted">
-                        <span className="inline-flex items-center gap-1"><ListChecks className="size-3.5" />{c.exams} امتحانات</span>
-                        <span className="inline-flex items-center gap-1"><BookOpen className="size-3.5" />{c.lessons} دروس</span>
-                      </p>
-                    </div>
-                    <ArrowLeft className="mt-1 size-4 shrink-0 text-muted transition-transform group-hover:-translate-x-1 group-hover:text-brand-600" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {m.benefits && (
-            <div className="mt-8 max-w-3xl">
-              <BenefitsList text={m.benefits} title={`المنح والامتيازات في ${m.shortName || m.name}`} />
+          {/* Step 2: specialty */}
+          <section>
+            <StepTitle n={2}>اختر تخصصك</StepTitle>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {specs.map((f, i) => {
+                const c = toCard(f);
+                return (
+                  <Link key={f.id} href={`/tracks/${f.slug}`} className={cn("lift fade-up group flex items-center gap-4 rounded-3xl border border-line bg-white p-4 sm:p-5", i < 4 && `delay-${i + 1}`)}>
+                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"><TrackIcon name={f.icon} className="size-7" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg leading-snug font-bold">{f.name}</span>
+                      <span className="mt-1 hidden text-[15px] text-muted sm:line-clamp-1">{f.description}</span>
+                      <span className="mt-1.5 flex flex-wrap gap-2 text-sm">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-muted"><ListChecks className="size-3.5" />{c.exams} امتحانات</span>
+                        {c.lessons > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-muted"><BookOpen className="size-3.5" />{c.lessons} دروس</span>}
+                      </span>
+                    </span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-muted transition-colors group-hover:bg-brand-600 group-hover:text-white"><ArrowLeft className="size-5" /></span>
+                  </Link>
+                );
+              })}
             </div>
-          )}
-
-          <p className="mt-8 flex items-start gap-2 text-sm text-muted">
-            <Info className="mt-0.5 size-4 shrink-0" />
-            مبنية على آخر إعلانات المباريات، وقد تتغير. تحقق دائما من شروط المشاركة في الإعلان الرسمي. {grade.salaryMin ? PAY_DISCLAIMER : ""}
-          </p>
+          </section>
         </div>
       )}
     </>
+  );
+}
+
+function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <h2 className="mb-4 flex items-center gap-3 text-xl font-bold">
+      <span className="grid size-9 place-items-center rounded-full bg-brand-50 text-base text-brand-700 tabular-nums">{n}</span>
+      {children}
+    </h2>
   );
 }

@@ -1,6 +1,5 @@
 import {
-  ArrowLeft, BadgeCheck, BookOpen, CalendarDays, CheckCircle2, ClipboardList, Crown, Flame, GraduationCap,
-  Brain, Flag, ListChecks, Lock, Medal, Play, RotateCcw, Sparkles, Star, Sun, Target, Timer, TrendingDown, TrendingUp, Trophy, CalendarRange, Mic,
+  ArrowLeft, BadgeCheck, BookOpen, Brain, CalendarRange, CheckCircle2, ChevronDown, ClipboardList, Crown, Flag, Flame, Lock, Medal, Mic, Play, Sparkles, Star, Sun, Target, Timer, TrendingDown, TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -176,230 +175,217 @@ export default async function Dashboard() {
   const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
   const greeting = hour < 12 ? "صباح الخير" : hour < 18 ? "مساء الخير" : "مساء النور";
 
+  const goalPct = progress && progress.total ? progress.done / progress.total : best.size ? Math.min(1, best.size / 10) : 0;
+  const rightPct = answered ? Math.round((correct / answered) * 100) : null;
+  const tiles: { href: string; label: string; icon: ReactNode; tint: string; count?: number }[] = [
+    { href: goalCat ? `/tracks/${goalCat.slug}` : "/ministries", label: "الامتحانات", icon: <ClipboardList className="size-6" />, tint: "bg-brand-50 text-brand-600" },
+    { href: goalCat ? `/tracks/${goalCat.slug}?tab=lessons` : "/lessons", label: "الدروس", icon: <BookOpen className="size-6" />, tint: "bg-amber-50 text-amber-600" },
+    { href: "/review", label: "أخطائي", icon: <Brain className="size-6" />, tint: "bg-rose-50 text-rose-600", count: reviewDue },
+    { href: goalCat ? `/training/mock/${goalCat.slug}` : "/training", label: "امتحان أبيض", icon: <Timer className="size-6" />, tint: "bg-violet-50 text-violet-600" },
+    { href: "/plan", label: "خطتي", icon: <CalendarRange className="size-6" />, tint: "bg-teal-50 text-teal-600" },
+    { href: "/training/oral", label: "الشفوي", icon: <Mic className="size-6" />, tint: "bg-sky-50 text-sky-600" },
+  ];
+  const mission = todayExam ?? recommended;
+
   return (
-    <div className="bg-subtle/60 pb-16">
-      {/* ───────── Header ───────── */}
-      <section className="bg-brand-600 text-white">
-        <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 pt-10 pb-20 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+    <div className="pb-20">
+      {/* ───────── Hero: greeting + today's mission ───────── */}
+      <section className="zellige-soft border-b border-line bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_440px]">
           <div className="fade-up">
-            <p className="text-white/75">{greeting}،</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{firstName} 👋</h1>
-            <p className="mt-3 max-w-xl text-white/85">
-              {attempts.length === 0
-                ? "ابدأ بأول امتحان تجريبي لتعرف مستواك. كل محاولة تعطيك أسئلة جديدة وتصحيحا فوريا."
-                : avg >= ORAL
-                  ? `معدلك ${avg}/20، فوق عتبة الشفوي المعتادة (${ORAL}/20). حافظ على الإيقاع.`
-                  : `معدلك ${avg}/20. تحتاج إلى ${round1(ORAL - avg)} نقطة إضافية لبلوغ عتبة الشفوي المعتادة.`}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-              <Pill><Flame className="size-4 text-amber-300" />سلسلة النشاط: {streak} {streak === 1 ? "يوم" : streak === 2 ? "يومان" : "أيام"}</Pill>
-              <Pill><CalendarDays className="size-4" />أيام النشاط خلال 30 يوما: {activeDays}</Pill>
-              {sub ? <Pill><BadgeCheck className="size-4 text-emerald-300" />مشترك · {daysLeft(sub.endsAt)} يوما متبقيا</Pill> : <Pill><Sparkles className="size-4" />الحساب المجاني</Pill>}
+            <p className="text-lg text-muted">{greeting}</p>
+            <h1 className="mt-0.5 text-3xl font-bold tracking-tight sm:text-4xl">{firstName}</h1>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {goalDaysLeft !== null && goalDaysLeft >= 0 && (
+                <Chip className="bg-brand-50 text-brand-700"><Target className="size-4" />{goalDaysLeft === 0 ? "مباراتك اليوم" : <>باقي <b className="tabular-nums">{goalDaysLeft}</b> يوما على مباراتك</>}</Chip>
+              )}
+              <Chip className="bg-amber-50 text-amber-700"><Flame className="size-4" /><b className="tabular-nums">{streak}</b> {streak === 1 ? "يوم" : streak === 2 ? "يومان" : "أيام"} متتالية</Chip>
+              {sub ? <Chip className="bg-ok-soft text-ok"><BadgeCheck className="size-4" />مشترك</Chip> : <Chip className="bg-subtle text-muted"><Sparkles className="size-4" />حساب مجاني</Chip>}
             </div>
           </div>
 
-          {/* Continue card */}
-          <div className="fade-up delay-1 rounded-2xl bg-white p-5 text-ink shadow-[var(--shadow-pop)]">
-            <p className="flex items-center gap-2 text-sm font-semibold text-brand-600"><Play className="size-4" />{recommended ? (next ? "تابع من حيث توقفت" : "أعد المحور الأضعف") : "ابدأ من هنا"}</p>
-            {recommended ? (
+          <div className="fade-up delay-1 rounded-3xl bg-brand-600 p-6 text-white sm:p-7">
+            <p className="flex items-center gap-2 text-[15px] text-white/80"><Play className="size-4" />مهمة اليوم</p>
+            {mission ? (
               <>
-                <p className="mt-2 line-clamp-2 text-lg leading-snug font-bold" dir="auto">{recommended.title}</p>
-                <p className="mt-1 text-sm text-muted">{lastCat?.name} · {recommended.durationMin} دقيقة · أسئلة جديدة في كل محاولة</p>
-                <ButtonLink href={`/exam/${recommended.id}`} className="mt-4 w-full">ابدأ الامتحان<ArrowLeft className="size-4" /></ButtonLink>
+                <p className="mt-2 line-clamp-2 text-2xl leading-snug font-bold" dir="auto">{mission.title}</p>
+                <p className="mt-1.5 text-white/80">أسئلة جديدة · تصحيح فوري</p>
+                <Link href={`/exam/${mission.id}`} className="mt-5 flex h-14 items-center justify-center gap-2 rounded-2xl bg-white text-lg font-semibold text-brand-700 transition-transform active:scale-[0.98]">
+                  ابدأ الآن<ArrowLeft className="size-5" />
+                </Link>
               </>
             ) : (
               <>
-                <p className="mt-2 text-lg font-bold">اختر وزارتك وتخصصك</p>
-                <p className="mt-1 text-sm text-muted">ثلاث نقرات للوصول إلى امتحانات مباراتك، وأول امتحان مجاني.</p>
-                <ButtonLink href="/#finder" className="mt-4 w-full">جد مباراتك<ArrowLeft className="size-4" /></ButtonLink>
+                <p className="mt-2 text-2xl font-bold">اختر مباراتك</p>
+                <p className="mt-1.5 text-white/80">وزارتك ثم تخصصك. أول امتحان مجاني.</p>
+                <Link href="/#finder" className="mt-5 flex h-14 items-center justify-center gap-2 rounded-2xl bg-white text-lg font-semibold text-brand-700 transition-transform active:scale-[0.98]">
+                  ابدأ هنا<ArrowLeft className="size-5" />
+                </Link>
               </>
             )}
           </div>
         </div>
       </section>
 
-      <div className="mx-auto -mt-12 max-w-6xl px-4">
-        {/* ───────── KPIs ───────── */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi icon={<Target className="size-5" />} label="معدل النقط" value={`${avg}`} unit="/20" tone={attempts.length ? scoreTone(avg) : "neutral"}
-            foot={trend == null ? "على كل المحاولات" : <span className={cn("inline-flex items-center gap-1", trend >= 0 ? "text-ok" : "text-bad")}>{trend >= 0 ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}{trend >= 0 ? "+" : ""}{trend} مقارنة بالمحاولات السابقة</span>} />
-          <Kpi icon={<Trophy className="size-5" />} label="أفضل نقطة" value={`${bestAll}`} unit="/20" tone="brand" foot={`${mastered} امتحانات متقنة (14/20 فأكثر)`} />
-          <Kpi icon={<ClipboardList className="size-5" />} label="امتحانات منجزة" value={`${best.size}`} tone="brand" foot={`${attempts.length} محاولة في المجموع`} />
-          <Kpi icon={<ListChecks className="size-5" />} label="أسئلة مجاب عنها" value={`${answered}`} tone="brand" foot={answered ? `${Math.round((correct / answered) * 100)}% إجابات صحيحة` : "ابدأ أول امتحان"} />
-        </div>
-
-        <div className="mt-6"><GoalCard {...goalProps} /></div>
-
-        {/* ───────── Exam-condition training ───────── */}
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {([
-            ["/plan", "خطة المراجعة", CalendarRange],
-            [goalCat ? `/training/mock/${goalCat.slug}` : "/training", "امتحان أبيض", Timer],
-            ["/training/national", "المباراة البيضاء", Medal],
-            ["/training/oral", "الشفوي والكتابي", Mic],
-          ] as const).map(([href, label, I]) => (
-            <Link key={label} href={href} className="flex items-center gap-2 rounded-xl border border-line bg-white p-3 text-sm font-medium hover:shadow-[var(--shadow-pop)]">
-              <span className="grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-600"><I className="size-4" /></span>{label}
+      <div className="mx-auto max-w-6xl space-y-8 px-4 pt-8">
+        {/* ───────── Quick access ───────── */}
+        <nav aria-label="وصول سريع" className="fade-up delay-2 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {tiles.map((t) => (
+            <Link key={t.label} href={t.href} className="lift relative flex flex-col items-center gap-2.5 rounded-3xl border border-line bg-white px-2 py-5 text-center">
+              <span className={cn("grid size-14 place-items-center rounded-2xl", t.tint)}>{t.icon}</span>
+              <span className="text-[15px] font-medium">{t.label}</span>
+              {!!t.count && <span className="absolute top-2.5 end-2.5 min-w-6 rounded-full bg-rose-600 px-1.5 text-center text-xs leading-6 font-bold text-white tabular-nums">{t.count}</span>}
             </Link>
           ))}
+        </nav>
+
+        {/* ───────── Progress + question of the day ───────── */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Card className="p-6">
+            <h2 className="text-lg font-bold">تقدمي</h2>
+            <div className="mt-4 flex flex-col items-center gap-5 min-[420px]:flex-row min-[420px]:gap-6">
+              <BigRing value={goalPct} label={progress ? `${progress.done}/${progress.total}` : `${best.size}`} sub={progress ? "امتحانات" : "منجزة"} />
+              <dl className="grid w-full flex-1 gap-3">
+                <Stat label="معدلي" value={attempts.length ? `${avg}` : "—"} unit="/20" extra={trend == null ? null : <span className={cn("inline-flex items-center gap-0.5 text-sm", trend >= 0 ? "text-ok" : "text-bad")}>{trend >= 0 ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}{trend >= 0 ? "+" : ""}{trend}</span>} />
+                <Stat label="أفضل نقطة" value={attempts.length ? `${bestAll}` : "—"} unit="/20" />
+                <Stat label="إجابات صحيحة" value={rightPct === null ? "—" : `${rightPct}%`} />
+              </dl>
+            </div>
+            <div className="mt-5 rounded-2xl bg-subtle p-4">
+              <div className="flex items-center justify-between text-[15px]"><span className="text-muted">عتبة الشفوي المعتادة</span><b className="tabular-nums">{ORAL}/20</b></div>
+              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
+                <div className={cn("bar-anim h-full rounded-full", avg >= ORAL ? "bg-ok" : "bg-brand-600")} style={{ width: `${Math.min(100, (avg / ORAL) * 100)}%` }} />
+              </div>
+              <p className="mt-2 text-sm text-muted">{!attempts.length ? "أنجز امتحانا لتعرف أين تقف." : avg >= ORAL ? "أنت فوق العتبة، حافظ على الإيقاع." : `باقي ${round1(ORAL - avg)} نقطة لبلوغ العتبة.`}</p>
+            </div>
+          </Card>
+          <div id="daily" className="scroll-mt-24"><DailyQuestion /></div>
         </div>
 
+        {/* ───────── My concours goal and today's list ───────── */}
+        <GoalCard {...goalProps} />
+
         {/* ───────── My concours ───────── */}
-        <Card className="mt-6 p-5 sm:p-6">
+        <Card className="p-6">
           <SectionHead
             title="مبارياتي"
-            text={myConcours.length ? (newConcours ? `${newConcours} ${newConcours === 1 ? "مباراة أضيفت" : "مباريات أضيفت"} هذا الأسبوع` : "المباريات التي تتابعها أو تناسب ملفك") : "المباريات المفتوحة والقادمة التي تناسبك"}
-            icon={<Flag className="size-4" />}
-            action={<Link href="/concours" className="text-sm font-medium text-brand-600 hover:underline">كل المباريات</Link>}
+            text={newConcours ? `${newConcours} ${newConcours === 1 ? "مباراة جديدة" : "مباريات جديدة"} هذا الأسبوع` : undefined}
+            action={<Link href="/concours" className="text-[15px] font-medium text-brand-600 hover:underline">الكل</Link>}
           />
           {myConcours.length ? (
-            <ConcoursRows items={myConcours} />
+            <ConcoursRows items={myConcours.slice(0, 3)} />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line p-4">
-              <p className="text-sm text-muted">{hasProfile ? "لا توجد حاليا مباراة قادمة تناسب ملفك. تابع المباريات التي تهمك لتظهر هنا مع العد التنازلي." : "أدخل شهادتك ومجالك وسنة ازديادك، ونعرض لك هنا المباريات التي يمكنك اجتيازها."}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-subtle p-4">
+              <p className="text-muted">{hasProfile ? "لا مباراة قادمة تناسبك الآن." : "أدخل شهادتك لنعرض لك مبارياتك."}</p>
               <ButtonLink href="/concours" size="sm">{hasProfile ? "تصفح المباريات" : "اختبار الأهلية"}</ButtonLink>
             </div>
           )}
         </Card>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* ───────── Main column ───────── */}
-          <div className="min-w-0 space-y-6 lg:col-span-2">
-            <Card className="p-5 sm:p-6">
-              <SectionHead title="تطور نقطك" text="آخر 20 محاولة، مع عتبة الشفوي المعتادة" icon={<TrendingUp className="size-4" />} />
-              {attempts.length >= 2 ? <ScoreChart scores={attempts.slice(0, 20).reverse().map((a) => a.score)} /> : <ChartEmpty />}
-            </Card>
-
-            <Card className="p-5 sm:p-6">
-              <SectionHead title="نشاطك" text="المحاولات يوميا خلال آخر 6 أشهر" icon={<CalendarDays className="size-4" />} />
-              <Heatmap perDay={perDay} today={today} />
-            </Card>
-
-            <Card className="p-5 sm:p-6">
-              <SectionHead title="تخصصاتي" text="التخصصات التي تتدرب عليها" icon={<GraduationCap className="size-4" />} action={<Link href="/ministries" className="text-sm font-semibold text-brand-600 hover:underline">تخصص آخر</Link>} />
-              {specs.length ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {specs.map(({ cat, scores }) => {
-                    const total = examCount.get(cat.id) ?? 0;
-                    const done = [...best.values()].filter((b) => b.exam.category.id === cat.id).length;
-                    const mean = round1(scores.reduce((s, x) => s + x, 0) / scores.length);
-                    return (
-                      <Link key={cat.id} href={`/tracks/${cat.slug}`} className="ring-glow group rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)]">
-                        <div className="flex items-start gap-3">
-                          <Ring value={total ? done / total : 0} label={`${done}/${total}`} />
-                          <div className="min-w-0 flex-1">
-                            <p className="line-clamp-2 leading-snug font-semibold">{cat.name}</p>
-                            <p className="mt-0.5 text-xs text-muted">{cat.ministry.shortName} · {cat.grade.shortName}</p>
-                            <div className="mt-2 flex items-center gap-2">
-                              <Badge tone={scoreTone(mean)} className="tabular-nums">المعدل {mean}/20</Badge>
-                              <span className="text-xs text-muted">{scores.length} محاولة</span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : starters.length ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {starters.map((e) => (
-                    <Link key={e.id} href={`/exam/${e.id}`} className="ring-glow flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5">
-                      <MinistryMark logo={e.category.ministry.logo} icon={e.category.ministry.icon} size="sm" tone="soft" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold" dir="auto">{e.title}</p>
-                        <p className="truncate text-xs text-muted">{e.category.ministry.shortName} · {e.category.name}</p>
-                      </div>
-                      <Badge tone="ok">مجاني</Badge>
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </Card>
+        {!sub && (
+          <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-ink p-6 text-white">
+            <span className="grid size-12 place-items-center rounded-2xl bg-white/10"><Crown className="size-6 text-amber-300" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold">افتح كل الامتحانات</p>
+              <p className="text-white/75">كل الوزارات والتخصصات والدروس.</p>
+            </div>
+            <ButtonLink href="/pricing" variant="outline" className="border-0 bg-white text-ink hover:bg-white/90">عروض الاشتراك</ButtonLink>
           </div>
+        )}
 
-          {/* ───────── Side column ───────── */}
-          <div className="space-y-6">
-            <div id="daily" className="scroll-mt-24"><DailyQuestion /></div>
-
-            <Link href="/review" className="ring-glow block rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-bad-soft text-bad"><Brain className="size-5" /></span>
-                <div className="flex-1">
-                  <p className="font-semibold">أخطائي</p>
-                  <p className="text-xs text-muted">{reviewLearning ? `${reviewLearning} سؤالا قيد المراجعة · ${reviewMastered} متقن` : "كل سؤال تخطئ فيه يعود حتى تتقنه"}</p>
-                </div>
-                {reviewDue > 0 ? <span className="rounded-full bg-bad px-2.5 py-1 text-sm font-bold text-white tabular-nums">{reviewDue}</span> : <ArrowLeft className="size-4 text-muted" />}
-              </div>
-            </Link>
-
-            <Card className="p-5">
-              <SectionHead title="شاراتي" text={`${myBadges.filter((b) => b.earned).length} من ${myBadges.length}`} icon={<Medal className="size-4" />} />
-              <ul className="grid grid-cols-4 gap-2">
-                {myBadges.map((b) => (
-                  <li key={b.id} title={`${b.label}: ${b.hint}`} className="flex flex-col items-center gap-1 text-center">
-                    <span className={cn("grid size-11 place-items-center rounded-2xl", b.earned ? "bg-sun-soft text-warn" : "bg-subtle text-muted/50")}>
-                      {b.earned ? <BadgeIcon name={b.icon} /> : <Lock className="size-4" />}
-                    </span>
-                    <span className={cn("text-[11px] leading-tight", b.earned ? "font-medium" : "text-muted")}>{b.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            {sub ? (
-              <Card className="p-5">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-ok-soft text-ok"><Crown className="size-5" /></span>
-                  <div>
-                    <p className="font-semibold">{sub.plan?.name ?? "اشتراك"}</p>
-                    <p className="text-xs text-muted">حتى {fmtDate(sub.endsAt)}</p>
-                  </div>
-                </div>
-                <SubBar start={sub.startsAt} end={sub.endsAt} />
-                <Link href="/pricing" className="mt-3 inline-block text-sm font-semibold text-brand-600 hover:underline">تمديد الاشتراك</Link>
-              </Card>
-            ) : (
-              <div className="rounded-2xl bg-ink p-5 text-white">
-                <Crown className="size-6 text-amber-300" />
-                <p className="mt-3 text-lg font-bold">افتح كل الامتحانات</p>
-                <p className="mt-1 text-sm text-white/75">كل الوزارات والدرجات والتخصصات، بنوك أسئلة متجددة، وكل الدروس.</p>
-                <ButtonLink href="/pricing" variant="outline" className="mt-4 w-full border-white/20 bg-white text-ink hover:bg-white/90">عروض الاشتراك</ButtonLink>
-              </div>
-            )}
-
-            <Card className="p-5">
-              <SectionHead title="محاور للمراجعة" text={`أقل من ${ORAL}/20`} icon={<RotateCcw className="size-4" />} />
+        {/* ───────── Details, folded away ───────── */}
+        <details className="group rounded-3xl border border-line bg-white">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><TrendingUp className="size-5" /></span>
+            <span className="flex-1"><span className="block text-lg font-bold">إحصائياتي بالتفصيل</span><span className="text-sm text-muted">النقط، النشاط، الشارات والتخصصات</span></span>
+            <ChevronDown className="size-5 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="grid grid-cols-1 gap-6 border-t border-line p-4 sm:p-6 lg:grid-cols-2">
+            <section>
+              <SectionHead title="تطور نقطك" text="آخر 20 محاولة" />
+              {attempts.length >= 2 ? <ScoreChart scores={attempts.slice(0, 20).reverse().map((a) => a.score)} /> : <ChartEmpty />}
+            </section>
+            <section>
+              <SectionHead title="نشاطك" text={`${activeDays} يوما من آخر 30`} />
+              <Heatmap perDay={perDay} today={today} />
+            </section>
+            <section>
+              <SectionHead title="محاور للمراجعة" text={`أقل من ${ORAL}/20`} />
               {toReview.length ? (
-                <ul className="space-y-2">
+                <ul className="space-y-1">
                   {toReview.map((b) => (
                     <li key={b.exam.id}>
-                      <Link href={`/exam/${b.exam.id}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-subtle">
+                      <Link href={`/exam/${b.exam.id}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-subtle">
                         <ScoreDot score={b.score} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium" dir="auto">{b.exam.title}</span>
-                          <span className="text-xs text-muted">{b.tries} محاولة · أفضل نقطة {b.score}/20</span>
-                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{b.exam.title}</span>
                         <ArrowLeft className="size-4 text-muted" />
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="flex items-center gap-2 rounded-xl bg-ok-soft p-3 text-sm text-ok"><CheckCircle2 className="size-4" />{attempts.length ? "لا محور تحت العتبة. أحسنت!" : "ستظهر هنا المحاور التي تحتاج إلى مراجعة."}</p>
+                <p className="flex items-center gap-2 rounded-2xl bg-ok-soft p-3 text-ok"><CheckCircle2 className="size-5" />{attempts.length ? "لا محور تحت العتبة. أحسنت!" : "ستظهر هنا بعد أول امتحان."}</p>
               )}
-            </Card>
-
-            <Card className="p-5">
-              <SectionHead title="آخر المحاولات" icon={<Timer className="size-4" />} />
+            </section>
+            <section>
+              <SectionHead title="شاراتي" text={`${myBadges.filter((b) => b.earned).length} من ${myBadges.length}`} />
+              <ul className="grid grid-cols-4 gap-3">
+                {myBadges.map((b) => (
+                  <li key={b.id} title={`${b.label}: ${b.hint}`} className="flex flex-col items-center gap-1 text-center">
+                    <span className={cn("grid size-12 place-items-center rounded-2xl", b.earned ? "bg-sun-soft text-warn" : "bg-subtle text-muted/50")}>
+                      {b.earned ? <BadgeIcon name={b.icon} /> : <Lock className="size-4" />}
+                    </span>
+                    <span className={cn("text-xs leading-tight", b.earned ? "font-medium" : "text-muted")}>{b.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            {specs.length > 0 && (
+              <section className="lg:col-span-2">
+                <SectionHead title="تخصصاتي" action={<Link href="/ministries" className="text-[15px] font-medium text-brand-600 hover:underline">تخصص آخر</Link>} />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {specs.map(({ cat, scores }) => {
+                    const total = examCount.get(cat.id) ?? 0;
+                    const done = [...best.values()].filter((b) => b.exam.category.id === cat.id).length;
+                    const mean = round1(scores.reduce((s, x) => s + x, 0) / scores.length);
+                    return (
+                      <Link key={cat.id} href={`/tracks/${cat.slug}`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+                        <Ring value={total ? done / total : 0} label={`${done}/${total}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{cat.name}</span>
+                          <span className="text-sm text-muted">{cat.ministry.shortName} · المعدل {mean}/20</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+            {starters.length > 0 && (
+              <section className="lg:col-span-2">
+                <SectionHead title="امتحانات مجانية للبدء" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {starters.map((e) => (
+                    <Link key={e.id} href={`/exam/${e.id}`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+                      <MinistryMark logo={e.category.ministry.logo} icon={e.category.ministry.icon} size="sm" tone="soft" />
+                      <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{e.title}</span>
+                      <Badge tone="ok">مجاني</Badge>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section className="lg:col-span-2">
+              <SectionHead title="آخر المحاولات" />
               {attempts.length ? (
-                <ul className="-mx-2 space-y-1">
+                <ul className="grid gap-1 sm:grid-cols-2">
                   {attempts.slice(0, 6).map((a) => (
                     <li key={a.id}>
-                      <Link href={`/exam/${a.exam.id}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-subtle">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><TrackIcon name={a.exam.category.icon} className="size-4" /></span>
+                      <Link href={`/exam/${a.exam.id}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-subtle">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><TrackIcon name={a.exam.category.icon} className="size-5" /></span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium" dir="auto">{a.exam.title}</span>
-                          <span className="text-xs text-muted">{fmtDateTime(a.createdAt)} · {a.mode === "timed" ? "امتحان" : "تدريب"}</span>
+                          <span className="block truncate font-medium" dir="auto">{a.exam.title}</span>
+                          <span className="text-sm text-muted">{fmtDateTime(a.createdAt)}</span>
                         </span>
                         <Badge tone={scoreTone(a.score)} className="tabular-nums">{a.score}</Badge>
                       </Link>
@@ -407,17 +393,17 @@ export default async function Dashboard() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-muted">لم تجتز أي امتحان بعد.</p>
+                <p className="text-muted">لم تجتز أي امتحان بعد.</p>
               )}
-            </Card>
-
-            <Link href="/lessons" className="ring-glow flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5">
-              <span className="grid size-10 place-items-center rounded-xl bg-amber-50 text-amber-600"><BookOpen className="size-5" /></span>
-              <span className="flex-1"><span className="block font-semibold">الدروس</span><span className="text-xs text-muted">ملخصات ما يتكرر في المباريات</span></span>
-              <ArrowLeft className="size-4 text-muted" />
-            </Link>
+            </section>
+            {sub && (
+              <section className="lg:col-span-2">
+                <SectionHead title={sub.plan?.name ?? "اشتراكي"} text={`حتى ${fmtDate(sub.endsAt)}`} action={<Link href="/pricing" className="text-[15px] font-medium text-brand-600 hover:underline">تمديد</Link>} />
+                <SubBar start={sub.startsAt} end={sub.endsAt} />
+              </section>
+            )}
           </div>
-        </div>
+        </details>
       </div>
     </div>
   );
@@ -430,34 +416,45 @@ function BadgeIcon({ name }: { name: string }) {
   return <I className="size-5" />;
 }
 
-function Pill({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 ring-1 ring-white/20">{children}</span>;
+function Chip({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[15px]", className)}>{children}</span>;
 }
 
-function SectionHead({ title, text, icon, action }: { title: string; text?: string; icon?: ReactNode; action?: ReactNode }) {
+function SectionHead({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-start gap-3">
-      {icon && <span className="mt-0.5 grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-600">{icon}</span>}
+    <div className="mb-4 flex items-baseline gap-3">
       <div className="flex-1">
-        <h2 className="font-semibold">{title}</h2>
-        {text && <p className="text-xs text-muted">{text}</p>}
+        <h2 className="text-lg font-bold">{title}</h2>
+        {text && <p className="text-sm text-muted">{text}</p>}
       </div>
       {action}
     </div>
   );
 }
 
-function Kpi({ icon, label, value, unit, foot, tone }: { icon: ReactNode; label: string; value: string; unit?: string; foot: ReactNode; tone: "ok" | "warn" | "bad" | "brand" | "neutral" }) {
-  const t = { ok: "bg-ok-soft text-ok", warn: "bg-warn-soft text-warn", bad: "bg-bad-soft text-bad", brand: "bg-brand-50 text-brand-600", neutral: "bg-subtle text-muted" }[tone];
+function Stat({ label, value, unit, extra }: { label: string; value: string; unit?: string; extra?: ReactNode }) {
   return (
-    <Card className="p-4 sm:p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{label}</p>
-        <span className={cn("grid size-9 place-items-center rounded-xl", t)}>{icon}</span>
-      </div>
-      <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{value}<span className="text-base font-medium text-muted">{unit}</span></p>
-      <p className="mt-1 text-xs text-muted">{foot}</p>
-    </Card>
+    <div className="flex items-baseline justify-between gap-2">
+      <dt className="whitespace-nowrap text-muted">{label}</dt>
+      <dd className="flex items-baseline gap-1.5 text-xl font-bold tabular-nums">{extra}{value}{unit && <span className="text-sm font-medium text-muted">{unit}</span>}</dd>
+    </div>
+  );
+}
+
+/** Large progress ring with a count-up stroke. */
+function BigRing({ value, label, sub }: { value: number; label: string; sub: string }) {
+  const r = 50, c = 2 * Math.PI * r;
+  return (
+    <div className="relative size-32 shrink-0">
+      <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-subtle)" strokeWidth="11" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-brand-600)" strokeWidth="11" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, value))} className="ring-anim" style={{ ["--ring-c" as string]: `${c}` }} />
+      </svg>
+      <span className="absolute inset-0 grid place-content-center text-center">
+        <span className="text-2xl font-bold tabular-nums" dir="ltr">{label}</span>
+        <span className="text-sm text-muted">{sub}</span>
+      </span>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Briefcase, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, Briefcase, Wallet, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Timer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -97,72 +97,74 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
     <>
       <JsonLd data={ld} />
       {/* ───────── Header ───────── */}
-      <section className="border-b border-line bg-subtle">
+      <section className="zellige-soft border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
-          <nav className="flex flex-wrap items-center gap-1 text-sm text-muted" aria-label="المسار">
-            <Link href={`/ministries/${cat.ministry.slug}`} className="hover:text-ink">{cat.ministry.shortName || cat.ministry.name}</Link>
-            <ChevronLeft className="size-3.5" />
-            <Link href={`/ministries/${cat.ministry.slug}?g=${cat.grade.slug}`} className="hover:text-ink">{cat.grade.shortName}</Link>
+          <nav className="flex flex-wrap items-center gap-1.5 text-[15px]" aria-label="المسار">
+            <Link href={`/ministries/${cat.ministry.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.ministry.shortName || cat.ministry.name}</Link>
+            <ChevronLeft className="size-4 text-muted" />
+            <Link href={`/ministries/${cat.ministry.slug}?g=${cat.grade.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.grade.shortName}</Link>
           </nav>
 
-          <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-end">
-            <div className="flex items-start gap-4">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white"><TrackIcon name={cat.icon} className="size-7" /></span>
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px] lg:items-center">
+            <div className="fade-up flex items-start gap-4">
+              <span className="grid size-16 shrink-0 place-items-center rounded-3xl bg-brand-600 text-white"><TrackIcon name={cat.icon} className="size-8" /></span>
               <div className="min-w-0">
                 <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{cat.name}</h1>
-                <p className="mt-1.5 text-muted">{cat.description}</p>
-                {cat.grade.salaryMin > 0 && (
-                  <Link href={`/tracks/${cat.slug}?tab=concours`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3 py-1 text-xs font-semibold text-ok hover:underline">
-                    الأجر الصافي التقديري: {salaryLabel(cat.grade.salaryMin, cat.grade.salaryMax)} شهريا
-                  </Link>
-                )}
-                {concours[0] && (
-                  <Link href={`/concours/${concours[0].slug}`} className={cn("mt-2 ms-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold hover:underline", countdown(concours[0]).urgent ? "bg-warn-soft text-warn" : "bg-brand-50 text-brand-600")}>
-                    <CalendarDays className="size-3.5" />{countdown(concours[0]).text}
-                  </Link>
-                )}
+                <p className="mt-2 line-clamp-2 text-muted">{cat.description}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {cat.grade.salaryMin > 0 && (
+                    <Link href={`/tracks/${cat.slug}?tab=concours`} className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3.5 py-1.5 text-sm font-medium text-ok hover:underline">
+                      <Wallet className="size-4" />{salaryLabel(cat.grade.salaryMin, cat.grade.salaryMax)}
+                    </Link>
+                  )}
+                  {concours[0] && (
+                    <Link href={`/concours/${concours[0].slug}`} className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium hover:underline", countdown(concours[0]).urgent ? "bg-warn-soft text-warn" : "bg-brand-50 text-brand-700")}>
+                      <CalendarDays className="size-4" />{countdown(concours[0]).text}
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* The one thing to do next */}
             {next && (
-              <div className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
-                <div className="flex items-center justify-between text-xs text-muted">
-                  <span className="flex items-center gap-1.5 font-semibold text-brand-600"><Play className="size-3.5" />{bestOf(next.id) == null ? (done ? "الخطوة التالية" : "ابدأ من هنا") : "أعد المحور الأضعف"}</span>
-                  {uid && <span className="tabular-nums">{done}/{cat.exams.length} منجزة</span>}
-                </div>
-                <p className="mt-2 line-clamp-2 font-semibold" dir="auto">{next.title}</p>
-                <ButtonLink href={`/exam/${next.id}`} className="mt-3 w-full">ابدأ الامتحان<ArrowLeft className="size-4" /></ButtonLink>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Link href={`/training/mock/${cat.slug}`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line text-sm font-medium hover:bg-subtle"><Timer className="size-4" />امتحان أبيض</Link>
-                  <Link href="/plan" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line text-sm font-medium hover:bg-subtle"><CalendarRange className="size-4" />خطة المراجعة</Link>
-                </div>
+              <div className="fade-up delay-1 rounded-3xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
                 {uid && cat.exams.length > 0 && (
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-ok" style={{ width: `${(done / cat.exams.length) * 100}%` }} /></div>
+                  <div className="mb-4">
+                    <div className="flex items-baseline justify-between"><span className="text-muted">تقدمك</span><b className="text-lg tabular-nums">{done} من {cat.exams.length}</b></div>
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-subtle"><div className="bar-anim h-full rounded-full bg-brand-600" style={{ width: `${(done / cat.exams.length) * 100}%` }} /></div>
+                  </div>
                 )}
+                <p className="flex items-center gap-1.5 text-sm font-medium text-brand-700"><Play className="size-4" />{bestOf(next.id) == null ? (done ? "الخطوة التالية" : "ابدأ من هنا") : "أعد المحور الأضعف"}</p>
+                <p className="mt-1 line-clamp-2 text-lg leading-snug font-semibold" dir="auto">{next.title}</p>
+                <ButtonLink href={`/exam/${next.id}`} size="lg" className="mt-4 w-full">ابدأ الامتحان<ArrowLeft className="size-5" /></ButtonLink>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Link href={`/training/mock/${cat.slug}`} className="lift flex items-center justify-center gap-2 rounded-2xl border border-line py-3 font-medium"><span className="grid size-8 place-items-center rounded-xl bg-violet-50 text-violet-600"><Timer className="size-4" /></span>امتحان أبيض</Link>
+                  <Link href="/plan" className="lift flex items-center justify-center gap-2 rounded-2xl border border-line py-3 font-medium"><span className="grid size-8 place-items-center rounded-xl bg-teal-50 text-teal-600"><CalendarRange className="size-4" /></span>خطتي</Link>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Tabs */}
-          <nav className="-mb-px mt-6 flex gap-1 overflow-x-auto" aria-label="أقسام التخصص">
+          {/* Tabs as a segmented control */}
+          <nav className="mt-7 mb-5 flex w-full gap-1 overflow-x-auto rounded-2xl bg-subtle p-1.5 sm:w-fit" aria-label="أقسام التخصص">
             {tabs.map((t) => (
               <Link
                 key={t.id}
                 href={t.id === "exams" ? `/tracks/${slug}` : `/tracks/${slug}?tab=${t.id}`}
                 aria-current={tab === t.id ? "page" : undefined}
                 scroll={false}
-                className={cn("shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition-colors", tab === t.id ? "border-brand-600 text-brand-600" : "border-transparent text-muted hover:text-ink")}
+                className={cn("flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[15px] font-medium whitespace-nowrap transition-all sm:flex-none sm:gap-2 sm:px-5 sm:text-base", tab === t.id ? "bg-white text-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-ink")}
               >
                 {t.label}
-                {t.n != null && <span className={cn("ms-2 inline-grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums", tab === t.id ? "bg-brand-600 text-white" : "bg-line text-muted")}>{t.n}</span>}
+                {t.n != null && <span className={cn("grid min-w-6 place-items-center rounded-full px-1.5 text-xs leading-6 tabular-nums", tab === t.id ? "bg-brand-600 text-white" : "bg-white text-muted")}>{t.n}</span>}
               </Link>
             ))}
           </nav>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
         {/* ───────── Exams ───────── */}
         {tab === "exams" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
@@ -177,10 +179,10 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
               )}
               {cat.exams.length === 0 && <p className="text-muted">لا توجد امتحانات بعد.</p>}
             </div>
-            <aside className="space-y-3 text-sm">
-              <p className="flex items-start gap-2 rounded-2xl bg-white p-4 text-muted ring-1 ring-line"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" />في كل محاولة تُسحب أسئلة جديدة من بنك الامتحان ويتغير ترتيب الأجوبة.</p>
+            <aside className="space-y-3">
+              <p className="flex items-start gap-2 rounded-3xl bg-white p-5 text-muted ring-1 ring-line"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" />في كل محاولة تُسحب أسئلة جديدة من بنك الامتحان ويتغير ترتيب الأجوبة.</p>
               {!full && (
-                <div className="rounded-2xl bg-ink p-4 text-white">
+                <div className="rounded-3xl bg-ink p-5 text-white">
                   <p className="font-semibold">افتح كل امتحانات التخصص</p>
                   <p className="mt-1 text-white/75">اشتراك واحد لكل الوزارات والتخصصات والدروس.</p>
                   <Link href="/pricing" className="mt-3 inline-flex items-center gap-1 font-semibold text-white underline-offset-4 hover:underline">عروض الاشتراك <ArrowLeft className="size-4" /></Link>
@@ -199,10 +201,10 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                 const st = lessonStats(l.content);
                 return (
                   <Link key={l.id} href={`/lesson/${l.id}`} className="group">
-                    <div className="ring-glow flex h-full items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all group-hover:-translate-y-0.5">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600"><BookOpen className="size-5" /></span>
+                    <div className="lift flex h-full items-center gap-4 rounded-3xl border border-line bg-white p-5">
+                      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600"><BookOpen className="size-6" /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold" dir="auto">{l.title}</p>
+                        <p className="text-[17px] leading-snug font-semibold" dir="auto">{l.title}</p>
                         <p className="text-sm text-muted">{st.points} نقطة · {st.minutes} د للقراءة</p>
                       </div>
                       {ok ? (l.isFree && !full ? <Badge tone="ok">مجاني</Badge> : <ChevronLeft className="size-4 text-muted" />) : <Lock className="size-4 text-muted" />}
@@ -248,9 +250,9 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
 function ExamGroup({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="font-semibold">{title}</h2>
-      <p className="mb-3 text-sm text-muted">{text}</p>
-      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">{children}</div>
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="mb-4 text-muted">{text}</p>
+      <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">{children}</div>
     </section>
   );
 }
@@ -263,30 +265,30 @@ function ExamRow({ n, e, open, best, full }: {
   full: boolean;
 }) {
   return (
-    <Link href={open ? `/exam/${e.id}` : "/pricing"} className="group flex items-center gap-4 p-4 transition-colors hover:bg-subtle/70">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl text-sm font-bold", best != null ? "bg-ok-soft text-ok" : open ? "bg-brand-50 text-brand-600" : "bg-subtle text-muted")}>
+    <Link href={open ? `/exam/${e.id}` : "/pricing"} className="group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-subtle/70 sm:gap-4 sm:px-5">
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl font-bold sm:size-11", best != null ? "bg-ok-soft text-ok" : open ? "bg-brand-50 text-brand-600" : "bg-subtle text-muted")}>
         {best != null ? <CheckCircle2 className="size-5" /> : open ? n : <Lock className="size-4" />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-medium" dir="auto">{e.title}</p>
-        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
+        <p className="line-clamp-2 text-base leading-snug font-medium sm:text-[17px]" dir="auto">{e.title}</p>
+        <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
           <span>{perAttempt(e._count.questions, e.perAttempt)} سؤالا</span>
           <span>{e.durationMin} دقيقة</span>
           <span>{LANG_LABEL[e.lang]}</span>
         </p>
       </div>
       {best != null ? <Badge tone={scoreTone(best)} className="tabular-nums">{best}/20</Badge> : e.isFree && !full ? <Badge tone="ok">مجاني</Badge> : null}
-      <ChevronLeft className="size-4 shrink-0 text-muted transition-transform group-hover:-translate-x-0.5" />
+      <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-subtle text-muted transition-colors group-hover:bg-brand-600 group-hover:text-white sm:grid"><ChevronLeft className="size-4" /></span>
     </Link>
   );
 }
 
 function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">{icon}</span>
+    <div className="flex items-start gap-4 rounded-3xl border border-line bg-white p-5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">{icon}</span>
       <div>
-        <p className="text-xs text-muted">{label}</p>
+        <p className="text-sm text-muted">{label}</p>
         <p className="mt-0.5 font-medium">{value}</p>
       </div>
     </div>

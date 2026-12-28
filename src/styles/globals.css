@@ -8,8 +8,8 @@
   --color-surface: #ffffff;
   --color-subtle: #f4f6fa;
   --color-ink: #0f172a;
-  --color-muted: #5b6477;
-  --color-line: #e4e8f0;
+  --color-muted: #4b5567;
+  --color-line: #e6eaf1;
 
   --color-brand-50: #eef5ff;
   --color-brand-100: #dbe9ff;
@@ -32,17 +32,22 @@
 
   --radius-xl: 0.875rem;
   --radius-2xl: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 12px rgb(15 23 42 / 0.04);
+  --radius-3xl: 1.75rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.03), 0 4px 16px rgb(15 23 42 / 0.04);
+  --shadow-lift: 0 12px 32px rgb(15 23 42 / 0.08), 0 2px 6px rgb(15 23 42 / 0.04);
   --shadow-pop: 0 16px 48px rgb(37 99 235 / 0.14), 0 4px 12px rgb(15 23 42 / 0.06);
 }
 
 html {
   color-scheme: light;
+  /* Slightly larger base size: easier to read for everyone, especially on phones */
+  font-size: 100%;
   -webkit-tap-highlight-color: transparent;
 }
 body {
   background: var(--color-bg);
   color: var(--color-ink);
+  line-height: 1.65;
 }
 ::selection {
   background: var(--color-brand-100);
@@ -99,3 +104,14 @@ body {
 html {
   scroll-padding-top: 4.5rem;
 }
+
+/* Soft lift on hover for clickable cards and tiles */
+.lift { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s, border-color 0.2s; }
+.lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: var(--color-brand-200); }
+.lift:active { transform: translateY(0) scale(0.99); }
+
+/* Count-up feel for progress rings and bars */
+@keyframes grow { from { stroke-dashoffset: var(--ring-c); } }
+.ring-anim { animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes bar { from { width: 0; } }
+.bar-anim { animation: bar 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

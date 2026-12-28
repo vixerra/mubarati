@@ -7,7 +7,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl font-medium transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none";
 const variants: Record<Variant, string> = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
   secondary: "bg-subtle text-ink hover:bg-line",
@@ -16,9 +16,9 @@ const variants: Record<Variant, string> = {
   danger: "bg-bad text-white hover:opacity-90",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-[15px]",
-  lg: "h-12 px-6 text-base",
+  sm: "h-10 px-3.5 text-sm",
+  md: "h-12 px-5 text-[15px]",
+  lg: "h-14 px-7 text-base font-semibold",
 };
 
 export const buttonClass = (v: Variant = "primary", s: Size = "md", extra?: string) => cn(base, variants[v], sizes[s], extra);
@@ -32,7 +32,7 @@ export function ButtonLink({ variant, size, className, ...p }: ComponentProps<ty
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]", className)} {...p} />;
+  return <div className={cn("rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]", className)} {...p} />;
 }
 
 type Tone = "neutral" | "brand" | "ok" | "bad" | "warn";
@@ -90,7 +90,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 export function Progress({ value, tone = "brand", className }: { value: number; tone?: "brand" | "ok"; className?: string }) {
   return (
     <div className={cn("h-2 overflow-hidden rounded-full bg-subtle", className)}>
-      <div className={cn("h-full rounded-full transition-[width]", tone === "ok" ? "bg-ok" : "bg-brand-600")} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <div className={cn("bar-anim h-full rounded-full transition-[width]", tone === "ok" ? "bg-ok" : "bg-brand-600")} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }
