@@ -57,29 +57,49 @@ export async function telegramStatus() {
   return { configured: !!token(), linked: l ? l.name || String(l.chatId) : null };
 }
 
-/** Links the chat that last sent /start to the bot, then points the bot's webhook at the site. */
+const PENDING = "telegram-pending";
+const PENDING_TTL = 30 * 60_000;
+const chatName = (c: { id: number; first_name?: string; username?: string }) =>
+  [c.first_name, c.username && `@${c.username}`].filter(Boolean).join(" ") || String(c.id);
+
+/**
+ * Links the chat that last sent /start to the bot (in the last 30 minutes). Once the webhook is
+ * on, /start reaches the site, which keeps it in Setting "telegram-pending"; before that, it is
+ * read with getUpdates.
+ */
 export async function linkTelegram(): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
   if (!token()) return { ok: false, error: "أضف TELEGRAM_BOT_TOKEN في متغيرات Vercel ثم أعد النشر" };
   const me = await tg<{ username: string }>("getMe", {});
   if (!me.ok) return { ok: false, error: "رمز البوت غير صحيح" };
-  await tg("deleteWebhook", {}); // getUpdates only works without a webhook
-  const up = await tg<{ message?: { text?: string; date: number; chat: { id: number; type: string; first_name?: string; username?: string } } }[]>("getUpdates", { allowed_updates: ["message"] });
-  const start = (up.result ?? []).map((u) => u.message).filter((m) => m?.chat.type === "private" && m.text?.startsWith("/start")).pop();
-  if (!start) {
-    await setWebhook();
-    return { ok: false, error: `افتح t.me/${me.result!.username} على تيليغرام، أرسل /start، ثم اضغط «ربط» مرة أخرى` };
+
+  let start: Linked | null = null;
+  const row = await db.setting.findUnique({ where: { key: PENDING } });
+  if (row) {
+    const v = JSON.parse(row.value) as Linked & { at: number };
+    if (Date.now() - v.at < PENDING_TTL) start = { chatId: v.chatId, name: v.name };
   }
-  const name = [start.chat.first_name, start.chat.username && `@${start.chat.username}`].filter(Boolean).join(" ");
-  const value = JSON.stringify({ chatId: start.chat.id, name } satisfies Linked);
-  await db.setting.upsert({ where: { key: KEY }, create: { key: KEY, value }, update: { value } });
+  if (!start) {
+    const info = await tg<{ url: string }>("getWebhookInfo", {});
+    if (!info.result?.url) {
+      const up = await tg<{ message?: { text?: string; chat: { id: number; type: string; first_name?: string; username?: string } } }[]>("getUpdates", { allowed_updates: ["message"] });
+      const m = (up.result ?? []).map((u) => u.message).filter((x) => x?.chat.type === "private" && x.text?.startsWith("/start")).pop();
+      if (m) start = { chatId: m.chat.id, name: chatName(m.chat) };
+    }
+  }
+
   const hook = await setWebhook();
   if (!hook.ok) return { ok: false, error: `تعذر ربط البوت بالموقع: ${hook.description ?? ""}` };
-  await tg("sendMessage", { chat_id: start.chat.id, text: "✅ تم ربط مباراتي بهذا الحساب.\nستصلك هنا كل طلبات الاشتراك مع وصل التحويل وأزرار القبول والرفض." });
-  return { ok: true, name };
+  if (!start) return { ok: false, error: `افتح t.me/${me.result!.username} على تيليغرام، أرسل /start، ثم اضغط «ربط» مرة أخرى` };
+
+  const value = JSON.stringify(start satisfies Linked);
+  await db.setting.upsert({ where: { key: KEY }, create: { key: KEY, value }, update: { value } });
+  await db.setting.deleteMany({ where: { key: PENDING } });
+  await tg("sendMessage", { chat_id: start.chatId, text: "✅ تم ربط مباراتي بهذا الحساب.\nستصلك هنا كل طلبات الاشتراك مع وصل التحويل وأزرار القبول والرفض." });
+  return { ok: true, name: start.name };
 }
 
 const setWebhook = () =>
-  tg("setWebhook", { url: `${SITE_URL}/api/telegram`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
+  tg("setWebhook", { url: `${SITE_URL}/api/telegram`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"] });
 
 /** Sends a new transfer request to the admin, with the receipt and the review buttons. */
 export async function notifyPayment(id: string) {
@@ -116,17 +136,25 @@ export async function notifyPayment(id: string) {
 }
 
 type Callback = { id: string; from: { id: number }; data?: string; message?: { message_id: number; chat: { id: number }; caption?: string; text?: string } };
-type Update = { message?: { chat: { id: number; type: string }; text?: string }; callback_query?: Callback };
+type Update = { message?: { chat: { id: number; type: string; first_name?: string; username?: string }; text?: string }; callback_query?: Callback };
 
 /** Handles a webhook update: the review buttons (admin only) and /start. */
 export async function handleUpdate(u: Update) {
   const chatId = await adminChatId();
 
   if (u.message?.text?.startsWith("/start")) {
-    const mine = u.message.chat.id === chatId;
+    const c = u.message.chat;
+    const mine = c.id === chatId;
+    if (!mine && c.type === "private") {
+      // Candidate for linking: the admin confirms it with «ربط» in /admin/payments
+      const value = JSON.stringify({ chatId: c.id, name: chatName(c), at: Date.now() });
+      await db.setting.upsert({ where: { key: PENDING }, create: { key: PENDING, value }, update: { value } });
+    }
     await tg("sendMessage", {
-      chat_id: u.message.chat.id,
-      text: mine ? "✅ هذا الحساب مربوط بمباراتي. ستصلك هنا طلبات الاشتراك." : "مرحبا! هذا بوت إداري خاص بمنصة مباراتي.",
+      chat_id: c.id,
+      text: mine
+        ? "✅ هذا الحساب مربوط بمباراتي. ستصلك هنا طلبات الاشتراك."
+        : "مرحبا! هذا بوت إداري خاص بمنصة مباراتي.\nإن كنت المسؤول: اضغط الآن «ربط» في لوحة الإدارة ← الأداءات (خلال 30 دقيقة).",
     });
     return;
   }
