@@ -8,6 +8,7 @@ import { PrismaClient } from "../generated/prisma";
 import { GRADES, MINISTRIES, type ExamDef, type LessonDef } from "./content";
 import { GRADE_PAY, ministryBenefits } from "./pay";
 import { EXTRA_LESSONS } from "./lessons";
+import { EXTRA_CONTENT } from "./extra-content";
 
 const db = new PrismaClient();
 
@@ -108,6 +109,25 @@ async function main() {
       added++;
     }
   }
+  // Extra courses and question banks for existing specialties (IT, management, finance)
+  let extraExams = 0, extraLessons = 0;
+  for (const [slug, pack] of Object.entries(EXTRA_CONTENT)) {
+    const cat = await db.category.findUnique({ where: { slug }, include: { exams: { select: { title: true, order: true } }, lessons: { select: { title: true, order: true } } } });
+    if (!cat) { console.warn(`Extra content: unknown specialty ${slug}`); continue; }
+    let eo = Math.max(-1, ...cat.exams.map((x) => x.order)) + 1;
+    for (const e of pack.exams) {
+      if (cat.exams.some((x) => x.title === e.title)) continue;
+      await db.exam.create({ data: { title: e.title, lang: e.lang, durationMin: e.durationMin, isCommon: e.common ?? false, order: eo++, categoryId: cat.id, questions: qCreate(e) } });
+      extraExams++;
+    }
+    let lo = Math.max(-1, ...cat.lessons.map((x) => x.order)) + 1;
+    for (const l of pack.lessons) {
+      if (cat.lessons.some((x) => x.title === l.title)) continue;
+      await db.lesson.create({ data: { title: l.title, lang: l.lang, content: l.content, order: lo++, categoryId: cat.id } });
+      extraLessons++;
+    }
+  }
+  console.log(`Extra content: exams +${extraExams}, lessons +${extraLessons}`);
   const banks = await extendBanks(db);
   console.log(`Question banks: +${banks.added} questions`);
   await addDiagrams(db);
