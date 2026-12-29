@@ -25,6 +25,7 @@ import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing,
 import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info, realFinT3Reseaux } from "./exams-real-2026";
 import { amazighExam, eduDidactique, eduSciences, eduSysteme, lessonEduDidactique, lessonEduMethode, lessonEduOrg, lessonEduReforme, lessonEduSciences, primArabe, primFrancais, primMaths, primSciences, secAnglais, secArabe, secEPS, secFrancais, secHistGeo, secInfo, secIslamique, secMaths, secPC, secPhilo, secSVT } from "./exams-education";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
+import { codeFamille, contentieuxAdmin, droitCommercial, droitFoncier, droitObligations, droitPenal, financesPubliques, fonctionPublique, lessonCommercial, lessonContentieux, lessonDelais, lessonFamille, lessonFinances, lessonFoncier, lessonFonctionPublique, lessonLibertes, lessonMethodeJuridique, lessonObligations, lessonPenal, lessonProcCivile, lessonProcPenale, libertesPubliques, procedureCivile, procedurePenale } from "./exams-droit";
 
 export type FiliereDef = {
   slug: string;
@@ -266,7 +267,7 @@ export const MINISTRIES: MinistryDef[] = [
     description: "مباريات المتصرفين والمهندسين والتقنيين بالإدارة المركزية والمصالح الترابية.",
     posts: "متصرف من الدرجة الثانية، مهندس دولة، تقني",
     filieres: [
-      S("int-adm2-droit", "adm2", "القانون العام والعلوم الإدارية", "scale", "التنظيم الترابي، القانون الدستوري، القانون الإداري.", ["qanun-2", "qanun-0", "qanun-1"], ["qanun-2", "qanun-0", "qanun-1"]),
+      S("int-adm2-droit", "adm2", "القانون العام والعلوم الإدارية", "scale", "التنظيم الترابي، القانون الدستوري، القانون الإداري.", ["qanun-2", "qanun-0", "qanun-1", contentieuxAdmin, fonctionPublique, financesPubliques, libertesPubliques], ["qanun-2", "qanun-0", "qanun-1", lessonContentieux, lessonFonctionPublique, lessonFinances, lessonLibertes, lessonMethodeJuridique]),
       S("int-tech3-bat", "tech3", "البناء والهندسة المدنية", "cog", "الميترية، قراءة التصاميم، الورش، الخرسانة.", [tsBatiment, genieCivil], [lessonGC]),
       S("int-tech3-res", "tech3", "الشبكات والأنظمة المعلوماتية", "code", "OSI، TCP/IP، العتاد، الشبكات المحلية.", [tsReseaux, "info-2", tsInfoMerise], ["info-2"]),
       S("int-tech2-gc", "tech2", "الهندسة المدنية", "cog", "الخرسانة المسلحة، الطبوغرافيا، مقاومة المواد.", [genieCivil, "ing-1", tsBatiment], [lessonGC, "ing-1"]),
@@ -285,9 +286,9 @@ export const MINISTRIES: MinistryDef[] = [
     description: "مباريات هيئة كتابة الضبط: المنتدبون القضائيون والمحررون القضائيون.",
     posts: "منتدب قضائي، محرر قضائي",
     filieres: [
-      S("jus-greffe-droit", "greffe", "القانون", "scale", "التنظيم القضائي، المساطر، القانون الدستوري والإداري.", [orgJudiciaire, "qanun-0", "qanun-1"], [lessonJustice, "qanun-0", "qanun-1"]),
+      S("jus-greffe-droit", "greffe", "القانون", "scale", "التنظيم القضائي، المساطر، القانون الدستوري والإداري.", [orgJudiciaire, "qanun-0", "qanun-1", procedureCivile, procedurePenale, droitObligations, codeFamille, droitPenal, fonctionPublique], [lessonJustice, "qanun-0", "qanun-1", lessonProcCivile, lessonProcPenale, lessonObligations, lessonFamille, lessonPenal, lessonDelais]),
       S("jus-greffe-info", "greffe", "المعلوميات والشبكات", "code", "الأنظمة والشبكات، قواعد المعطيات، الأمن.", [tsReseaux, "info-2", "info-1"], ["info-2", "info-1"]),
-      S("jus-attache", "attache", "الملحقون القضائيون (القضاء العادي)", "scale", "منظومة العدالة، التنظيم القضائي، القانون المدني والجنائي ومدونة الأسرة والقانون التجاري.", [justiceQCM, orgJudiciaire, "qanun-0", "qanun-1"], [lessonJustice, "qanun-0", "qanun-1"], "المجلس الأعلى للسلطة القضائية · مباراة 29 يناير 2027 · 300 منصب · اختبار انتقائي QCM (ساعتان) ثم 4 اختبارات كتابية"),
+      S("jus-attache", "attache", "الملحقون القضائيون (القضاء العادي)", "scale", "منظومة العدالة، التنظيم القضائي، القانون المدني والجنائي ومدونة الأسرة والقانون التجاري.", [justiceQCM, orgJudiciaire, "qanun-0", "qanun-1", droitObligations, droitPenal, procedurePenale, procedureCivile, codeFamille, droitCommercial, droitFoncier], [lessonJustice, "qanun-0", "qanun-1", lessonObligations, lessonPenal, lessonProcPenale, lessonProcCivile, lessonFamille, lessonCommercial, lessonFoncier, lessonMethodeJuridique, lessonDelais], "المجلس الأعلى للسلطة القضائية · مباراة 29 يناير 2027 · 300 منصب · اختبار انتقائي QCM (ساعتان) ثم 4 اختبارات كتابية"),
       S("jus-tech3-info", "tech3", "المعلوميات", "code", "تقنيو الإعلاميات بالمحاكم: Merise، SQL، الشبكات.", [tsInfoMerise, tsReseaux], ["info-1", "info-2"]),
     ],
   },
@@ -303,9 +304,9 @@ export const MINISTRIES: MinistryDef[] = [
       S("ind-ing-indus", "ing", "الهندسة الصناعية واللوجستيك", "cog", "Lean، الجودة، تدبير المخزون، سلاسل الإمداد.", [ingIndusLog, adm2Audit, indMissions], [lessonIndMinistere], IND(9)),
       S("ind-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil, "ing-1", indMissions], [lessonGC, "ing-1", lessonIndMinistere], IND(1)),
       S("ind-adm2-audit", "adm2", "التدقيق ومراقبة التسيير والتدبير المالي", "chart", "المراقبة الداخلية، عتبة المردودية، الانحرافات، التحليل المالي.", [adm2Audit, finComptaGenerale, finFiscalite, indMissions], [lessonAudit, lessonFinCompta, lessonIndMinistere], IND(6)),
-      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions], [lessonDroitAffaires, lessonIndMinistere], IND(4)),
+      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions, droitCommercial, droitObligations], [lessonDroitAffaires, lessonIndMinistere, lessonCommercial, lessonObligations], IND(4)),
       S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
-      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions], [lessonDroitAffaires, "qanun-0", lessonIndMinistere], IND(2)),
+      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions, droitObligations, droitCommercial], [lessonDroitAffaires, "qanun-0", lessonIndMinistere, lessonObligations, lessonCommercial], IND(2)),
       S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, realFinT3Reseaux, "info-2", indMissions], ["info-2", lessonIndMinistere], IND(4, true)),
       S("ind-ing-agro", "ing", "الاقتصاد الزراعي وهندسة التنمية الاقتصادية والاجتماعية", "chart", "تحليل المشاريع (VAN، TRI)، السياسات الفلاحية، التنمية البشرية، سلاسل القيمة.", [indAgroEco, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
       S("ind-adm2-metro", "adm2", "علم القياس والجودة والعلوم التحليلية", "factory", "التعيير، الارتيابات، ISO 9001 و17025، أدوات الجودة، التحاليل الكيميائية.", [indMetroQualite, adm2Audit, indMissions], [lessonIndMetro, lessonIndMinistere], IND(2)),
@@ -325,7 +326,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("hab-tech3-gestion", "tech3", "تدبير المقاولات والمالية والمحاسبة", "calc", "المحاسبة العامة، الجبايات، التحليل المالي.", [finComptaGenerale, finFiscalite, finEcoGestion], [lessonFinCompta], HAB(27, 6)),
       S("hab-tech3-info", "tech3", "الشبكات والبرمجة المعلوماتية", "code", "الشبكات، SQL، Merise، الخوارزميات وJava.", [finReseaux, finDevInfo, tsInfoMerise], ["info-1", "info-2"], HAB(27, 6)),
       S("hab-tech3-sec", "tech3", "تقنيات سكرتارية الإدارة", "briefcase", "المراسلات، الأرشيف، تنظيم المكتب.", [finSecretariat], [lessonFinSecretariat], HAB(27, 6)),
-      S("hab-adm2-droit", "adm2", "قانون العقود والأعمال والجبايات", "scale", "العقود والعقار، الشركات، النظام الجبائي.", [droitAffaires, fiscalite, finFiscalite], [lessonDroitAffaires, lessonFisc], HAB(10, 6)),
+      S("hab-adm2-droit", "adm2", "قانون العقود والأعمال والجبايات", "scale", "العقود والعقار، الشركات، النظام الجبائي.", [droitAffaires, fiscalite, finFiscalite, droitFoncier, droitObligations, droitCommercial], [lessonDroitAffaires, lessonFisc, lessonFoncier, lessonObligations, lessonCommercial], HAB(10, 6)),
       S("hab-adm2-compta", "adm2", "الهندسة المحاسبية والمالية", "chart", "التدقيق، مراقبة التسيير، المحاسبة والتحليل المالي.", [adm2Audit, finComptaGenerale], [lessonAudit, lessonFinCompta], HAB(10, 6)),
       S("hab-ing-sig", "ing", "نظم المعلومات الجغرافية والطبوغرافيا والإحصاء", "map", "SIG، الجيوماتيك، الإحصاء، الطبوغرافيا.", [ingSIGStats, finTopo], [lessonFinTopo], HAB(10, 5)),
       S("hab-ing-bat", "ing", "هندسة البنايات والقناطر والطرق", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil], [lessonGC], HAB(10, 5)),
@@ -343,7 +344,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("mae-cons-ri", "consae", "العلاقات الدولية والقانون الدولي", "globe", "الأمم المتحدة، اتفاقيات فيينا، المعاهدات، الدبلوماسية المغربية.", [maeDroitIntl, maeDiplo], [lessonMAE], MAE(25)),
       S("mae-cons-eco", "consae", "الاقتصاد الدولي والدبلوماسية الاقتصادية", "chart", "التجارة الدولية، ميزان الأداءات، الاستثمار، الاتفاقيات التجارية.", [maeEcoIntl, maeDiplo, finEcoGestion], [lessonMAE], MAE(25)),
       S("mae-sec-ri", "secae", "العلاقات الدولية والعلوم السياسية", "globe", "التنظيم الدولي، القانون الدبلوماسي والقنصلي، القضايا الدولية.", [maeDiplo, maeDroitIntl], [lessonMAE], MAE(40)),
-      S("mae-sec-droit", "secae", "القانون العام والقانون الدولي", "scale", "القانون الدستوري والإداري، القانون الدولي العام.", [maeDroitIntl, "qanun-0", "qanun-1"], [lessonMAE, "qanun-0"], MAE(40)),
+      S("mae-sec-droit", "secae", "القانون العام والقانون الدولي", "scale", "القانون الدستوري والإداري، القانون الدولي العام.", [maeDroitIntl, "qanun-0", "qanun-1", libertesPubliques, contentieuxAdmin], [lessonMAE, "qanun-0", lessonLibertes, lessonContentieux], MAE(40)),
     ],
   },
   {
@@ -363,7 +364,7 @@ export const MINISTRIES: MinistryDef[] = [
       S("sante-tech3-sec", "tech3", "كتابة الإدارة", "briefcase", "المراسلات، الأرشيف، تنظيم المكتب، والمنظومة الصحية.", [finSecretariat, santeSysteme], [lessonFinSecretariat, lessonSante], SANTE("تقني من الدرجة الثالثة")),
       S("sante-adm2-gestion", "adm2", "تدبير المؤسسات الصحية والاقتصاد الصحي", "chart", "مؤشرات المستشفى، التمويل، الجودة، مراقبة التسيير.", [santeManagement, santeSysteme, adm2Audit], [lessonSante, lessonAudit], SANTE("متصرف من الدرجة الثانية")),
       S("sante-adm2-rh", "adm2", "تدبير الموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التكوين، والمنظومة الصحية.", [adm2RH, santeSysteme], [lessonSante], SANTE("متصرف من الدرجة الثانية")),
-      S("sante-adm3", "adm3", "الاقتصاد والتدبير والقانون", "landmark", "المنظومة الصحية والحماية الاجتماعية، الاقتصاد والمالية العامة.", [santeSysteme, realChuCompta, finCultureEco, "qanun-0"], [lessonSante, lessonFisc], SANTE("متصرف من الدرجة الثالثة")),
+      S("sante-adm3", "adm3", "الاقتصاد والتدبير والقانون", "landmark", "المنظومة الصحية والحماية الاجتماعية، الاقتصاد والمالية العامة.", [santeSysteme, realChuCompta, finCultureEco, "qanun-0", fonctionPublique, financesPubliques], [lessonSante, lessonFisc, lessonFonctionPublique, lessonFinances], SANTE("متصرف من الدرجة الثالثة")),
       S("sante-ing-biomed", "ing", "الهندسة البيوطبية", "cog", "التصوير الطبي، صيانة التجهيزات، التعقيم، الوقاية من الإشعاع.", [santeBiomed, ingIndusLog], [], SANTE("مهندس دولة")),
       S("sante-ing-si", "ing", "نظم المعلومات", "code", "هندسة البرمجيات، الأمن السيبراني، قواعد المعطيات.", [ingSI, ingCyberIA, finDevInfo], [lessonCyber, lessonWeb], SANTE("مهندس دولة")),
     ],

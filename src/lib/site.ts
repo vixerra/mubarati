@@ -65,5 +65,6 @@ export function lessonPreview(content: string, points = 5) {
     out.push(l);
     if (!l.startsWith("#") && ++n >= points) break;
   }
-  return out.join("\n");
+  // A heading whose section only held a diagram would show as an empty card: drop it
+  return out.filter((l, i) => !l.startsWith("#") || (out[i + 1] !== undefined && !out[i + 1]!.startsWith("#"))).join("\n");
 }
