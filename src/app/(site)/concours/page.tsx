@@ -5,6 +5,7 @@ import { abs, SITE_URL } from "~/lib/site";
 import { getAnnouncements } from "~/server/announcements";
 import { auth } from "~/server/auth";
 import { getConcours } from "~/server/concours";
+import { daysLeft } from "~/lib/concours";
 import { db } from "~/server/db";
 
 import { AnnouncementList } from "./announcements";
@@ -23,6 +24,7 @@ export default async function ConcoursPage() {
   const initial = me ? { level: me.eligLevel ?? "", field: me.eligField ?? "", birthYear: me.birthYear } : null;
   const open = items.filter((c) => c.status === "open").length;
   const upcoming = items.filter((c) => c.status === "upcoming").length;
+  const closing = items.filter((c) => c.status === "open" && c.deadline && daysLeft(c.deadline) <= 7).length;
 
   const ld = [
     breadcrumb([["مباراتي", SITE_URL], ["المباريات", abs("/concours")]]),
@@ -38,22 +40,18 @@ export default async function ConcoursPage() {
     <>
       <JsonLd data={ld} />
       <section className="border-b border-line bg-subtle">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">المباريات المفتوحة والقادمة</h1>
-          <p className="mt-2 max-w-2xl text-muted">
-            آخر أجل للترشيح، تاريخ الامتحان، الشروط والوثائق، ثم التحضير مباشرة بامتحانات مصححة. اعرف في ثوان المباريات التي تناسب شهادتك.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-6 text-sm">
-            <p><span className="text-2xl font-bold text-ink">{open}</span> <span className="text-muted">مفتوحة للترشيح</span></p>
-            <p><span className="text-2xl font-bold text-ink">{upcoming}</span> <span className="text-muted">امتحانات قادمة</span></p>
-            {announcements.length > 0 && (
-              <a href="#all" className="hover:underline"><span className="text-2xl font-bold text-ink">{announcements.length}</span> <span className="text-muted">إعلانا مفتوحا على بوابة التشغيل العمومي</span></a>
-            )}
+        <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">المباريات</h1>
+          <p className="mt-2 max-w-2xl text-muted">كل مباريات الوظيفة العمومية في مكان واحد: متى ينتهي الترشيح، متى الامتحان، ومن يمكنه الترشح.</p>
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:max-w-lg">
+            <Stat value={open} label="مفتوحة للترشيح" tone="ok" />
+            <Stat value={closing} label="تنتهي هذا الأسبوع" tone="warn" />
+            <Stat value={upcoming} label="امتحانات قادمة" tone="brand" />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
         <ConcoursFinder items={items} initial={initial} signedIn={!!uid} />
         {announcements.length > 0 && <AnnouncementList items={announcements} />}
         <p className="mt-10 text-xs leading-relaxed text-muted">
@@ -61,5 +59,15 @@ export default async function ConcoursPage() {
         </p>
       </div>
     </>
+  );
+}
+
+function Stat({ value, label, tone }: { value: number; label: string; tone: "ok" | "warn" | "brand" }) {
+  const c = { ok: "text-ok", warn: "text-warn", brand: "text-brand-600" }[tone];
+  return (
+    <div className="rounded-xl border border-line bg-white px-3 py-2.5">
+      <p className={`text-2xl font-bold tabular-nums ${c}`}>{value}</p>
+      <p className="text-xs text-muted">{label}</p>
+    </div>
   );
 }

@@ -8,7 +8,7 @@ import { DocChecklist, EligibilityCheck, FollowButton, WhatsAppShare } from "~/c
 import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
 import { TrackIcon } from "~/lib/icons";
-import { fieldLabel, fmtDate, levelLabel, lines, shareText, splitKeys } from "~/lib/concours";
+import { fieldLabel, fmtDate, levelLabel, lines, shareText, splitKeys, splitTitle } from "~/lib/concours";
 import { abs, clip, SITE_URL } from "~/lib/site";
 import { auth } from "~/server/auth";
 import { getConcoursBySlug } from "~/server/concours";
@@ -49,6 +49,7 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
   const tests = lines(c.tests);
   const docs = lines(c.documents);
   const levels = splitKeys(c.levels);
+  const title = splitTitle(c.title);
   const fields = splitKeys(c.fields);
 
   const ld: Record<string, unknown>[] = [
@@ -75,7 +76,7 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
     <>
       <JsonLd data={ld} />
       <section className="border-b border-line bg-subtle">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
           <nav className="flex items-center gap-1 text-sm text-muted">
             <Link href="/concours" className="hover:text-ink">المباريات</Link>
             <ChevronLeft className="size-4" />
@@ -84,9 +85,9 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
           <div className="mt-4 flex items-start gap-4">
             <MinistryMark logo={c.ministry.logo} icon={c.ministry.icon} name={c.ministry.name} size="lg" />
             <div className="min-w-0">
-              <p className="text-muted">{c.organizer || c.ministry.name}</p>
-              <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{c.title}</h1>
-              <div className="mt-3"><StatusLine c={c} /></div>
+              <p className="text-sm text-muted">{c.organizer || c.ministry.name}</p>
+              <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">مباراة {title.name}</h1>
+              <div className="mt-3 flex flex-wrap gap-2"><StatusLine c={c} />{title.scale && <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-muted ring-1 ring-line">{title.scale}</span>}</div>
             </div>
           </div>
 
@@ -114,16 +115,42 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:py-10">
-        {c.status !== "past" && <EligibilityCheck concours={c} initial={initial} signedIn={!!uid} />}
+      <div className="mx-auto max-w-3xl space-y-10 px-4 py-8 sm:py-10">
+        {/* 1. Can I apply? */}
+        <Step n={1} title="هل يمكنني الترشح؟" icon={<GraduationCap className="size-5" />}>
+          <dl className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+            {(c.diplomas || levels.length > 0) && <Cond label="الشهادة" value={c.diplomas || levels.map(levelLabel).join(" أو ")} />}
+            {fields.length > 0 && <Cond label="مجالات التكوين" value={fields.map(fieldLabel).join("، ")} />}
+            <Cond label="السن" value={c.maxAge ? `من 18 إلى ${c.maxAge} سنة` : "حسب الإعلان الرسمي"} />
+          </dl>
+          {c.status !== "past" && <div className="mt-4"><EligibilityCheck concours={c} initial={initial} signedIn={!!uid} /></div>}
+        </Step>
 
-        {!!c.specialties.length && (
-          <section id="prepare" className="scroll-mt-24">
-            <h2 className="text-xl font-bold">حضّر لهذه المباراة</h2>
-            <p className="mt-1 text-sm text-muted">اختر تخصصك: امتحانات على نمط المباراة بتصحيح فوري، ودروس ملخصة.</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {/* 2. The exam */}
+        {tests.length > 0 && (
+          <Step n={2} title="كيف يجري الامتحان؟" icon={<ListChecks className="size-5" />}>
+            <ol className="space-y-2">
+              {tests.map((t, i) => (
+                <li key={i} className="flex gap-3 rounded-xl border border-line bg-white p-4 text-[15px]">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-600">{i + 1}</span>
+                  <span className="leading-relaxed">{t}</span>
+                </li>
+              ))}
+            </ol>
+          </Step>
+        )}
+
+        {/* 3. Application file */}
+        <Step n={tests.length ? 3 : 2} title="ملف الترشيح" icon={<FileText className="size-5" />} text={docs.length ? "الوثائق المطلوبة في الإعلان. علّم ما جهزته." : "الوثائق المعتادة. تحقق من القائمة الدقيقة في الإعلان."}>
+          <DocChecklist slug={c.slug} items={docs.length ? docs : DEFAULT_DOCS} />
+        </Step>
+
+        {/* 4. Prepare */}
+        {c.specialties.length > 0 && (
+          <Step n={tests.length ? 4 : 3} title="حضّر للمباراة" icon={<ArrowLeft className="size-5" />} text="امتحانات على نمط المباراة بتصحيح فوري، ودروس ملخصة." id="prepare">
+            <div className="grid gap-3 sm:grid-cols-2">
               {c.specialties.map((s) => (
-                <Link key={s.id} href={`/tracks/${s.slug}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-shadow hover:shadow-[var(--shadow-pop)]">
+                <Link key={s.id} href={`/tracks/${s.slug}`} className="lift group flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><TrackIcon name={s.icon} className="size-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block leading-snug font-semibold">{s.name}</span>
@@ -133,56 +160,12 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
                 </Link>
               ))}
             </div>
-          </section>
+          </Step>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold"><GraduationCap className="size-5 text-brand-600" />شروط الترشيح</h2>
-            <ul className="mt-4 grid gap-3 text-[15px]">
-              {(c.diplomas || levels.length) && (
-                <li className="rounded-xl border border-line bg-white p-4">
-                  <p className="text-sm text-muted">الشهادة</p>
-                  <p className="mt-1 leading-relaxed">{c.diplomas || levels.map(levelLabel).join(" أو ")}</p>
-                </li>
-              )}
-              {!!fields.length && (
-                <li className="rounded-xl border border-line bg-white p-4">
-                  <p className="text-sm text-muted">مجالات التكوين</p>
-                  <p className="mt-1">{fields.map(fieldLabel).join("، ")}</p>
-                </li>
-              )}
-              <li className="rounded-xl border border-line bg-white p-4">
-                <p className="text-sm text-muted">السن</p>
-                <p className="mt-1">{c.maxAge ? `18 سنة على الأقل و${c.maxAge} سنة على الأكثر` : "حسب الإعلان الرسمي"}</p>
-              </li>
-            </ul>
-          </section>
-
-          {!!tests.length && (
-            <section>
-              <h2 className="flex items-center gap-2 text-xl font-bold"><ListChecks className="size-5 text-brand-600" />الاختبارات</h2>
-              <ol className="mt-4 grid gap-3">
-                {tests.map((t, i) => (
-                  <li key={i} className="flex gap-3 rounded-xl border border-line bg-white p-4 text-[15px]">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-600">{i + 1}</span>
-                    <span className="leading-relaxed">{t}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-        </div>
-
-        <section>
-          <h2 className="flex items-center gap-2 text-xl font-bold"><FileText className="size-5 text-brand-600" />ملف الترشيح</h2>
-          <p className="mt-1 text-sm text-muted">{docs.length ? "الوثائق المطلوبة في الإعلان. علّم ما جهزته، ونحفظه لك في هذا المتصفح." : "الوثائق المعتادة في مباريات الوظيفة العمومية. تحقق من القائمة الدقيقة في الإعلان."}</p>
-          <div className="mt-4"><DocChecklist slug={c.slug} items={docs.length ? docs : DEFAULT_DOCS} /></div>
-        </section>
-
         {c.notes && (
-          <section className="rounded-2xl border border-line bg-subtle p-5 text-[15px] leading-relaxed">
-            {lines(c.notes).map((n, i) => <p key={i}>{n}</p>)}
+          <section className="rounded-2xl bg-subtle p-4 text-sm leading-relaxed text-muted">
+            {lines(c.notes).map((x, i) => <p key={i}>{x}</p>)}
           </section>
         )}
 
@@ -191,6 +174,30 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
         </p>
       </div>
     </>
+  );
+}
+
+function Step({ n, title, icon, text, id, children }: { n: number; title: string; icon: ReactNode; text?: string; id?: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-24">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">{n}</span>
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl">{title}<span className="text-brand-600 [&>svg]:size-4">{icon}</span></h2>
+          {text && <p className="text-sm text-muted">{text}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Cond({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid gap-1 p-4 sm:grid-cols-[140px_1fr] sm:gap-4">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="leading-relaxed">{value}</dd>
+    </div>
   );
 }
 

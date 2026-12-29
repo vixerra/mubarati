@@ -149,3 +149,20 @@ export function guessLevels(grade: string): LevelKey[] {
   if (/تقني من الدرجة الثالثة/.test(g)) return ["bac2"];
   return [];
 }
+
+/** "مباراة لتوظيف مهندس دولة من الدرجة الأولى - سلم 11" → { name: "مهندس دولة من الدرجة الأولى", scale: "سلم 11" } */
+export function splitTitle(title: string) {
+  const scale = /سلم\s*(\d+)/.exec(title)?.[0] ?? "";
+  const name = title
+    .replace(/^مباراة\s+(?:لتوظيف|لولوج|توظيف)?\s*/, "")
+    .replace(/\s*[-–—(]?\s*سلم\s*\d+\s*\)?\s*$/, "")
+    .replace(/\s*[-–—]\s*$/, "")
+    .trim();
+  return { name: name || title, scale };
+}
+
+/** Day and short month of a date, for date tiles. */
+export function dayMonth(d: Date | string) {
+  const t = new Date(new Date(d).getTime() + 3_600_000);
+  return { day: t.getUTCDate(), month: MONTHS[t.getUTCMonth()]!, year: t.getUTCFullYear(), key: `${t.getUTCFullYear()}-${t.getUTCMonth()}` };
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarDays, Clock, ExternalLink, Search, Users } from "lucide-react";
+import { Building2, CalendarDays, ChevronDown, Clock, ExternalLink, Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { daysLeft, fmtDate } from "~/lib/concours";
@@ -26,13 +26,18 @@ export function AnnouncementList({ items }: { items: AnnouncementItem[] }) {
   }, [items, q]);
 
   return (
-    <section id="all" className="mt-14 scroll-mt-24">
+    <details id="all" className="group mt-12 scroll-mt-24 rounded-2xl border border-line bg-white">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-subtle text-muted"><Building2 className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold">إعلانات أخرى على بوابة التشغيل العمومي · {items.length}</span>
+          <span className="block text-sm text-muted">إعلانات لم نُعدّ لها صفحة بعد، مع رابط الإعلان الرسمي.</span>
+        </span>
+        <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold sm:text-2xl">كل الإعلانات المفتوحة</h2>
-          <p className="mt-1 text-sm text-muted">{items.length} إعلانا من بوابة التشغيل العمومي، تُحدَّث يوميا. ابحث بالدرجة أو التخصص أو المدينة.</p>
-        </div>
-        <label className="relative w-full sm:w-80">
+        <label className="relative w-full">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
@@ -46,7 +51,7 @@ export function AnnouncementList({ items }: { items: AnnouncementItem[] }) {
       </div>
 
       {rows.length ? (
-        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line">
           {rows.slice(0, shown).map((a) => <Row key={a.id} a={a} />)}
         </ul>
       ) : (
@@ -60,7 +65,8 @@ export function AnnouncementList({ items }: { items: AnnouncementItem[] }) {
           </button>
         </div>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
 
