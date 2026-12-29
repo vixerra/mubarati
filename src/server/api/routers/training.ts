@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { activeSubscription, canAccess, isAdmin, parseOptions } from "~/server/access";
+import { canAccess, isAdmin, parseOptions, premiumFor } from "~/server/access";
 import { AI_DAILY_LIMIT, aiGradingEnabled, gradeWritten, type RubricLine } from "~/server/ai-grade";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
@@ -60,7 +60,7 @@ export const trainingRouter = createTRPCRouter({
       const uid = ctx.session.user.id;
       const cat = await ctx.db.category.findFirst({ where: { id: input.categoryId, published: true }, select: { id: true } });
       if (!cat) throw new TRPCError({ code: "NOT_FOUND" });
-      if (input.kind === "mock" && !(await activeSubscription(uid)) && !(await isAdmin(uid))) {
+      if (input.kind === "mock" && !(await premiumFor(uid, cat.id))) {
         const used = await ctx.db.mockAttempt.count({ where: { userId: uid, kind: "mock" } });
         if (used >= FREE_MOCKS) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
       }
@@ -161,7 +161,7 @@ export const trainingRouter = createTRPCRouter({
     if (!s || !s.specialties.length) throw new TRPCError({ code: "NOT_FOUND" });
     const status = sessionStatus(s);
     if (status !== "live") throw new TRPCError({ code: "BAD_REQUEST", message: status === "upcoming" ? "لم تبدأ المباراة بعد" : "انتهت المباراة" });
-    if (!(await canAccess(uid, s.isFree))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
+    if (!(await canAccess(uid, s.isFree, input.categoryId))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
 
     const existing = await ctx.db.mockAttempt.findUnique({ where: { sessionId_userId: { sessionId: s.id, userId: uid } } });
     if (existing) return { id: existing.id };
@@ -182,7 +182,7 @@ export const trainingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const t = await ctx.db.writtenTask.findFirst({ where: { id: input.taskId, published: true } });
       if (!t) throw new TRPCError({ code: "NOT_FOUND" });
-      if (!(await canAccess(ctx.session.user.id, t.isFree))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
+      if (!(await canAccess(ctx.session.user.id, t.isFree, t.categoryId))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
       const a = await ctx.db.writtenAttempt.create({ data: { userId: ctx.session.user.id, taskId: t.id, text: input.text, durationSec: input.durationSec } });
       await markStudy(ctx.db, ctx.session.user.id).catch(() => undefined);
       return { id: a.id };
@@ -192,7 +192,7 @@ export const trainingRouter = createTRPCRouter({
     const a = await ctx.db.writtenAttempt.findFirst({ where: { id: input.id, userId: ctx.session.user.id }, include: { task: true } });
     if (!a) throw new TRPCError({ code: "NOT_FOUND" });
     const uid = ctx.session.user.id;
-    const premium = !!(await activeSubscription(uid)) || (await isAdmin(uid));
+    const premium = await premiumFor(uid, a.task.categoryId);
     const usedToday = await ctx.db.writtenAttempt.count({ where: { userId: uid, aiScore: { not: null }, createdAt: { gte: new Date(`${dayKey()}T00:00:00+01:00`) } } });
     return {
       id: a.id, text: a.text, durationSec: a.durationSec, createdAt: a.createdAt,
@@ -217,9 +217,9 @@ export const trainingRouter = createTRPCRouter({
   writtenAiCorrect: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
     const uid = ctx.session.user.id;
     if (!aiGradingEnabled()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "التصحيح الآلي غير مفعل" });
-    if (!(await activeSubscription(uid)) && !(await isAdmin(uid))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
     const a = await ctx.db.writtenAttempt.findFirst({ where: { id: input.id, userId: uid }, include: { task: true } });
     if (!a) throw new TRPCError({ code: "NOT_FOUND" });
+    if (!(await premiumFor(uid, a.task.categoryId))) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
     if (a.aiFeedback) return { total: a.aiScore };
     const usedToday = await ctx.db.writtenAttempt.count({ where: { userId: uid, aiScore: { not: null }, createdAt: { gte: new Date(`${dayKey()}T00:00:00+01:00`) } } });
     if (usedToday >= AI_DAILY_LIMIT && !(await isAdmin(uid))) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: `بلغت حد ${AI_DAILY_LIMIT} تصحيحات آلية اليوم` });

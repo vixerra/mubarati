@@ -10,7 +10,7 @@ import { MinistryMark } from "~/components/ministry-mark";
 import { ButtonLink } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
-import { activeSubscription, isAdmin } from "~/server/access";
+import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { duration, getCourses, nextLesson } from "~/server/courses";
 import { db } from "~/server/db";
@@ -29,7 +29,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const uid = session?.user?.id;
   const [[c], sub, admin] = await Promise.all([getCourses(uid, { slug }), activeSubscription(uid), isAdmin(uid)]);
   if (!c) notFound();
-  const full = !!sub || admin;
+  const full = !!sub || admin || (await activePasses(uid)).some((p) => p.categorySlugs.includes(slug));
 
   const [exams, contents] = await Promise.all([
     db.exam.findMany({ where: { category: { slug }, published: true }, orderBy: { order: "asc" }, take: 3, select: { id: true, title: true, _count: { select: { questions: true } } } }),

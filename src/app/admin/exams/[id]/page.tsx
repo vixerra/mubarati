@@ -99,7 +99,8 @@ function Editor() {
       durationMin: Number(meta.durationMin),
       perAttempt: Number(meta.perAttempt) || 0,
       order: Number(meta.order),
-      questions: qs.map(({ text, options, answer, explanation }) => ({ text, options, answer, explanation })),
+      // Existing questions keep their id (and so their reports, statistics and review history)
+      questions: qs.map(({ key, text, options, answer, explanation }) => ({ id: key, text, options, answer, explanation })),
     });
   };
 

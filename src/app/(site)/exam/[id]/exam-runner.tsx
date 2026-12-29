@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Modal } from "~/components/modal";
+import { ReportQuestion } from "~/components/report-question";
 import { ShareScore } from "~/components/share-score";
 import { UpsellDialog, type UpsellPlan } from "~/components/subscribe-dialog";
 import { Badge, Button, ButtonLink, Card, Progress } from "~/components/ui";
@@ -280,6 +281,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
                 </div>
                 {r?.choice == null && <p className="mt-2 text-sm text-warn">{t("لم تجب عن هذا السؤال", "Sans réponse")}</p>}
                 {r?.explanation && <Explanation fr={fr} text={r.explanation} />}
+                <ReportQuestion questionId={qq.id} fr={fr} />
               </Card>
             );
           })}
@@ -342,6 +344,7 @@ export function ExamRunner({ exam, best, attempts, upsell }: { exam: Exam; best:
             })}
           </div>
           {c && <Explanation fr={fr} text={c.explanation} correct={c.correct} />}
+          {c && <ReportQuestion key={q.id} questionId={q.id} fr={fr} />}
         </Card>
       </div>
 

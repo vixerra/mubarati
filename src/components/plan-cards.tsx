@@ -7,7 +7,7 @@ import { db } from "~/server/db";
 
 /** Without `signedIn` (landing page, kept static) the paid buttons lead to /pricing, where they open the payment pop-up. */
 export async function PlanCards({ signedIn }: { signedIn?: boolean }) {
-  const plans = await db.plan.findMany({ where: { active: true }, orderBy: { order: "asc" } });
+  const plans = await db.plan.findMany({ where: { active: true, concoursId: null }, orderBy: { order: "asc" } });
   const all = [
     { id: "free", name: "مجاني", priceMad: 0, durationDays: 0, highlighted: false, features: "امتحان واحد في كل شعبة\nملخص واحد في كل شعبة\nالتصحيح الفوري" },
     ...plans,

@@ -8,6 +8,7 @@ import {
   Newspaper,
   Building2,
   ExternalLink,
+  Flag,
   FolderTree,
   GraduationCap,
   KeyRound,
@@ -45,6 +46,7 @@ const NAV = [
   { href: "/admin/categories", label: "التخصصات", icon: FolderTree },
   { href: "/admin/exams", label: "الامتحانات", icon: ListChecks },
   { href: "/admin/lessons", label: "الدروس", icon: BookOpen },
+  { href: "/admin/questions", label: "جودة الأسئلة", icon: Flag },
 ] as const;
 
 export function AdminShell({
@@ -56,6 +58,7 @@ export function AdminShell({
 }) {
   const path = usePathname();
   const { data: pending } = api.admin.pendingPayments.useQuery(undefined, { refetchInterval: 60_000 });
+  const { data: reports } = api.admin.reportCounts.useQuery(undefined, { refetchInterval: 120_000 });
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
 
@@ -79,6 +82,9 @@ export function AdminShell({
           >
             <n.icon className="size-[18px]" />
             {n.label}
+            {n.href === "/admin/questions" && !!reports?.OPEN && (
+              <span className="ms-auto rounded-full bg-bad px-2 text-xs font-semibold text-white">{reports.OPEN}</span>
+            )}
             {n.href === "/admin/payments" && !!pending && (
               <span className="ms-auto rounded-full bg-warn px-2 text-xs font-semibold text-white">{pending}</span>
             )}

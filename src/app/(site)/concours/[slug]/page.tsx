@@ -7,9 +7,11 @@ import type { ReactNode } from "react";
 import { DocChecklist, EligibilityCheck, FollowButton, WhatsAppShare } from "~/components/concours-client";
 import { breadcrumb, JsonLd } from "~/components/json-ld";
 import { MinistryMark } from "~/components/ministry-mark";
+import { PassCard } from "~/components/pass-card";
 import { TrackIcon } from "~/lib/icons";
 import { fieldLabel, fmtDate, levelLabel, lines, shareText, splitKeys, splitTitle } from "~/lib/concours";
 import { abs, clip, SITE_URL } from "~/lib/site";
+import { activePasses, activeSubscription } from "~/server/access";
 import { auth } from "~/server/auth";
 import { getConcoursBySlug } from "~/server/concours";
 import { db } from "~/server/db";
@@ -44,6 +46,12 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
   const me = uid
     ? await db.user.findUnique({ where: { id: uid }, select: { eligLevel: true, eligField: true, birthYear: true, followedConcours: { where: { id: c.id }, select: { id: true } } } })
     : null;
+  const [passPlan, mine, fullSub] = await Promise.all([
+    c.status === "past" ? null : db.plan.findFirst({ where: { active: true, concoursId: c.id }, orderBy: { order: "asc" }, include: { concours: { select: { title: true, slug: true, examDate: true } } } }),
+    activePasses(uid),
+    activeSubscription(uid),
+  ]);
+  const ownedPass = mine.find((p) => p.concours.slug === c.slug)?.endsAt ?? null;
   const initial = me ? { level: me.eligLevel ?? "", field: me.eligField ?? "", birthYear: me.birthYear } : null;
 
   const tests = lines(c.tests);
@@ -148,6 +156,7 @@ export default async function ConcoursDetail({ params }: { params: Promise<{ slu
         {/* 4. Prepare */}
         {c.specialties.length > 0 && (
           <Step n={tests.length ? 4 : 3} title="حضّر للمباراة" icon={<ArrowLeft className="size-5" />} text="امتحانات على نمط المباراة بتصحيح فوري، ودروس ملخصة." id="prepare">
+            {passPlan && !fullSub && <div id="pass" className="mb-4 scroll-mt-24"><PassCard plan={passPlan} signedIn={!!uid} owned={ownedPass} /></div>}
             <div className="grid gap-3 sm:grid-cols-2">
               {c.specialties.map((s) => (
                 <Link key={s.id} href={`/tracks/${s.slug}`} className="lift group flex items-center gap-3 rounded-2xl border border-line bg-white p-4">

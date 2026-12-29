@@ -1,9 +1,11 @@
 import { BadgeCheck } from "lucide-react";
 
+import { PassCard } from "~/components/pass-card";
 import { PlanCards } from "~/components/plan-cards";
 import { ButtonLink, Card } from "~/components/ui";
 import { daysLeft, fmtDate } from "~/lib/utils";
-import { activeSubscription } from "~/server/access";
+import { activePasses, activeSubscription } from "~/server/access";
+import { db } from "~/server/db";
 import { auth } from "~/server/auth";
 import { MyPayments } from "./my-payments";
 import { RedeemForm } from "./redeem-form";
@@ -12,7 +14,16 @@ export const metadata = { title: "الأسعار والاشتراك", descriptio
 
 export default async function PricingPage() {
   const session = await auth();
-  const sub = await activeSubscription(session?.user?.id);
+  const uid = session?.user?.id;
+  const [sub, passes, passPlans] = await Promise.all([
+    activeSubscription(uid),
+    activePasses(uid),
+    db.plan.findMany({
+      where: { active: true, concours: { published: true, OR: [{ examDate: null }, { examDate: { gt: new Date() } }] } },
+      orderBy: [{ concours: { examDate: "asc" } }, { order: "asc" }],
+      include: { concours: { select: { title: true, slug: true, examDate: true } } },
+    }),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
@@ -31,9 +42,31 @@ export default async function PricingPage() {
         </Card>
       )}
 
+      {passes.map((p) => (
+        <Card key={p.id} className="mx-auto mt-4 flex max-w-2xl items-center gap-4 border-ok/40 bg-ok-soft p-5">
+          <BadgeCheck className="size-8 shrink-0 text-ok" />
+          <div>
+            <p className="font-semibold">{p.plan} مفعّل</p>
+            <p className="text-sm text-muted">{p.concours.title} · صالح حتى {fmtDate(p.endsAt)}</p>
+          </div>
+        </Card>
+      ))}
+
       {session?.user && <MyPayments />}
 
       <div className="mt-12"><PlanCards signedIn={!!session?.user} /></div>
+
+      {passPlans.length > 0 && (
+        <section className="mt-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-2xl font-bold">تحضر لمباراة واحدة؟ خذ «باس المباراة»</h2>
+            <p className="mt-2 text-muted">يفتح كل امتحانات ودروس تخصصات تلك المباراة فقط، إلى اليوم الموالي للامتحان الكتابي. أداء واحد بدون تجديد.</p>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {passPlans.map((p) => <PassCard key={p.id} plan={p} signedIn={!!uid} showConcours owned={passes.find((x) => x.concours.slug === p.concours?.slug)?.endsAt} />)}
+          </div>
+        </section>
+      )}
 
       <div id="redeem" className="mx-auto mt-16 grid grid-cols-1 max-w-4xl scroll-mt-24 gap-8 md:grid-cols-2">
         <div>

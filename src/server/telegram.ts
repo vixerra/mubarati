@@ -135,6 +135,37 @@ export async function notifyPayment(id: string) {
   }
 }
 
+export const REPORT_REASONS: Record<string, string> = {
+  WRONG_ANSWER: "الإجابة الصحيحة خاطئة",
+  TYPO: "خطأ في الكتابة",
+  AMBIGUOUS: "السؤال غامض أو له أكثر من جواب",
+  EXPLANATION: "التصحيح غير دقيق",
+  OTHER: "سبب آخر",
+};
+
+/** Tells the admin that a student flagged a question. */
+export async function notifyReport(id: string) {
+  const chatId = token() ? await adminChatId() : null;
+  if (!chatId) return;
+  const r = await db.questionReport.findUnique({
+    where: { id },
+    include: { question: { include: { exam: { select: { title: true } } } }, user: { select: { name: true } } },
+  });
+  if (!r) return;
+  const text = [
+    "🚩 <b>بلاغ عن خطأ في سؤال</b>",
+    `📝 ${esc(r.question.exam.title)}`,
+    `❓ ${esc(r.question.text.slice(0, 300))}`,
+    `⚠️ ${esc(REPORT_REASONS[r.reason] ?? r.reason)}`,
+    r.message ? `💬 ${esc(r.message.slice(0, 500))}` : "",
+    `👤 ${esc(r.user?.name ?? "—")} · 🕒 ${fmtDate(r.createdAt)}`,
+  ].filter(Boolean).join("\n");
+  await tg("sendMessage", {
+    chat_id: chatId, text, parse_mode: "HTML",
+    reply_markup: { inline_keyboard: [[{ text: "فتح في لوحة الإدارة", url: `${SITE_URL}/admin/questions` }]] },
+  });
+}
+
 type Callback = { id: string; from: { id: number }; data?: string; message?: { message_id: number; chat: { id: number }; caption?: string; text?: string } };
 type Update = { message?: { chat: { id: number; type: string; first_name?: string; username?: string }; text?: string }; callback_query?: Callback };
 

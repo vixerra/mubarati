@@ -31,7 +31,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const lesson = await db.lesson.findUnique({ where: { id }, include: { category: { include: { ministry: true } } } });
   if (!lesson?.published || !lesson.category.published) notFound();
   const session = await auth();
-  const open = await canAccess(session?.user?.id, lesson.isFree);
+  const open = await canAccess(session?.user?.id, lesson.isFree, lesson.categoryId);
   const st = lessonStats(lesson.content);
   const sections = parseLesson(lesson.content).filter((b) => b.kind === "h");
 

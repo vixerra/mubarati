@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Card } from "~/components/ui";
-import { activeSubscription, isAdmin } from "~/server/access";
+import { premiumFor } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { DIAGNOSTIC_FORMAT, FREE_MOCKS, MOCK_FORMAT } from "~/server/mock";
@@ -31,7 +31,7 @@ export default async function MockIntro({ params, searchParams }: { params: Prom
   const session = await auth();
   const uid = session?.user?.id;
   const [premium, used, history] = await Promise.all([
-    uid ? activeSubscription(uid).then(async (s) => !!s || (await isAdmin(uid))) : false,
+    uid ? premiumFor(uid, cat.id) : false,
     uid ? db.mockAttempt.count({ where: { userId: uid, kind: "mock" } }) : 0,
     uid ? db.mockAttempt.findMany({ where: { userId: uid, categoryId: cat.id, submittedAt: { not: null } }, orderBy: { submittedAt: "desc" }, take: 5, select: { id: true, kind: true, score: true, submittedAt: true } }) : [],
   ]);

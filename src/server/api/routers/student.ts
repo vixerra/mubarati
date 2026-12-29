@@ -2,10 +2,13 @@ import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 
-import { canAccess, to20 } from "~/server/access";
+import { canAccess, passEnd, to20 } from "~/server/access";
 import { getPaymentSettings } from "~/server/payments";
 import { markStudy, percentileFor, recordExamAnswers } from "~/server/study";
+import { after } from "next/server";
+
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
+import { notifyReport } from "~/server/telegram";
 
 export const authRouter = createTRPCRouter({
   register: publicProcedure
@@ -38,7 +41,7 @@ async function loadExam(ctx: { db: typeof import("~/server/db").db }, examId: st
     include: { questions: { orderBy: { order: "asc" } } },
   });
   if (!exam?.published) throw new TRPCError({ code: "NOT_FOUND" });
-  if (!(await canAccess(userId, exam.isFree))) throw new TRPCError({ code: "FORBIDDEN", message: "يتطلب اشتراكا" });
+  if (!(await canAccess(userId, exam.isFree, exam.categoryId))) throw new TRPCError({ code: "FORBIDDEN", message: "يتطلب اشتراكا" });
   return exam;
 }
 
@@ -104,6 +107,28 @@ export const examRouter = createTRPCRouter({
     }),
 });
 
+export const reportRouter = createTRPCRouter({
+  /** A student flags a question as wrong (after seeing its correction). */
+  question: protectedProcedure
+    .input(z.object({
+      questionId: z.string(),
+      reason: z.enum(["WRONG_ANSWER", "TYPO", "AMBIGUOUS", "EXPLANATION", "OTHER"]),
+      message: z.string().trim().max(1000).default(""),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const uid = ctx.session.user.id;
+      const q = await ctx.db.question.findUnique({ where: { id: input.questionId }, select: { id: true } });
+      if (!q) throw new TRPCError({ code: "NOT_FOUND" });
+      const mine = await ctx.db.questionReport.findFirst({ where: { questionId: q.id, userId: uid, status: "OPEN" }, select: { id: true } });
+      if (mine) return { ok: true, already: true };
+      const today = await ctx.db.questionReport.count({ where: { userId: uid, createdAt: { gte: new Date(Date.now() - 86_400_000) } } });
+      if (today >= 30) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "وصلت إلى الحد اليومي للبلاغات، شكرا لك" });
+      const r = await ctx.db.questionReport.create({ data: { questionId: q.id, userId: uid, reason: input.reason, message: input.message } });
+      after(() => notifyReport(r.id).catch((e) => console.error("telegram report", e)));
+      return { ok: true, already: false };
+    }),
+});
+
 export const billingRouter = createTRPCRouter({
   /** Bank details for the payment pop-up. */
   paymentInfo: protectedProcedure.query(() => getPaymentSettings()),
@@ -125,7 +150,7 @@ export const billingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const code = input.code.toUpperCase().replace(/\s+/g, "");
       return ctx.db.$transaction(async (tx) => {
-        const row = await tx.activationCode.findUnique({ where: { code }, include: { plan: true } });
+        const row = await tx.activationCode.findUnique({ where: { code }, include: { plan: { include: { concours: { select: { examDate: true } } } } } });
         if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "الرمز غير صحيح" });
         if (row.usedAt) throw new TRPCError({ code: "CONFLICT", message: "هذا الرمز مستعمل من قبل" });
         // Guard against two simultaneous redemptions of the same code
@@ -135,13 +160,15 @@ export const billingRouter = createTRPCRouter({
         });
         if (claimed.count !== 1) throw new TRPCError({ code: "CONFLICT", message: "هذا الرمز مستعمل من قبل" });
 
-        // Extend from the end of the current subscription if there is one
-        const current = await tx.subscription.findFirst({
-          where: { userId: ctx.session.user.id, revoked: false, endsAt: { gt: new Date() } },
+        // A concours pass starts now and lasts until the day after the exam
+        const isPass = !!row.plan.concoursId;
+        // Extend from the end of the current subscription of the same kind if there is one
+        const current = isPass ? null : await tx.subscription.findFirst({
+          where: { userId: ctx.session.user.id, revoked: false, endsAt: { gt: new Date() }, OR: [{ planId: null }, { plan: { concoursId: null } }] },
           orderBy: { endsAt: "desc" },
         });
         const startsAt = current ? current.endsAt : new Date();
-        const endsAt = new Date(startsAt.getTime() + row.plan.durationDays * 86_400_000);
+        const endsAt = isPass ? passEnd(row.plan.concours?.examDate, row.plan.durationDays, startsAt) : new Date(startsAt.getTime() + row.plan.durationDays * 86_400_000);
         await tx.subscription.create({
           data: { userId: ctx.session.user.id, planId: row.planId, startsAt, endsAt, source: "CODE" },
         });

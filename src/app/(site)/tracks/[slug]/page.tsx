@@ -14,7 +14,7 @@ import { getConcours } from "~/server/concours";
 import { Badge, ButtonLink } from "~/components/ui";
 import { TrackIcon } from "~/lib/icons";
 import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
-import { activeSubscription, isAdmin } from "~/server/access";
+import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 
@@ -57,7 +57,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
     getConcours(),
   ]);
   const concours = allConcours.filter((c) => c.status !== "past" && c.specialties.some((s) => s.id === cat.id));
-  const full = !!sub || admin;
+  const full = !!sub || admin || (await activePasses(uid)).some((p) => p.categoryIds.includes(cat.id));
   const bestOf = (id: string) => best.find((b) => b.examId === id)?._max.score ?? null;
   const done = cat.exams.filter((e) => bestOf(e.id) != null).length;
 

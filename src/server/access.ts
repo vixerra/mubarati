@@ -2,14 +2,41 @@ import "server-only";
 
 import { db } from "~/server/db";
 
-/** The user's current subscription, or null. */
+const live = () => ({ revoked: false, startsAt: { lte: new Date() }, endsAt: { gt: new Date() } });
+
+/** The user's current full subscription (all specialties), or null. Concours passes are not counted here. */
 export async function activeSubscription(userId: string | undefined | null) {
   if (!userId) return null;
   return db.subscription.findFirst({
-    where: { userId, revoked: false, startsAt: { lte: new Date() }, endsAt: { gt: new Date() } },
+    where: { userId, ...live(), OR: [{ planId: null }, { plan: { concoursId: null } }] },
     orderBy: { endsAt: "desc" },
     include: { plan: true },
   });
+}
+
+/** The user's live concours passes, each with the specialties it opens. */
+export async function activePasses(userId: string | undefined | null) {
+  if (!userId) return [];
+  const subs = await db.subscription.findMany({
+    where: { userId, ...live(), plan: { concoursId: { not: null } } },
+    orderBy: { endsAt: "desc" },
+    include: { plan: { include: { concours: { select: { slug: true, title: true, examDate: true, specialties: { select: { id: true, slug: true } } } } } } },
+  });
+  return subs.flatMap((s) => (s.plan?.concours ? [{
+    id: s.id, endsAt: s.endsAt, plan: s.plan.name,
+    concours: { slug: s.plan.concours.slug, title: s.plan.concours.title, examDate: s.plan.concours.examDate },
+    categoryIds: s.plan.concours.specialties.map((c) => c.id),
+    categorySlugs: s.plan.concours.specialties.map((c) => c.slug),
+  }] : []));
+}
+
+/** Premium access to one specialty: a full subscription, a pass that covers it, or an admin. */
+export async function premiumFor(userId: string | undefined | null, categoryId?: string | null) {
+  if (!userId) return false;
+  if (await isAdmin(userId)) return true;
+  if (await activeSubscription(userId)) return true;
+  if (!categoryId) return false;
+  return (await activePasses(userId)).some((p) => p.categoryIds.includes(categoryId));
 }
 
 export async function isAdmin(userId: string | undefined | null) {
@@ -18,11 +45,20 @@ export async function isAdmin(userId: string | undefined | null) {
   return !!u && !u.banned && u.role === "ADMIN";
 }
 
-/** Free content is open to everyone; the rest needs a subscription (admins always pass). */
-export async function canAccess(userId: string | undefined | null, isFree: boolean) {
+/** Free content is open to everyone; the rest needs a subscription, or a pass covering its specialty (admins always pass). */
+export async function canAccess(userId: string | undefined | null, isFree: boolean, categoryId?: string | null) {
   if (isFree) return true;
-  if (await isAdmin(userId)) return true;
-  return !!(await activeSubscription(userId));
+  return premiumFor(userId, categoryId);
+}
+
+/** End of a pass: the day after the written exam (or the plan's duration when the date is unknown or past). */
+export function passEnd(examDate: Date | null | undefined, durationDays: number, from = new Date()) {
+  if (examDate && examDate.getTime() > from.getTime()) {
+    const end = new Date(examDate);
+    end.setUTCHours(23, 59, 59, 0);
+    return new Date(end.getTime() + 86_400_000);
+  }
+  return new Date(from.getTime() + Math.max(1, durationDays) * 86_400_000);
 }
 
 export const parseOptions = (s: string): string[] => {

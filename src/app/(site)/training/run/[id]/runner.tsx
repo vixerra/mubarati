@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Modal } from "~/components/modal";
+import { ReportQuestion } from "~/components/report-question";
 import { Badge, Button, ButtonLink, Card, Progress, Skeleton } from "~/components/ui";
 import { fmtDate } from "~/lib/concours";
 import { cn, scoreText } from "~/lib/utils";
@@ -274,6 +275,7 @@ function Results({ data }: { data: Data }) {
                     </ul>
                     {mine === undefined && <Badge tone="warn" className="mt-2">بدون جواب</Badge>}
                     {x.explanation && <p className="mt-3 rounded-lg bg-subtle p-3 text-sm leading-relaxed">{x.explanation}</p>}
+                    <ReportQuestion questionId={x.id} fr={fr} />
                   </Card>
                 );
               })}

@@ -26,7 +26,7 @@ export default async function WrittenTaskPage({ params }: { params: Promise<{ id
   if (!t) notFound();
   const session = await auth();
   const uid = session?.user?.id;
-  const allowed = uid ? await canAccess(uid, t.isFree) : false;
+  const allowed = uid ? await canAccess(uid, t.isFree, t.categoryId) : false;
   const past = uid ? await db.writtenAttempt.findMany({ where: { userId: uid, taskId: t.id }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, createdAt: true, selfScore: true, aiScore: true } }) : [];
   const fr = t.lang === "fr";
 

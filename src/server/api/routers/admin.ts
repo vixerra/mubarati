@@ -2,6 +2,8 @@ import { randomInt } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { Prisma, type PrismaClient } from "../../../../generated/prisma";
+
 import { parseOptions } from "~/server/access";
 import { conversionReport } from "~/server/conversion";
 import { getPaymentSettings, paymentSettingsSchema, savePaymentSettings } from "~/server/payments";
@@ -31,6 +33,45 @@ async function review<T>(run: () => Promise<T>) {
     if (e instanceof AlreadyReviewed) throw new TRPCError({ code: "CONFLICT", message: e.message });
     throw e;
   }
+}
+
+type QStat = { answered: number; skipped: number; byOption: number[] };
+/** Answer counts per question, from exam attempts and submitted mock exams (answers are stored as JSON maps). */
+async function questionStats(db: PrismaClient, only?: string[]) {
+  if (only && !only.length) return new Map<string, QStat>();
+  const filter = only ? Prisma.sql`WHERE e.key IN (${Prisma.join(only)})` : Prisma.empty;
+  const rows = await db.$queryRaw<{ qid: string; choice: string | null; n: number }[]>`
+    SELECT e.key AS qid, e.value AS choice, count(*)::int AS n
+    FROM (
+      SELECT j FROM (
+        SELECT answers::jsonb AS j FROM "Attempt" WHERE answers LIKE '{%'
+        UNION ALL SELECT answers::jsonb FROM "MockAttempt" WHERE "submittedAt" IS NOT NULL AND answers LIKE '{%'
+      ) x WHERE jsonb_typeof(j) = 'object'
+    ) a,
+         jsonb_each_text(a.j) e
+    ${filter}
+    GROUP BY 1, 2`;
+  const m = new Map<string, QStat>();
+  for (const r of rows) {
+    const s = m.get(r.qid) ?? { answered: 0, skipped: 0, byOption: [] };
+    const k = r.choice == null || r.choice === "" ? -1 : Number(r.choice);
+    if (k < 0 || !Number.isInteger(k)) s.skipped += r.n;
+    else { s.answered += r.n; s.byOption[k] = (s.byOption[k] ?? 0) + r.n; }
+    m.set(r.qid, s);
+  }
+  for (const s of m.values()) for (let i = 0; i < s.byOption.length; i++) s.byOption[i] ??= 0;
+  return m;
+}
+/** How many questions share the same text and options (the same bank question copied into several specialties). */
+async function copyCounts(db: PrismaClient, qs: { id: string; text: string; options: string }[]) {
+  const out = new Map<string, number>();
+  if (!qs.length) return out;
+  const texts = [...new Set(qs.map((q) => q.text))];
+  const g = await db.question.groupBy({ by: ["text", "options"], where: { text: { in: texts } }, _count: true });
+  const key = (t: string, o: string) => `${t}\u0000${o}`;
+  const n = new Map(g.map((x) => [key(x.text, x.options), x._count]));
+  for (const q of qs) out.set(q.id, n.get(key(q.text, q.options)) ?? 1);
+  return out;
 }
 
 export const adminRouter = createTRPCRouter({
@@ -211,6 +252,7 @@ export const adminRouter = createTRPCRouter({
         questions: z
           .array(
             z.object({
+              id: z.string().optional(),
               text: z.string().trim().min(1, "نص السؤال فارغ"),
               options: z.array(z.string().trim().min(1, "اختيار فارغ")).min(2).max(6),
               answer: z.number().int().min(0),
@@ -222,17 +264,97 @@ export const adminRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const { id, questions, ...data } = input;
-      const qs = questions.map((q, i) => ({ ...q, options: JSON.stringify(q.options), order: i }));
+      const qs = questions.map((q, i) => ({ id: q.id, text: q.text, answer: q.answer, explanation: q.explanation, options: JSON.stringify(q.options), order: i }));
       return ctx.db.$transaction(async (tx) => {
-        if (!id) return tx.exam.create({ data: { ...data, questions: { create: qs } } });
-        await tx.question.deleteMany({ where: { examId: id } });
-        return tx.exam.update({ where: { id }, data: { ...data, questions: { create: qs } } });
-      });
+        if (!id) return tx.exam.create({ data: { ...data, questions: { create: qs.map(({ id: _id, ...q }) => q) } } });
+        // Update questions in place so their reports, statistics and review history survive an edit
+        const existing = new Set((await tx.question.findMany({ where: { examId: id }, select: { id: true } })).map((q) => q.id));
+        const kept = new Set(qs.filter((q) => q.id && existing.has(q.id)).map((q) => q.id!));
+        await tx.question.deleteMany({ where: { examId: id, id: { notIn: [...kept] } } });
+        for (const { id: qid, ...q } of qs) {
+          if (qid && kept.has(qid)) await tx.question.update({ where: { id: qid }, data: q });
+          else await tx.question.create({ data: { ...q, examId: id } });
+        }
+        return tx.exam.update({ where: { id }, data });
+      }, { timeout: 60_000 });
     }),
   togglePublishExam: adminProcedure.input(z.object({ id: z.string(), published: z.boolean() })).mutation(({ ctx, input }) =>
     ctx.db.exam.update({ where: { id: input.id }, data: { published: input.published } }),
   ),
   deleteExam: adminProcedure.input(z.string()).mutation(({ ctx, input }) => ctx.db.exam.delete({ where: { id: input } })),
+
+  // ───────────── Question quality ─────────────
+  questionReports: adminProcedure.input(z.object({ status: z.enum(["OPEN", "FIXED", "DISMISSED"]).default("OPEN") })).query(async ({ ctx, input }) => {
+    const rows = await ctx.db.questionReport.findMany({
+      where: { status: input.status },
+      orderBy: { createdAt: input.status === "OPEN" ? "asc" : "desc" },
+      take: 200,
+      include: {
+        user: { select: { name: true, email: true } },
+        question: { include: { exam: { select: { id: true, title: true, category: { select: { name: true, ministry: { select: { shortName: true } } } } } } } },
+      },
+    });
+    const stats = await questionStats(ctx.db, rows.map((r) => r.questionId));
+    const copies = await copyCounts(ctx.db, rows.map((r) => r.question));
+    return rows.map((r) => ({
+      id: r.id, reason: r.reason, message: r.message, status: r.status, createdAt: r.createdAt, resolvedAt: r.resolvedAt,
+      user: r.user?.name ?? r.user?.email ?? "—",
+      question: { ...r.question, options: parseOptions(r.question.options), stats: stats.get(r.questionId) ?? null, copies: copies.get(r.questionId) ?? 1 },
+    }));
+  }),
+  reportCounts: adminProcedure.query(async ({ ctx }) => {
+    const g = await ctx.db.questionReport.groupBy({ by: ["status"], _count: true });
+    return Object.fromEntries(g.map((x) => [x.status, x._count])) as Record<string, number>;
+  }),
+  /** Questions whose answers look suspicious: few right answers, or a wrong option chosen more than the right one. */
+  suspectQuestions: adminProcedure.input(z.object({ minAnswers: z.number().int().min(3).max(500).default(10) })).query(async ({ ctx, input }) => {
+    const all = await questionStats(ctx.db);
+    const ids = [...all.entries()].filter(([, s]) => s.answered >= input.minAnswers).map(([id]) => id);
+    const qs = await ctx.db.question.findMany({
+      where: { id: { in: ids } },
+      include: { exam: { select: { id: true, title: true, category: { select: { name: true, ministry: { select: { shortName: true } } } } } }, _count: { select: { reports: { where: { status: "OPEN" } } } } },
+    });
+    const out = qs.map((q) => {
+      const s = all.get(q.id)!;
+      const options = parseOptions(q.options);
+      const right = s.byOption[q.answer] ?? 0;
+      let topWrong = -1;
+      s.byOption.forEach((n, k) => { if (k !== q.answer && n > (s.byOption[topWrong] ?? -1)) topWrong = k; });
+      const rate = s.answered ? right / s.answered : 0;
+      const wrongBeatsRight = topWrong >= 0 && (s.byOption[topWrong] ?? 0) > right;
+      return { ...q, rawOptions: q.options, options, stats: s, rate, topWrong, wrongBeatsRight, openReports: q._count.reports };
+    }).filter((q) => q.rate < 0.3 || q.wrongBeatsRight || q.openReports > 0)
+      .sort((a, b) => Number(b.wrongBeatsRight) - Number(a.wrongBeatsRight) || a.rate - b.rate)
+      .slice(0, 150);
+    const copies = await copyCounts(ctx.db, out.map((q) => ({ id: q.id, text: q.text, options: q.rawOptions })));
+    return out.map((q) => ({ ...q, copies: copies.get(q.id) ?? 1 }));
+  }),
+  /** Fixes one question, and every identical copy in other specialties when asked; closes their open reports. */
+  fixQuestion: adminProcedure
+    .input(z.object({
+      id: z.string(),
+      text: z.string().trim().min(1),
+      options: z.array(z.string().trim().min(1)).min(2).max(6),
+      answer: z.number().int().min(0),
+      explanation: z.string().default(""),
+      allCopies: z.boolean().default(true),
+    }).refine((q) => q.answer < q.options.length, "الإجابة الصحيحة خارج الاختيارات"))
+    .mutation(async ({ ctx, input }) => {
+      const q = await ctx.db.question.findUnique({ where: { id: input.id } });
+      if (!q) throw new TRPCError({ code: "NOT_FOUND" });
+      const ids = input.allCopies
+        ? (await ctx.db.question.findMany({ where: { text: q.text, options: q.options }, select: { id: true } })).map((x) => x.id)
+        : [q.id];
+      const data = { text: input.text, options: JSON.stringify(input.options), answer: input.answer, explanation: input.explanation };
+      await ctx.db.$transaction([
+        ctx.db.question.updateMany({ where: { id: { in: ids } }, data }),
+        ctx.db.questionReport.updateMany({ where: { questionId: { in: ids }, status: "OPEN" }, data: { status: "FIXED", resolvedAt: new Date() } }),
+      ]);
+      return { updated: ids.length };
+    }),
+  resolveReport: adminProcedure.input(z.object({ id: z.string(), status: z.enum(["FIXED", "DISMISSED", "OPEN"]) })).mutation(({ ctx, input }) =>
+    ctx.db.questionReport.update({ where: { id: input.id }, data: { status: input.status, resolvedAt: input.status === "OPEN" ? null : new Date() } }),
+  ),
 
   // ───────────── Lessons ─────────────
   lessons: adminProcedure.input(z.object({ categoryId: z.string().optional() })).query(({ ctx, input }) =>
@@ -329,7 +451,15 @@ export const adminRouter = createTRPCRouter({
 
   // ───────────── Plans & codes ─────────────
   plans: adminProcedure.query(({ ctx }) =>
-    ctx.db.plan.findMany({ orderBy: { order: "asc" }, include: { _count: { select: { codes: true, subscriptions: true } } } }),
+    ctx.db.plan.findMany({ orderBy: [{ concoursId: { sort: "asc", nulls: "first" } }, { order: "asc" }], include: { concours: { select: { id: true, title: true, examDate: true, _count: { select: { specialties: true } } } }, _count: { select: { codes: true, subscriptions: true } } } }),
+  ),
+  /** Concours a pass can be attached to: not yet past, with their specialties. */
+  passConcours: adminProcedure.query(({ ctx }) =>
+    ctx.db.concours.findMany({
+      where: { OR: [{ examDate: null }, { examDate: { gt: new Date(Date.now() - 30 * 86_400_000) } }] },
+      orderBy: [{ examDate: "asc" }, { createdAt: "desc" }],
+      select: { id: true, title: true, examDate: true, _count: { select: { specialties: true } } },
+    }),
   ),
   savePlan: adminProcedure
     .input(
@@ -342,6 +472,7 @@ export const adminRouter = createTRPCRouter({
         highlighted: z.boolean(),
         active: z.boolean(),
         order: z.number().int().default(0),
+        concoursId: z.string().nullable().default(null),
       }),
     )
     .mutation(({ ctx, input }) => {

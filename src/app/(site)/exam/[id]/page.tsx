@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { ButtonLink, Card } from "~/components/ui";
-import { activeSubscription, canAccess, isAdmin, parseOptions } from "~/server/access";
+import { canAccess, isAdmin, parseOptions, premiumFor } from "~/server/access";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { perAttempt } from "~/lib/utils";
@@ -22,7 +22,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
   });
   if (!exam?.published) notFound();
 
-  if (!(await canAccess(session.user.id, exam.isFree))) {
+  if (!(await canAccess(session.user.id, exam.isFree, exam.categoryId))) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20">
         <Card className="p-8 text-center">
@@ -41,7 +41,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
   // Free users get the subscription offer when they finish (not while a transfer is awaiting validation)
   const userId = session.user.id;
   const [sub, admin, pending] = await Promise.all([
-    activeSubscription(userId),
+    premiumFor(userId, exam.categoryId),
     isAdmin(userId),
     db.paymentRequest.count({ where: { userId, status: "PENDING" } }),
   ]);
@@ -49,7 +49,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
   const upsell =
     (sub || admin || pending) && !(admin && offer === "1")
       ? null
-      : (await db.plan.findMany({ where: { active: true }, orderBy: { order: "asc" }, select: { id: true, name: true, priceMad: true, durationDays: true, highlighted: true } }));
+      : (await db.plan.findMany({ where: { active: true, OR: [{ concoursId: null }, { concours: { specialties: { some: { id: exam.categoryId } }, OR: [{ examDate: null }, { examDate: { gt: new Date() } }] } }] }, orderBy: { order: "asc" }, select: { id: true, name: true, priceMad: true, durationDays: true, highlighted: true } }));
 
   const best = await db.attempt.aggregate({ where: { userId: session.user.id, examId: id }, _max: { score: true }, _count: true });
 

@@ -44,6 +44,7 @@ model User {
   writtenAttempts  WrittenAttempt[]
   planChecks       PlanCheck[]
   lessonsRead      LessonRead[]
+  questionReports  QuestionReport[]
 }
 
 // A ministry that organises competitive exams, e.g. Ministry of Economy and Finance
@@ -135,32 +136,50 @@ model Exam {
 }
 
 model Question {
-  id           String        @id @default(cuid())
+  id           String           @id @default(cuid())
   examId       String
-  exam         Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  exam         Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
   text         String
   options      String // JSON array of strings
   answer       Int // index of the correct option
-  explanation  String        @default("")
-  order        Int           @default(0)
+  explanation  String           @default("")
+  order        Int              @default(0)
   reviewItems  ReviewItem[]
   dailyAnswers DailyAnswer[]
+  reports      QuestionReport[]
 
   @@index([examId])
 }
 
+// A student flags a question as wrong; the admin fixes it (optionally in every copy) or dismisses it.
+model QuestionReport {
+  id         String    @id @default(cuid())
+  questionId String
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reason     String // WRONG_ANSWER | TYPO | AMBIGUOUS | EXPLANATION | OTHER
+  message    String    @default("")
+  status     String    @default("OPEN") // OPEN | FIXED | DISMISSED
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([questionId])
+}
+
 model Lesson {
-  id         String   @id @default(cuid())
+  id         String       @id @default(cuid())
   title      String
-  lang       String   @default("ar")
+  lang       String       @default("ar")
   content    String // one key point per line
-  isFree     Boolean  @default(false)
-  published  Boolean  @default(true)
-  order      Int      @default(0)
+  isFree     Boolean      @default(false)
+  published  Boolean      @default(true)
+  order      Int          @default(0)
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  category   Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
   reads      LessonRead[]
 
   @@index([categoryId])
@@ -204,6 +223,9 @@ model Plan {
   highlighted   Boolean          @default(false)
   active        Boolean          @default(true)
   order         Int              @default(0)
+  // A concours pass: opens only the specialties of this concours, until the day after its exam
+  concoursId    String?
+  concours      Concours?        @relation(fields: [concoursId], references: [id], onDelete: SetNull)
   subscriptions Subscription[]
   codes         ActivationCode[]
   payments      PaymentRequest[]
@@ -355,6 +377,7 @@ model Concours {
   specialties  Category[]    @relation("ConcoursSpecialties")
   followers    User[]        @relation("FollowedConcours")
   announcement Announcement?
+  passes       Plan[]
 
   @@index([ministryId])
   @@index([examDate])
