@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { FIELDS, LEVELS } from "~/lib/concours";
+import { syncConcoursPasses } from "~/server/passes";
 import { adminProcedure, createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 
 const levelKey = z.enum(LEVELS.map((l) => l.key) as [string, ...string[]]);
@@ -76,9 +77,11 @@ export const concoursRouter = createTRPCRouter({
       if (clash) throw new TRPCError({ code: "CONFLICT", message: "المعرّف مستعمل" });
       const data = { ...rest, levels: levels.join(","), fields: fields.join(","), deadline: toDate(deadline), examDate: toDate(examDate) };
       const specialties = specialtyIds.map((s) => ({ id: s }));
-      return id
-        ? ctx.db.concours.update({ where: { id }, data: { ...data, specialties: { set: specialties } } })
-        : ctx.db.concours.create({ data: { ...data, specialties: { connect: specialties } } });
+      const saved = id
+        ? await ctx.db.concours.update({ where: { id }, data: { ...data, specialties: { set: specialties } } })
+        : await ctx.db.concours.create({ data: { ...data, specialties: { connect: specialties } } });
+      await syncConcoursPasses();
+      return saved;
     }),
   delete: adminProcedure.input(z.string()).mutation(({ ctx, input }) => ctx.db.concours.delete({ where: { id: input } })),
 });

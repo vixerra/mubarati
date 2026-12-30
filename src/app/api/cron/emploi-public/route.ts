@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "~/env";
 import { CATALOG_TAG } from "~/server/catalog";
 import { scrapeEmploiPublic } from "~/server/scrape/emploi-public";
+import { syncConcoursPasses } from "~/server/passes";
 import { autoPublishNotices } from "~/server/scrape/to-concours";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function GET(req: NextRequest) {
   const result = await scrapeEmploiPublic({ pages: 3, details: 20 });
   // Every new notice of a ministry of the site gets its concours page, published at once
   const auto = await autoPublishNotices();
+  await syncConcoursPasses();
   revalidateTag(CATALOG_TAG);
   revalidatePath("/concours");
   return NextResponse.json({ ...result, ...auto });

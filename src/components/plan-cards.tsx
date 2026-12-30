@@ -1,9 +1,11 @@
-import { Check } from "lucide-react";
+import { Check, Ticket } from "lucide-react";
+import Link from "next/link";
 
 import { Badge, ButtonLink, Card } from "~/components/ui";
 import { cn, fmtNum } from "~/lib/utils";
 import { SubscribeButton } from "~/components/subscribe-dialog";
 import { db } from "~/server/db";
+import { PASS_PRICE } from "~/server/passes";
 
 /** Without `signedIn` (landing page, kept static) the paid buttons lead to /pricing, where they open the payment pop-up. */
 export async function PlanCards({ signedIn }: { signedIn?: boolean }) {
@@ -13,6 +15,7 @@ export async function PlanCards({ signedIn }: { signedIn?: boolean }) {
     ...plans,
   ];
   return (
+    <div>
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {all.map((p) => (
         <Card key={p.id} className={cn("relative flex flex-col p-6", p.highlighted && "border-brand-600 ring-4 ring-brand-600/10")}>
@@ -40,6 +43,14 @@ export async function PlanCards({ signedIn }: { signedIn?: boolean }) {
           )}
         </Card>
       ))}
+    </div>
+      <Link href="/concours" className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4 transition-colors hover:bg-brand-50">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white"><Ticket className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">تحضر لمباراة واحدة فقط؟ كل المباريات بـ {PASS_PRICE} درهم</span>
+          <span className="block text-sm text-muted">باس خاص بكل مباراة: يفتح امتحانات ودروس تخصصاتها إلى اليوم الموالي للامتحان الكتابي.</span>
+        </span>
+      </Link>
     </div>
   );
 }
