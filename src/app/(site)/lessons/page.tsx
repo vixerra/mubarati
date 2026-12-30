@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CourseCard, ProgressBar } from "~/components/course-card";
 import { MinistryMark } from "~/components/ministry-mark";
 import { cn } from "~/lib/utils";
-import { activeSubscription, isAdmin } from "~/server/access";
+import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { duration, getCourses, nextLesson, type Course } from "~/server/courses";
 
@@ -20,8 +20,10 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
   const { m, g, q } = await searchParams;
   const session = await auth();
   const uid = session?.user?.id;
-  const [all, sub, admin] = await Promise.all([getCourses(uid), activeSubscription(uid), isAdmin(uid)]);
+  const [all, sub, admin, passes] = await Promise.all([getCourses(uid), activeSubscription(uid), isAdmin(uid), activePasses(uid)]);
   const full = !!sub || admin;
+  // Specialties opened by a concours pass
+  const passSlugs = passes.flatMap((x) => x.categorySlugs);
 
   // Categories (ministries) and their grades, from the courses themselves
   const ministries = [...new Map(all.map((c) => [c.ministry.slug, c.ministry])).values()].map((mi) => ({
@@ -91,7 +93,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
         )}
 
         {needle ? (
-          <SearchResults q={q!} courses={courseHits} lessons={lessonHits} full={full} clear={href({ m, g })} />
+          <SearchResults q={q!} courses={courseHits} lessons={lessonHits} full={full} passSlugs={passSlugs} clear={href({ m, g })} />
         ) : (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[230px_1fr]">
             {/* Categories */}
@@ -194,7 +196,7 @@ function ContinueCard({ c }: { c: Course }) {
   );
 }
 
-function SearchResults({ q, courses, lessons, full, clear }: { q: string; courses: Course[]; lessons: { l: Course["lessons"][number]; c: Course }[]; full: boolean; clear: string }) {
+function SearchResults({ q, courses, lessons, full, passSlugs, clear }: { q: string; courses: Course[]; lessons: { l: Course["lessons"][number]; c: Course }[]; full: boolean; passSlugs: string[]; clear: string }) {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -220,7 +222,7 @@ function SearchResults({ q, courses, lessons, full, clear }: { q: string; course
                     <p className="truncate text-xs text-muted">{c.name} · {c.ministry.shortName || c.ministry.name}</p>
                   </div>
                   <span className="shrink-0 text-xs text-muted">{duration(l.minutes)}</span>
-                  {!l.isFree && !full && <Lock className="size-4 shrink-0 text-muted" />}
+                  {!l.isFree && !full && !passSlugs.includes(c.slug) && <Lock className="size-4 shrink-0 text-muted" />}
                 </Link>
               </li>
             ))}

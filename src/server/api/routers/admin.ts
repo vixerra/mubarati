@@ -441,7 +441,15 @@ export const adminRouter = createTRPCRouter({
     return ctx.db.user.update({ where: { id: input.id }, data: { banned: input.banned } });
   }),
   grant: adminProcedure.input(z.object({ userId: z.string(), days: z.number().int().min(1).max(3650), planId: z.string().optional() })).mutation(async ({ ctx, input }) => {
-    const current = await ctx.db.subscription.findFirst({ where: { userId: input.userId, revoked: false, endsAt: { gt: new Date() } }, orderBy: { endsAt: "desc" } });
+    // Extend only from a live access of the same kind: a concours pass never delays a full subscription (and vice versa)
+    const plan = input.planId ? await ctx.db.plan.findUnique({ where: { id: input.planId }, select: { concoursId: true } }) : null;
+    const current = await ctx.db.subscription.findFirst({
+      where: {
+        userId: input.userId, revoked: false, endsAt: { gt: new Date() },
+        ...(plan?.concoursId ? { planId: input.planId } : { OR: [{ planId: null }, { plan: { concoursId: null } }] }),
+      },
+      orderBy: { endsAt: "desc" },
+    });
     const startsAt = current?.endsAt ?? new Date();
     return ctx.db.subscription.create({
       data: { userId: input.userId, planId: input.planId, startsAt, endsAt: new Date(startsAt.getTime() + input.days * DAY), source: "ADMIN" },
