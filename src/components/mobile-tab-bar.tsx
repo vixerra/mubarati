@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarCheck, Home, Landmark, LayoutDashboard, LogIn, Target } from "lucide-react";
+import { BookOpen, CalendarCheck, Home, LayoutDashboard, ListChecks, LogIn, Target } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,7 +16,7 @@ export function MobileTabBar({ signedIn }: { signedIn: boolean }) {
     signedIn
       ? { href: "/training", label: "التدريب", Icon: Target, match: (p: string) => p.startsWith("/training") || p.startsWith("/plan") }
       : { href: "/", label: "الرئيسية", Icon: Home, match: (p: string) => p === "/" },
-    { href: "/ministries", label: "الوزارات", Icon: Landmark, match: (p: string) => p.startsWith("/ministries") || p.startsWith("/tracks") || p.startsWith("/grades") },
+    { href: "/ministries", label: "تحضيري", Icon: ListChecks, match: (p: string) => p.startsWith("/ministries") || p.startsWith("/tracks") || p.startsWith("/grades") },
     { href: "/concours", label: "المباريات", Icon: CalendarCheck, match: (p: string) => p === "/concours" || p.startsWith("/concours/") },
     { href: "/lessons", label: "الدروس", Icon: BookOpen, match: (p: string) => p.startsWith("/lesson") },
     signedIn

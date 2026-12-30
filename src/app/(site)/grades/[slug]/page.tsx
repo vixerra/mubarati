@@ -63,10 +63,10 @@ export default async function GradePage({ params, searchParams }: { params: Prom
 
   return (
     <>
-      <JsonLd data={breadcrumb([["مباراتي", SITE_URL], ["الوزارات والدرجات", abs("/ministries")], [grade.name, abs(`/grades/${grade.slug}`)]])} />
+      <JsonLd data={breadcrumb([["مباراتي", SITE_URL], ["تحضيري", abs("/ministries")], [grade.name, abs(`/grades/${grade.slug}`)]])} />
       <section className="border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-          <Link href="/ministries" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات والدرجات</Link>
+          <Link href="/ministries" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowRight className="size-4" />تحضيري</Link>
           <div className="fade-up mt-6 flex flex-wrap items-center gap-5">
             <span className="grid size-16 place-items-center rounded-2xl bg-brand-600 text-white shadow-sm"><TrackIcon name={grade.icon} className="size-8" /></span>
             <div className="min-w-0 flex-1">

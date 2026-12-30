@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MinistryMark } from "~/components/ministry-mark";
 import { getCatalog } from "~/server/catalog";
 
-export const metadata = { title: "مباريات الوظيفة العمومية حسب الوزارة والدرجة", description: "كل الوزارات والدرجات والتخصصات: المالية، الداخلية، العدل، الصحة، الصناعة، الإسكان، الشؤون الخارجية، والتعليم. امتحانات QCM مصححة ودروس لكل مباراة.", alternates: { canonical: "/ministries" } };
+export const metadata = { title: "تحضيري: مباريات الوظيفة العمومية حسب الوزارة والدرجة", description: "كل الوزارات والدرجات والتخصصات: المالية، الداخلية، العدل، الصحة، الصناعة، الإسكان، الشؤون الخارجية، والتعليم. امتحانات QCM مصححة ودروس لكل مباراة.", alternates: { canonical: "/ministries" } };
 
 /** Entry point of the catalogue: every ministry, then a secondary way in by grade. */
 export default async function MinistriesIndex() {
@@ -14,8 +14,8 @@ export default async function MinistriesIndex() {
     <>
       <section className="border-b border-line bg-subtle">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">اختر وزارتك</h1>
-          <p className="mt-2 max-w-2xl text-muted">داخل كل وزارة: الدرجات التي توظفها، ثم التخصصات، ثم امتحانات ودروس كل تخصص.</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">تحضيري</h1>
+          <p className="mt-2 max-w-2xl text-muted">اختر وزارتك، ثم الدرجة والتخصص، لتجد امتحانات ودروس التحضير لمباراتك.</p>
         </div>
       </section>
 

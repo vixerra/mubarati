@@ -50,7 +50,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const concours = grade ? [] : (await getConcours()).filter((c) => c.ministry.slug === m.slug && c.status !== "past");
 
   const ld = [
-    breadcrumb([["مباراتي", SITE_URL], ["الوزارات", abs("/ministries")], [m.name, abs(`/ministries/${m.slug}`)]]),
+    breadcrumb([["مباراتي", SITE_URL], ["تحضيري", abs("/ministries")], [m.name, abs(`/ministries/${m.slug}`)]]),
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -64,7 +64,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
       <JsonLd data={ld} />
       <section className="zellige-soft border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
-          <Link href="/ministries" className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-[15px] text-muted hover:text-ink"><ArrowRight className="size-4" />كل الوزارات</Link>
+          <Link href="/ministries" className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-[15px] text-muted hover:text-ink"><ArrowRight className="size-4" />تحضيري</Link>
           <div className="fade-up mt-5 flex items-center gap-4">
             <MinistryMark logo={m.logo} icon={m.icon} name={m.name} size="lg" />
             <div className="min-w-0">
