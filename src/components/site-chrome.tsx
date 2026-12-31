@@ -58,29 +58,27 @@ export function SiteFooter() {
           <p>امتحانات تجريبية لمباريات الوظيفة العمومية بالمغرب. أسئلة يعدها أشخاص لهم تجربة في هذه المباريات، على نمط المباريات السابقة، وليست نسخا رسمية منها.</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/concours" className="hover:text-ink">المباريات المفتوحة</Link>
-          <Link href="/training" className="hover:text-ink">التدريب في ظروف المباراة</Link>
           <Link href="/ministries" className="hover:text-ink">تحضيري</Link>
+          <Link href="/concours" className="hover:text-ink">المباريات المفتوحة</Link>
           <Link href="/lessons" className="hover:text-ink">الدروس</Link>
+          <Link href="/training" className="hover:text-ink">التدريب في ظروف المباراة</Link>
           <Link href="/pricing" className="hover:text-ink">الأسعار</Link>
-          <Link href="/dashboard" className="hover:text-ink">حسابي</Link>
+          <Link href="/account" className="hover:text-ink">حسابي</Link>
         </nav>
       </div>
     </footer>
   );
 }
 
-/** One path through the catalogue: ministries → grade → specialty. */
+/** The same four places as the phone tab bar: home, my preparation, the competitions, my account. */
 function NavLinks({ uid }: { uid?: string }) {
   const c = "shrink-0 rounded-lg px-3 py-2 hover:bg-subtle hover:text-ink";
   return (
     <>
+      <Link className={c} href={uid ? "/dashboard" : "/"}>الرئيسية</Link>
+      <Link className={c} href="/prepare">تحضيري</Link>
       <Link className={c} href="/concours">المباريات</Link>
-      <Link className={c} href="/training">التدريب</Link>
-      <Link className={c} href="/ministries">تحضيري</Link>
-      <Link className={c} href="/lessons">الدروس</Link>
-      <Link className={c} href="/pricing">الأسعار</Link>
-      {uid && <Link className={c} href="/dashboard">لوحتي</Link>}
+      {uid ? <Link className={c} href="/account">حسابي</Link> : <Link className={c} href="/pricing">الأسعار</Link>}
     </>
   );
 }

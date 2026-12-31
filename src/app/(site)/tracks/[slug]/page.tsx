@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Briefcase, Wallet, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Ticket, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, Briefcase, Wallet, CalendarDays, Check, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, CalendarRange, Ticket } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -17,6 +17,7 @@ import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
 import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { PassCard } from "~/components/pass-card";
+import { GoalButton } from "~/components/goal-button";
 import { passForSpecialty } from "~/server/passes";
 import { db } from "~/server/db";
 
@@ -52,15 +53,19 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
 
   const session = await auth();
   const uid = session?.user?.id;
-  const [sub, admin, best, allConcours] = await Promise.all([
+  const [sub, admin, best, allConcours, reads, me] = await Promise.all([
     activeSubscription(uid),
     isAdmin(uid),
     uid ? db.attempt.groupBy({ by: ["examId"], where: { userId: uid, examId: { in: cat.exams.map((e) => e.id) } }, _max: { score: true } }) : Promise.resolve([]),
     getConcours(),
+    uid ? db.lessonRead.findMany({ where: { userId: uid, lessonId: { in: cat.lessons.map((l) => l.id) } }, select: { lessonId: true } }) : Promise.resolve([]),
+    uid ? db.user.findUnique({ where: { id: uid }, select: { goalCategoryId: true } }) : Promise.resolve(null),
   ]);
   const concours = allConcours.filter((c) => c.status !== "past" && c.specialties.some((s) => s.id === cat.id));
-  const full = !!sub || admin || (await activePasses(uid)).some((p) => p.categoryIds.includes(cat.id));
-  const pass = full ? null : await passForSpecialty(cat.slug);
+  const owned = !!sub || (await activePasses(uid)).some((p) => p.categoryIds.includes(cat.id));
+  const full = owned || admin;
+  // Admins see the offer too, so they can check it; only buyers don't
+  const pass = owned ? null : await passForSpecialty(cat.slug);
   const passBlock = pass ? <div id="pass" className="scroll-mt-24"><PassCard plan={pass} signedIn={!!uid} /></div> : null;
   const bestOf = (id: string) => best.find((b) => b.examId === id)?._max.score ?? null;
   const done = cat.exams.filter((e) => bestOf(e.id) != null).length;
@@ -72,6 +77,18 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
   const open = (e: (typeof cat.exams)[number]) => e.isFree || full;
   const next = cat.exams.find((e) => open(e) && bestOf(e.id) == null)
     ?? [...cat.exams].filter((e) => open(e)).sort((a, b) => (bestOf(a.id) ?? 0) - (bestOf(b.id) ?? 0))[0];
+
+  // ───────── The 4-step plan ─────────
+  const readIds = new Set(reads.map((r) => r.lessonId));
+  const lessonsDone = cat.lessons.filter((l) => readIds.has(l.id)).length;
+  const nextLesson = cat.lessons.find((l) => !readIds.has(l.id) && (l.isFree || full));
+  const scores = cat.exams.map((e) => bestOf(e.id)).filter((x): x is number => x != null);
+  const mean = scores.length ? Math.round((scores.reduce((s, x) => s + x, 0) / scores.length) * 10) / 10 : null;
+  const step1Done = cat.lessons.length > 0 && lessonsDone === cat.lessons.length;
+  const step2Done = cat.exams.length > 0 && done === cat.exams.length;
+  // The step to work on: lessons first (unless an exam was already started), then exams, then the mock exam
+  const current = !step1Done && done === 0 && nextLesson ? 1 : !step2Done && next ? 2 : 3;
+  const examDay = concours[0]?.examDate ? new Date(concours[0].examDate).toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) : null;
 
   const tabs: { id: Tab; label: string; n?: number }[] = [
     { id: "exams", label: "الامتحانات", n: cat.exams.length },
@@ -107,6 +124,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             <Link href={`/ministries/${cat.ministry.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.ministry.shortName || cat.ministry.name}</Link>
             <ChevronLeft className="size-4 text-muted" />
             <Link href={`/ministries/${cat.ministry.slug}?g=${cat.grade.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.grade.shortName}</Link>
+            {uid && <span className="ms-auto flex items-center gap-2"><GoalButton categoryId={cat.id} date={examDay} isGoal={me?.goalCategoryId === cat.id} />{me?.goalCategoryId === cat.id && <Link href="/ministries" className="text-sm font-medium text-brand-600 hover:underline">بدّل</Link>}</span>}
           </nav>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px] lg:items-center">
@@ -135,24 +153,22 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
               </div>
             </div>
 
-            {/* The one thing to do next */}
-            {next && (
-              <div className="fade-up delay-1 rounded-3xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
-                {uid && cat.exams.length > 0 && (
-                  <div className="mb-4">
-                    <div className="flex items-baseline justify-between"><span className="text-muted">تقدمك</span><b className="text-lg tabular-nums">{done} من {cat.exams.length}</b></div>
-                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-subtle"><div className="bar-anim h-full rounded-full bg-brand-600" style={{ width: `${(done / cat.exams.length) * 100}%` }} /></div>
-                  </div>
-                )}
-                <p className="flex items-center gap-1.5 text-sm font-medium text-brand-700"><Play className="size-4" />{bestOf(next.id) == null ? (done ? "الخطوة التالية" : "ابدأ من هنا") : "أعد المحور الأضعف"}</p>
-                <p className="mt-1 line-clamp-2 text-lg leading-snug font-semibold" dir="auto">{next.title}</p>
-                <ButtonLink href={`/exam/${next.id}`} size="lg" className="mt-4 w-full">ابدأ الامتحان<ArrowLeft className="size-5" /></ButtonLink>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Link href={`/training/mock/${cat.slug}`} className="lift flex items-center justify-center gap-2 rounded-2xl border border-line py-3 font-medium"><span className="grid size-8 place-items-center rounded-xl bg-violet-50 text-violet-600"><Timer className="size-4" /></span>امتحان أبيض</Link>
-                  <Link href="/plan" className="lift flex items-center justify-center gap-2 rounded-2xl border border-line py-3 font-medium"><span className="grid size-8 place-items-center rounded-xl bg-teal-50 text-teal-600"><CalendarRange className="size-4" /></span>خطتي</Link>
-                </div>
-              </div>
-            )}
+            {/* The plan in 4 steps, with the one thing to do next */}
+            <div className="fade-up delay-1 rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
+              <p className="mb-3 px-1 font-bold">خطتك في 4 مراحل</p>
+              <ol className="space-y-2">
+                <Step n={1} title="اقرأ الدروس" text={cat.lessons.length ? `${lessonsDone} من ${cat.lessons.length} درس` : "لا دروس بعد لهذا التخصص"} done={step1Done} current={current === 1} href={`/tracks/${slug}?tab=lessons`}>
+                  {nextLesson && <ButtonLink href={`/lesson/${nextLesson.id}`} className="w-full bg-ink hover:bg-ink/90">{lessonsDone ? "الدرس التالي" : "ابدأ أول درس"}<ArrowLeft className="size-4" /></ButtonLink>}
+                </Step>
+                <Step n={2} title="تمرّن بالامتحانات" text={`${done} من ${cat.exams.length} امتحان${mean != null ? ` · معدلك ${mean}/20` : ""}`} done={step2Done} current={current === 2} href={`/tracks/${slug}`} progress={cat.exams.length ? done / cat.exams.length : 0}>
+                  {next && <ButtonLink href={`/exam/${next.id}`} className="w-full bg-ink hover:bg-ink/90"><span className="truncate">{bestOf(next.id) == null ? "الامتحان التالي" : "أعد المحور الأضعف"}: {next.title}</span><ArrowLeft className="size-4 shrink-0" /></ButtonLink>}
+                </Step>
+                <Step n={3} title="امتحان أبيض كامل" text="نفس مدة المباراة وعدد أسئلتها" current={current === 3} href={`/training/mock/${cat.slug}`} />
+                <Step n={4} title="الكتابي والشفوي" text="مواضيع مصححة وأسئلة الشفوي المتكررة" href="/training/written" extra={<Link href="/training/oral" className="text-sm font-medium text-brand-600 hover:underline">الشفوي</Link>} />
+              </ol>
+              <Link href="/plan" className="mt-3 flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-medium text-muted hover:bg-subtle hover:text-ink"><CalendarRange className="size-4" />خطة مراجعة حسب الأيام المتبقية</Link>
+              {passBlock && <div className="mt-3">{passBlock}</div>}
+            </div>
           </div>
 
           {/* Tabs as a segmented control */}
@@ -190,7 +206,6 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             </div>
             <aside className="space-y-3">
               <p className="flex items-start gap-2 rounded-3xl bg-white p-5 text-muted ring-1 ring-line"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" />في كل محاولة تُسحب أسئلة جديدة من بنك الامتحان ويتغير ترتيب الأجوبة.</p>
-              {passBlock}
               {!full && (
                 <div className="rounded-3xl bg-ink p-5 text-white">
                   <p className="font-semibold">{pass ? "أو افتح كل التخصصات" : "افتح كل امتحانات التخصص"}</p>
@@ -203,7 +218,6 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
         )}
 
         {/* ───────── Lessons ───────── */}
-        {tab !== "exams" && passBlock && <div className="mb-5 max-w-md">{passBlock}</div>}
         {tab === "lessons" && (
           cat.lessons.length ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -257,6 +271,28 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
 }
 
 /* ───────── Pieces ───────── */
+
+function Step({ n, title, text, done, current, href, progress, extra, children }: {
+  n: number; title: string; text: string; done?: boolean; current?: boolean; href: string; progress?: number; extra?: ReactNode; children?: ReactNode;
+}) {
+  return (
+    <li className={cn("rounded-2xl p-3", current ? "bg-brand-50/60 ring-2 ring-brand-600" : "bg-subtle/60")}>
+      <div className="flex items-center gap-3">
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-bold", done ? "bg-brand-600 text-white" : current ? "bg-white text-brand-700" : "bg-white text-muted")}>
+          {done ? <Check className="size-5" strokeWidth={2.6} /> : n}
+        </span>
+        <Link href={href} className="min-w-0 flex-1">
+          <span className="block font-semibold">{n}. {title}</span>
+          <span className="block truncate text-sm text-muted">{text}</span>
+        </Link>
+        {extra}
+        {done ? <span className="text-xs font-semibold text-brand-700">مكتمل</span> : <Link href={href} aria-label={title} className="text-muted"><ChevronLeft className="size-4" /></Link>}
+      </div>
+      {current && progress != null && progress > 0 && <div className="mt-3 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-brand-600" style={{ width: `${progress * 100}%` }} /></div>}
+      {current && children && <div className="mt-3">{children}</div>}
+    </li>
+  );
+}
 
 function ExamGroup({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (

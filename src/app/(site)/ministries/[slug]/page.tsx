@@ -14,6 +14,9 @@ import { cn } from "~/lib/utils";
 import { db } from "~/server/db";
 import { ConcoursRows } from "~/components/concours-strip";
 import { getConcours } from "~/server/concours";
+import { PassCard } from "~/components/pass-card";
+import { activePasses, activeSubscription } from "~/server/access";
+import { auth } from "~/server/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -48,6 +51,17 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const specs = grade ? m.filieres.filter((f) => f.gradeId === grade.id) : [];
   const notice = specs.find((f) => f.targets)?.targets;
   const concours = grade ? [] : (await getConcours()).filter((c) => c.ministry.slug === m.slug && c.status !== "past");
+
+  // One pass per upcoming competition of this grade's specialties (hidden from those who already have access)
+  const uid = (await auth())?.user?.id;
+  const [sub, mine] = await Promise.all([activeSubscription(uid), activePasses(uid)]);
+  const passes = grade && !sub
+    ? (await db.plan.findMany({
+        where: { active: true, concours: { published: true, examDate: { gt: new Date() }, specialties: { some: { id: { in: specs.map((f) => f.id) } } } } },
+        orderBy: [{ concours: { examDate: "asc" } }, { order: "asc" }],
+        include: { concours: { select: { title: true, slug: true, examDate: true } } },
+      })).filter((p) => !mine.some((x) => x.concours.slug === p.concours?.slug))
+    : [];
 
   const ld = [
     breadcrumb([["مباراتي", SITE_URL], ["تحضيري", abs("/ministries")], [m.name, abs(`/ministries/${m.slug}`)]]),
@@ -153,6 +167,17 @@ export default async function MinistryPage({ params, searchParams }: { params: P
               })}
             </div>
           </section>
+
+          {passes.length > 0 && (
+            <section aria-label="باس المباريات">
+              <h2 className="mb-1 text-xl font-bold">تحضر لمباراة واحدة؟</h2>
+              <p className="mb-4 text-muted">باس يفتح كل امتحانات ودروس تخصصات المباراة حتى يوم الامتحان.</p>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {passes.map((p) => <PassCard key={p.id} plan={p} signedIn={!!uid} showConcours />)}
+              </div>
+            </section>
+          )}
+
         </div>
       )}
     </>

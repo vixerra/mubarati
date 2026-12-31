@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
@@ -29,7 +29,8 @@ export function UserMenu({ name, email, admin, subscribed }: { name: string; ema
             <p className={`mt-2 text-xs font-medium ${subscribed || admin ? "text-ok" : "text-muted"}`}>{admin ? "مدير" : subscribed ? "اشتراك مفعّل" : "حساب مجاني"}</p>
           </div>
           <div className="pt-1.5" onClick={() => setOpen(false)}>
-            <Link href="/dashboard" className={item}><LayoutDashboard className="size-4 text-muted" />لوحة التحكم</Link>
+            <Link href="/dashboard" className={item}><LayoutDashboard className="size-4 text-muted" />الرئيسية</Link>
+            <Link href="/account" className={item}><UserRound className="size-4 text-muted" />حسابي</Link>
             <Link href="/pricing" className={item}><CreditCard className="size-4 text-muted" />الاشتراك</Link>
             {admin && <Link href="/admin" className={item}><ShieldCheck className="size-4 text-muted" />لوحة الإدارة</Link>}
             <button onClick={() => void signOut({ callbackUrl: "/" })} className={`${item} w-full text-bad`}><LogOut className="size-4" />تسجيل الخروج</button>
