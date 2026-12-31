@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { canAccess, isAdmin, parseOptions, premiumFor } from "~/server/access";
+import { canAccess, isAdmin, parseOptions, mockOpen, premiumFor } from "~/server/access";
 import { AI_DAILY_LIMIT, aiGradingEnabled, gradeWritten, type RubricLine } from "~/server/ai-grade";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
@@ -60,7 +60,7 @@ export const trainingRouter = createTRPCRouter({
       const uid = ctx.session.user.id;
       const cat = await ctx.db.category.findFirst({ where: { id: input.categoryId, published: true }, select: { id: true } });
       if (!cat) throw new TRPCError({ code: "NOT_FOUND" });
-      if (input.kind === "mock" && !(await premiumFor(uid, cat.id))) {
+      if (input.kind === "mock" && !(await mockOpen(uid, cat.id))) {
         const used = await ctx.db.mockAttempt.count({ where: { userId: uid, kind: "mock" } });
         if (used >= FREE_MOCKS) throw new TRPCError({ code: "FORBIDDEN", message: "PAYWALL" });
       }

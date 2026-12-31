@@ -39,6 +39,21 @@ export async function premiumFor(userId: string | undefined | null, categoryId?:
   return (await activePasses(userId)).some((p) => p.categoryIds.includes(categoryId));
 }
 
+/** A specialty whose exams are all free (e.g. a free concours): its full mock exam is free too. */
+export async function allExamsFree(categoryId: string) {
+  const [all, paid] = await Promise.all([
+    db.exam.count({ where: { categoryId, published: true } }),
+    db.exam.count({ where: { categoryId, published: true, isFree: false } }),
+  ]);
+  return all > 0 && paid === 0;
+}
+
+/** Unlimited full mock exams: premium access to the specialty, or a specialty that is entirely free. */
+export async function mockOpen(userId: string | undefined | null, categoryId: string) {
+  if (!userId) return false;
+  return (await allExamsFree(categoryId)) || premiumFor(userId, categoryId);
+}
+
 export async function isAdmin(userId: string | undefined | null) {
   if (!userId) return false;
   const u = await db.user.findUnique({ where: { id: userId }, select: { role: true, banned: true } });
