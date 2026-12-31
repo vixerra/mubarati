@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Briefcase, Wallet, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, Briefcase, Wallet, CalendarDays, CheckCircle2, ChevronLeft, GraduationCap, Info, Landmark, Lock, Play, CalendarRange, Ticket, Timer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -16,6 +16,8 @@ import { TrackIcon } from "~/lib/icons";
 import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
 import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
+import { PassCard } from "~/components/pass-card";
+import { passForSpecialty } from "~/server/passes";
 import { db } from "~/server/db";
 
 type Tab = "exams" | "lessons" | "concours";
@@ -58,6 +60,8 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
   ]);
   const concours = allConcours.filter((c) => c.status !== "past" && c.specialties.some((s) => s.id === cat.id));
   const full = !!sub || admin || (await activePasses(uid)).some((p) => p.categoryIds.includes(cat.id));
+  const pass = full ? null : await passForSpecialty(cat.slug);
+  const passBlock = pass ? <div id="pass" className="scroll-mt-24"><PassCard plan={pass} signedIn={!!uid} /></div> : null;
   const bestOf = (id: string) => best.find((b) => b.examId === id)?._max.score ?? null;
   const done = cat.exams.filter((e) => bestOf(e.id) != null).length;
 
@@ -122,6 +126,11 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                       <CalendarDays className="size-4" />{countdown(concours[0]).text}
                     </Link>
                   )}
+                  {pass && (
+                    <a href="#pass" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-brand-700">
+                      <Ticket className="size-4" />باس المباراة بـ {pass.priceMad} درهم
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -181,9 +190,10 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             </div>
             <aside className="space-y-3">
               <p className="flex items-start gap-2 rounded-3xl bg-white p-5 text-muted ring-1 ring-line"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" />في كل محاولة تُسحب أسئلة جديدة من بنك الامتحان ويتغير ترتيب الأجوبة.</p>
+              {passBlock}
               {!full && (
                 <div className="rounded-3xl bg-ink p-5 text-white">
-                  <p className="font-semibold">افتح كل امتحانات التخصص</p>
+                  <p className="font-semibold">{pass ? "أو افتح كل التخصصات" : "افتح كل امتحانات التخصص"}</p>
                   <p className="mt-1 text-white/75">اشتراك واحد لكل الوزارات والتخصصات والدروس.</p>
                   <Link href="/pricing" className="mt-3 inline-flex items-center gap-1 font-semibold text-white underline-offset-4 hover:underline">عروض الاشتراك <ArrowLeft className="size-4" /></Link>
                 </div>
@@ -193,6 +203,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
         )}
 
         {/* ───────── Lessons ───────── */}
+        {tab !== "exams" && passBlock && <div className="mb-5 max-w-md">{passBlock}</div>}
         {tab === "lessons" && (
           cat.lessons.length ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

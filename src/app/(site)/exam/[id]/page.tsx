@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { ButtonLink, Card } from "~/components/ui";
 import { canAccess, isAdmin, parseOptions, premiumFor } from "~/server/access";
 import { auth } from "~/server/auth";
+import { PassCard } from "~/components/pass-card";
+import { passForSpecialty } from "~/server/passes";
 import { db } from "~/server/db";
 import { perAttempt } from "~/lib/utils";
 import { ExamRunner } from "./exam-runner";
@@ -23,6 +25,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
   if (!exam?.published) notFound();
 
   if (!(await canAccess(session.user.id, exam.isFree, exam.categoryId))) {
+    const pass = await passForSpecialty(exam.category.slug);
     return (
       <div className="mx-auto max-w-lg px-4 py-20">
         <Card className="p-8 text-center">
@@ -34,6 +37,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
             <ButtonLink href={`/tracks/${exam.category.slug}`} variant="outline">رجوع</ButtonLink>
           </div>
         </Card>
+        {pass && <div className="mt-4"><PassCard plan={pass} signedIn /></div>}
       </div>
     );
   }

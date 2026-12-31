@@ -11,6 +11,8 @@ import { canonicalLessonId } from "~/server/seo";
 import { Badge, ButtonLink, Card } from "~/components/ui";
 import { canAccess } from "~/server/access";
 import { auth } from "~/server/auth";
+import { PassCard } from "~/components/pass-card";
+import { passForSpecialty } from "~/server/passes";
 import { db } from "~/server/db";
 import { ProgressBar } from "~/components/course-card";
 import { duration, getCourses, markRead } from "~/server/courses";
@@ -32,6 +34,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (!lesson?.published || !lesson.category.published) notFound();
   const session = await auth();
   const open = await canAccess(session?.user?.id, lesson.isFree, lesson.categoryId);
+  const pass = open ? null : await passForSpecialty(lesson.category.slug);
   const st = lessonStats(lesson.content);
   const sections = parseLesson(lesson.content).filter((b) => b.kind === "h");
 
@@ -161,6 +164,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <ButtonLink href={`/lessons/${lesson.category.slug}`} variant="outline"><ArrowRight className="size-4" />الدروس المجانية</ButtonLink>
           </div>
         </Card>
+        {pass && <div className="mx-auto mt-4 max-w-md text-start"><PassCard plan={pass} signedIn={!!session?.user} /></div>}
         </>
       )}
       </article>

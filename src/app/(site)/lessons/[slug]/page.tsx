@@ -12,6 +12,8 @@ import { TrackIcon } from "~/lib/icons";
 import { cn } from "~/lib/utils";
 import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
+import { PassCard } from "~/components/pass-card";
+import { passForSpecialty } from "~/server/passes";
 import { duration, getCourses, nextLesson } from "~/server/courses";
 import { db } from "~/server/db";
 
@@ -30,6 +32,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const [[c], sub, admin] = await Promise.all([getCourses(uid, { slug }), activeSubscription(uid), isAdmin(uid)]);
   if (!c) notFound();
   const full = !!sub || admin || (await activePasses(uid)).some((p) => p.categorySlugs.includes(slug));
+  const pass = full ? null : await passForSpecialty(slug);
 
   const [exams, contents] = await Promise.all([
     db.exam.findMany({ where: { category: { slug }, published: true }, orderBy: { order: "asc" }, take: 3, select: { id: true, title: true, _count: { select: { questions: true } } } }),
@@ -93,9 +96,10 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               <ButtonLink href={`/lesson/${next.id}`} className="mt-4 w-full justify-center">
                 <PlayCircle className="size-5" />{c.done === c.lessons.length ? "راجع المسار" : started ? "تابع التعلم" : "ابدأ المسار"}
               </ButtonLink>
-              {!full && c.free < c.lessons.length && (
+              {!full && c.free < c.lessons.length && !pass && (
                 <ButtonLink href="/pricing" variant="outline" className="mt-2 w-full justify-center">افتح كل الدروس</ButtonLink>
               )}
+              {pass && c.free < c.lessons.length && <div className="mt-3"><PassCard plan={pass} signedIn={!!uid} /></div>}
               <ul className="mt-5 space-y-2.5 border-t border-line pt-4 text-sm text-muted">
                 <li className="flex items-center gap-2"><BookOpen className="size-4 text-brand-600" />{c.lessons.length} دروس مختصرة</li>
                 {c.diagrams > 0 && <li className="flex items-center gap-2"><Network className="size-4 text-brand-600" />{c.diagrams} مخططات توضيحية</li>}

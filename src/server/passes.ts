@@ -30,3 +30,12 @@ export async function syncConcoursPasses() {
   }
   return missing.length;
 }
+
+/** The pass of the next upcoming concours that opens this specialty, to offer it wherever the specialty is locked. */
+export function passForSpecialty(slug: string) {
+  return db.plan.findFirst({
+    where: { active: true, concours: { published: true, examDate: { gt: new Date() }, specialties: { some: { slug } } } },
+    orderBy: [{ concours: { examDate: "asc" } }, { order: "asc" }],
+    include: { concours: { select: { title: true, slug: true, examDate: true } } },
+  });
+}
