@@ -6,6 +6,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 import { CATALOG_TAG } from "~/server/catalog";
 import { guessGradeSlug, guessMinistrySlug, scrapeEmploiPublic } from "~/server/scrape/emploi-public";
+import { syncConcoursPasses } from "~/server/passes";
 import { autoPublishNotices, noticeToConcours } from "~/server/scrape/to-concours";
 
 const PAGE = 30;
@@ -18,6 +19,7 @@ export const announcementsRouter = createTRPCRouter({
     .mutation(async ({ input }) => {
       const result = await scrapeEmploiPublic({ pages: input.pages, details: 20 });
       const auto = await autoPublishNotices();
+      await syncConcoursPasses();
       revalidateTag(CATALOG_TAG);
       revalidatePath("/concours");
       return { ...result, ...auto };

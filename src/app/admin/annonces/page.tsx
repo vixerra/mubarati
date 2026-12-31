@@ -33,7 +33,7 @@ export default function AnnoncesAdmin() {
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
-  const [pages, setPages] = useState("3");
+  const [pages, setPages] = useState("8");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [pickFor, setPickFor] = useState<Row | null>(null);
 

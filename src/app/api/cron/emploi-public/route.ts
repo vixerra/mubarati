@@ -15,7 +15,8 @@ export async function GET(req: NextRequest) {
   if (!env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const result = await scrapeEmploiPublic({ pages: 3, details: 20 });
+  // The list mixes notices with result lists ("لائحة المدعوين"), so open concours can sit 6–8 pages deep
+  const result = await scrapeEmploiPublic({ pages: 8, details: 25 });
   // Every new notice of a ministry of the site gets its concours page, published at once
   const auto = await autoPublishNotices();
   await syncConcoursPasses();
