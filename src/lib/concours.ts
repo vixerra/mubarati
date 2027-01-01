@@ -103,13 +103,51 @@ export function eligibility(c: { levels: string; fields: string; diplomas?: stri
 }
 
 /** Text of the WhatsApp message announcing a concours. */
-export function shareText(c: { title: string; slug: string; posts: number; deadline: Date | string | null; examDate: Date | string | null }, site: string) {
-  const parts = [`📢 ${c.title}`];
-  if (c.posts) parts.push(`${c.posts} منصبا`);
-  if (c.deadline) parts.push(`آخر أجل للترشيح: ${fmtDate(c.deadline)}`);
-  if (c.examDate) parts.push(`تاريخ الامتحان: ${fmtDate(c.examDate)}`);
-  parts.push(`التفاصيل والتحضير: ${site}/concours/${c.slug}`);
-  return parts.join("\n");
+type ShareInput = {
+  title: string; slug: string; posts: number; deadline: Date | string | null; examDate: Date | string | null;
+  organizer?: string | null; diplomas?: string | null; levels?: string | null; maxAge?: number | null;
+  tests?: string | null; applyUrl?: string | null; ministry?: { name: string } | null;
+};
+
+const clipLine = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+
+/** WhatsApp message for a notice: the essentials a candidate needs, in WhatsApp markdown. */
+export function shareText(c: ShareInput, site: string) {
+  const out: string[] = [`📢 *مباراة ${splitTitle(c.title).name}*`];
+  const scale = splitTitle(c.title).scale;
+  const who = c.organizer || c.ministry?.name;
+  if (who) out.push(`🏛️ ${who}`);
+  out.push("");
+
+  // Who can apply
+  const dipl = (c.diplomas ?? "").replace(/^التخصص:\s*/, "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const levels = splitKeys(c.levels ?? "");
+  if (dipl.length) out.push(`🎓 *الشهادة والتخصص:* ${clipLine(dipl.join("، "), 220)}`);
+  else if (levels.length) out.push(`🎓 *الشهادة:* ${levels.map(levelLabel).join(" أو ")}`);
+  if (c.maxAge) out.push(`👤 *السن:* من 18 إلى ${c.maxAge} سنة`);
+  if (c.posts) out.push(`👥 *المناصب:* ${c.posts}${scale ? ` · ${scale}` : ""}`);
+  else if (scale) out.push(`💼 *الدرجة:* ${scale}`);
+
+  // Dates
+  if (c.deadline) {
+    const d = daysLeft(c.deadline);
+    const left = endOfDay(new Date(c.deadline)) < Date.now() ? " (انتهى)" : d === 0 ? " (اليوم آخر يوم!)" : d <= 7 ? ` (باقي ${d === 1 ? "يوم واحد" : d === 2 ? "يومين" : `${d} أيام`} ⚠️)` : "";
+    out.push(`⏳ *آخر أجل للترشيح:* ${fmtDate(c.deadline)}${left}`);
+  }
+  if (c.examDate) out.push(`📝 *الامتحان الكتابي:* ${fmtDate(c.examDate)}`);
+
+  // Exam content
+  const tests = lines(c.tests ?? "").slice(0, 3);
+  if (tests.length) {
+    out.push("", "📌 *الاختبارات:*");
+    tests.forEach((t) => out.push(`▫️ ${clipLine(t, 110)}`));
+  }
+
+  out.push("");
+  const closed = c.deadline ? endOfDay(new Date(c.deadline)) < Date.now() : false;
+  if (c.applyUrl && !closed) out.push(`🔗 *الترشيح:* ${c.applyUrl}`);
+  out.push(`✅ *كل التفاصيل + التحضير بامتحانات مصححة:*`, `${site}/concours/${c.slug}`);
+  return out.join("\n");
 }
 
 /**
