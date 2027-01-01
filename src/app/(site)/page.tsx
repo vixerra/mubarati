@@ -85,9 +85,9 @@ export default async function Home() {
         <div className="zellige-soft pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pt-14 pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-24 lg:pb-24">
           <div className="fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-muted">
-              <span className="size-2 rounded-full bg-ok" />
-              مباريات الوظيفة العمومية · {fmtNum(ministries.length)} وزارات
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-600/20 bg-brand-50 px-3.5 py-1.5 text-sm font-bold text-brand-700">
+              <span aria-hidden>🏆</span>
+              أول منصة مغربية لامتحانات المباريات المصححة فوريا
             </p>
             <h1 className="mt-6 text-4xl leading-[1.25] font-bold tracking-tight sm:text-[3.25rem] sm:leading-[1.2]">
               حضّر مباراتك
@@ -95,7 +95,7 @@ export default async function Home() {
               <span className="text-brand-600">بثقة، خطوة بخطوة</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-              امتحانات على نمط المباريات السابقة لكل وزارة وكل درجة، بتصحيح فوري يشرح كل جواب، ودروس مركزة على ما يتكرر يوم الاختبار.
+              في <bdi className="font-semibold text-ink">مباراتي.com</bdi>: امتحانات على نمط المباريات السابقة لكل وزارة ({fmtNum(ministries.length)} وزارات) وكل درجة، بتصحيح فوري يشرح كل جواب، ودروس مركزة على ما يتكرر يوم الاختبار.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/register" className="inline-flex h-14 items-center gap-2 rounded-2xl bg-brand-600 px-7 font-semibold text-white transition-all hover:bg-brand-700 active:scale-[0.98]">
