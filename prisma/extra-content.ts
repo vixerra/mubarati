@@ -6,7 +6,7 @@ import type { ExamDef, LessonDef } from "./content";
 import { infoJava, infoMeriseUml, infoSystemes, infoWeb, lessonAlgo, lessonCyberMaroc, lessonJava, lessonLinux, lessonMerise, lessonReseauxOsi, lessonUml, lessonWeb } from "./cours-info";
 import { maeDroitDiplo, maeEcoInternationale, maeOnu, maePolitiqueEtrangere, lessonDroitDiplo, lessonOnu, lessonOrgRegionales, lessonPolitiqueEtrangere, lessonRedactionDiplo, lessonTheoriesRi } from "./cours-mae";
 import { eduCompetencesNmou, eduGestionClasse, lessonCompetences, lessonDidaAmazigh, lessonDidaAnglais, lessonDidaArabe, lessonDidaEps, lessonDidaFrancais, lessonDidaHg, lessonDidaInfo, lessonDidaIslam, lessonDidaMaths, lessonDidaPhilo, lessonDidaSciences, lessonGestionClasse, lessonLegislationEdu, lessonMethodeEcritEdu, lessonNmou } from "./cours-edu";
-import { gcRdmMarches, lessonAccueilReunion, lessonBiomed, lessonBureautique, lessonChantier, lessonClassement, lessonLeanQualite, lessonMarchesPublics, lessonRdm, secBureautique } from "./cours-autres";
+import { gcRdmMarches, lessonAccueilReunion, lessonArchivage, secArchivage, lessonBiomed, lessonBureautique, lessonChantier, lessonClassement, lessonLeanQualite, lessonMarchesPublics, lessonRdm, secBureautique } from "./cours-autres";
 import { gesAnalyseFinanciere, gesComptaAnalytique, gesComptaCourante, gesGrh, gesMathsFin, gesStatistiques, lessonAnalyseFinanciere, lessonComptaAnalytique, lessonComptaCourante, lessonGrh, lessonInventaire, lessonMathsFin, lessonRedactionAdmin, lessonStats, lessonSujetsMefGeneral, lessonSujetsMefSpecial } from "./cours-gestion";
 
 type Pack = { exams: ExamDef[]; lessons: LessonDef[] };
@@ -20,7 +20,7 @@ const COMPTA: Pack = { exams: [gesComptaCourante, gesAnalyseFinanciere], lessons
 const GESTION: Pack = { exams: [gesComptaAnalytique, gesMathsFin], lessons: [lessonComptaAnalytique, lessonMathsFin] };
 const RH: Pack = { exams: [gesGrh], lessons: [lessonGrh] };
 const STATS: Pack = { exams: [gesStatistiques], lessons: [lessonStats] };
-const SEC: Pack = { exams: [secBureautique], lessons: [lessonRedactionAdmin, lessonBureautique, lessonClassement, lessonAccueilReunion] };
+const SEC: Pack = { exams: [secBureautique, secArchivage], lessons: [lessonRedactionAdmin, lessonBureautique, lessonClassement, lessonArchivage, lessonAccueilReunion] };
 const MAE_RI: Pack = { exams: [maeOnu, maeDroitDiplo, maePolitiqueEtrangere], lessons: [lessonOnu, lessonDroitDiplo, lessonPolitiqueEtrangere, lessonOrgRegionales, lessonTheoriesRi, lessonRedactionDiplo] };
 const MAE_ECO: Pack = { exams: [maeEcoInternationale, maePolitiqueEtrangere, maeOnu], lessons: [lessonPolitiqueEtrangere, lessonOrgRegionales, lessonOnu, lessonRedactionDiplo] };
 const MAE_DROIT: Pack = { exams: [maeDroitDiplo, maeOnu, maePolitiqueEtrangere], lessons: [lessonDroitDiplo, lessonOnu, lessonPolitiqueEtrangere, lessonOrgRegionales, lessonRedactionDiplo] };

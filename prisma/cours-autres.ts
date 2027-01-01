@@ -97,6 +97,69 @@ Discrétion et secret professionnel, sens de l'organisation, courtoisie, réacti
 ! Question d'oral : « Deux responsables vous demandent un travail urgent en même temps : que faites-vous ? »`,
 };
 
+export const secArchivage: ExamDef = {
+  title: "L'archivage : cycle de vie, procédure, SAE et GED",
+  lang: "fr",
+  durationMin: 15,
+  questions: [
+    { text: "L'archivage se définit comme :", options: ["La conservation organisée de documents qui ne servent plus à la gestion courante mais doivent être gardés, notamment comme preuve", "La destruction des documents inutiles", "L'enregistrement du courrier arrivée", "La saisie des documents dans un tableur"], answer: 0, explanation: "C'est la dernière étape du classement : on conserve et on range les documents anciens pour pouvoir les retrouver et s'en servir comme preuve." },
+    { text: "Lequel n'est PAS un objectif de l'archivage ?", options: ["Augmenter le nombre de copies papier dans les bureaux", "Bien conserver les documents", "Retrouver l'information facilement et rapidement", "Réduire l'encombrement et les coûts"], answer: 0, explanation: "L'archivage vise au contraire à désencombrer ; il sert aussi de moyen de preuve." },
+    { text: "Les documents utilisés de façon habituelle et fréquente dans le service sont des archives :", options: ["Courantes (vivantes)", "Intermédiaires (semi-vivantes)", "Définitives", "Historiques"], answer: 0, explanation: "Premier âge : elles restent dans les bureaux, à portée de main." },
+    { text: "Des dossiers d'affaires déjà traitées, consultés rarement mais conservés pour des besoins administratifs ou juridiques pendant une durée fixée, sont des archives :", options: ["Intermédiaires (semi-vivantes)", "Courantes", "Définitives", "Numériques"], answer: 0, explanation: "Deuxième âge : on les garde près des bureaux (préarchivage) jusqu'à la fin de leur durée d'utilité." },
+    { text: "Les archives définitives sont conservées :", options: ["Sans limitation de durée, pour leur intérêt historique ou patrimonial", "Pendant un an", "Jusqu'au départ du fonctionnaire", "Jusqu'à leur numérisation, puis détruites"], answer: 0, explanation: "Troisième âge : seuls les documents ayant une valeur historique ou patrimoniale y entrent." },
+    { text: "L'ordre correct des trois âges des archives est :", options: ["Courantes → intermédiaires → définitives", "Définitives → intermédiaires → courantes", "Intermédiaires → courantes → définitives", "Courantes → définitives → intermédiaires"], answer: 0, explanation: "C'est le cycle de vie du document, de son usage quotidien à sa conservation historique ou à sa destruction." },
+    { text: "Stocker des documents sur Google Drive ou compresser des dossiers sur son ordinateur relève de l'archivage :", options: ["Numérique (électronique)", "Manuel (papier)", "Définitif", "Courant"], answer: 0, explanation: "L'archivage manuel concerne les documents papier ; l'archivage numérique concerne les fichiers informatiques." },
+    { text: "Dans la procédure d'archivage, avant d'archiver, on doit d'abord :", options: ["Déterminer quels documents doivent être archivés", "Détruire tous les anciens dossiers", "Numériser tous les documents sans tri", "Envoyer les documents aux Archives du Maroc"], answer: 0, explanation: "Étapes : choisir les documents, connaître leur durée d'usage, faire des tris périodiques, faire le récolement, puis archiver." },
+    { text: "Le récolement des archives consiste à :", options: ["Vérifier, inventaire en main, la présence et l'état des documents", "Coller les documents déchirés", "Classer par ordre alphabétique", "Envoyer les documents par courrier"], answer: 0, explanation: "C'est un contrôle : on compare ce qui est conservé avec l'inventaire." },
+    { text: "Les quatre étapes de la gestion d'un document d'archive, de son émission à sa fin, sont :", options: ["Identification et authentification, stockage, conservation et consultation, destruction ou classement final", "Saisie, impression, signature, envoi", "Réception, ouverture, visa, distribution", "Rédaction, relecture, correction, publication"], answer: 0, explanation: "La dernière étape décide du sort final : destruction, ou conservation définitive." },
+    { text: "Un local d'archives doit être :", options: ["Sécurisé, à l'abri de l'humidité, de la lumière, de la poussière et de la chaleur, loin des risques d'incendie ou d'inondation", "Éclairé en plein soleil pour faciliter la lecture", "Placé près des canalisations", "Ouvert à tout le public sans contrôle"], answer: 0, explanation: "On prévoit aussi une salle de consultation séparée." },
+    { text: "Le SAE (système d'archivage électronique) sert à :", options: ["Conserver des documents numériques sur le long terme sans qu'ils puissent être modifiés, pour servir de preuve", "Envoyer des courriels", "Calculer les salaires", "Imprimer les documents en couleur"], answer: 0, explanation: "Son intérêt principal est l'intégrité : le document peut être produit devant un tribunal." },
+    { text: "La GED (gestion électronique des documents) désigne :", options: ["Un procédé informatisé pour produire, organiser, diffuser et gérer les documents d'une organisation, et les logiciels qui le font", "Un classeur métallique", "Le registre du courrier départ", "Une loi sur les archives"], answer: 0, explanation: "En anglais : DMS (Document Management System) ou EDM (Electronic Document Management)." },
+    { text: "La dématérialisation des documents consiste à :", options: ["Remplacer les documents papier par des fichiers informatiques", "Détruire les documents papier sans copie", "Photocopier les documents", "Classer les documents par couleur"], answer: 0, explanation: "Elle s'accompagne d'outils comme la signature électronique (au Maroc, loi 43.20 sur les services de confiance)." },
+    { text: "Différence entre SAE et GED :", options: ["La GED gère les documents vivants et leur circulation ; le SAE les conserve figés à long terme", "Ce sont deux noms du même logiciel", "Le SAE sert à écrire les documents, la GED à les détruire", "La GED ne concerne que le papier"], answer: 0, explanation: "On travaille sur un document dans la GED, puis on le verse dans le SAE quand il doit être conservé sans modification." },
+  ],
+};
+
+export const lessonArchivage: LessonDef = {
+  title: "L'archivage : définition, types, procédure, SAE et GED",
+  lang: "fr",
+  content: `# Définition
+L'archivage est la dernière étape du classement : on conserve et on range des documents qui ne servent plus à la gestion courante mais qu'il faut garder, notamment pour servir de preuve.
+# Objectifs
+- Bien conserver les documents
+- Retrouver l'information facilement et rapidement
+- Réduire l'encombrement et les coûts
+- Disposer d'un moyen de preuve
+# Types d'archivage
+Selon le support : **manuel** (papier, classeurs, boîtes) ou **numérique** (fichiers sur ordinateur, serveur, cloud comme Google Drive, dossiers compressés)
+@pyramid Selon l'âge du document
+- Archives définitives : intérêt historique ou patrimonial, conservées sans limite de durée
+- Archives intermédiaires (semi-vivantes) : affaires traitées, consultées rarement, gardées près des bureaux pendant une durée fixée
+- Archives courantes (vivantes) : usage habituel et fréquent, dans les bureaux
+@end
+# La procédure d'archivage
+@flow Comment archiver ses documents administratifs
+- Déterminer quels documents doivent être archivés
+- Connaître la durée d'usage de chaque document
+- Faire des tris périodiques avant l'archivage définitif
+- Faire le récolement (vérifier les documents avec l'inventaire)
+- Archiver
+@end
+@flow Gestion d'un document d'archive, de son émission à sa fin
+- Identification et authentification
+- Stockage
+- Conservation et consultation
+- Destruction ou classement final
+@end
+# Le local d'archives
+Salle sécurisée, avec une salle de consultation ; loin des risques (incendie, inondation, nuisibles) ; à l'abri de la poussière, de la lumière, de l'humidité et de la chaleur.
+# SAE, GED et dématérialisation
+**SAE** (système d'archivage électronique) : conserve les documents numériques sur le long terme sans modification possible, pour pouvoir les produire comme preuve, y compris devant un tribunal.
+**GED** (gestion électronique des documents, en anglais DMS ou EDM) : procédé et logiciels pour produire, organiser, diffuser et gérer les documents papier ou électroniques d'une organisation.
+**Dématérialisation** : remplacer les documents papier par des fichiers informatiques.
+! À retenir pour le QCM : les trois âges (courantes, intermédiaires, définitives), la différence GED (documents vivants) et SAE (conservation figée), et la loi 69.99 relative aux archives au Maroc.`,
+};
+
 // ───────────────────────── Civil engineering ─────────────────────────
 
 export const gcRdmMarches: ExamDef = {
