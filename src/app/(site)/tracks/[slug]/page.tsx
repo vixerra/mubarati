@@ -17,7 +17,7 @@ import { LANG_LABEL, cn, perAttempt, scoreTone } from "~/lib/utils";
 import { activePasses, activeSubscription, isAdmin } from "~/server/access";
 import { auth } from "~/server/auth";
 import { PassCard } from "~/components/pass-card";
-import { GoalButton } from "~/components/goal-button";
+import { GoalCard } from "~/components/goal-button";
 import { passForSpecialty } from "~/server/passes";
 import { db } from "~/server/db";
 
@@ -124,11 +124,11 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
             <Link href={`/ministries/${cat.ministry.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.ministry.shortName || cat.ministry.name}</Link>
             <ChevronLeft className="size-4 text-muted" />
             <Link href={`/ministries/${cat.ministry.slug}?g=${cat.grade.slug}`} className="rounded-full bg-subtle px-3 py-1 text-muted hover:text-ink">{cat.grade.shortName}</Link>
-            {uid && <span className="ms-auto flex items-center gap-2"><GoalButton categoryId={cat.id} date={examDay} isGoal={me?.goalCategoryId === cat.id} />{me?.goalCategoryId === cat.id && <Link href="/ministries" className="text-sm font-medium text-brand-600 hover:underline">بدّل</Link>}</span>}
           </nav>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px] lg:items-center">
-            <div className="fade-up flex items-start gap-4">
+            <div className="fade-up">
+            <div className="flex items-start gap-4">
               <span className="grid size-16 shrink-0 place-items-center rounded-3xl bg-brand-600 text-white"><TrackIcon name={cat.icon} className="size-8" /></span>
               <div className="min-w-0">
                 <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{cat.name}</h1>
@@ -151,6 +151,8 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                   )}
                 </div>
               </div>
+            </div>
+            <div className="mt-5"><GoalCard categoryId={cat.id} date={examDay} isGoal={me?.goalCategoryId === cat.id} hasOther={!!me?.goalCategoryId && me.goalCategoryId !== cat.id} signedIn={!!uid} /></div>
             </div>
 
             {/* The plan in 4 steps, with the one thing to do next */}
