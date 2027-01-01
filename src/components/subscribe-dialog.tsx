@@ -326,12 +326,12 @@ function PaymentFlow({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 }
 
 /** "اشترك" button of a paid plan: opens the bank-transfer pop-up (or sends to login first). */
-export function SubscribeButton({ plan, signedIn, highlighted }: { plan: Plan; signedIn: boolean; highlighted?: boolean }) {
+export function SubscribeButton({ plan, signedIn, highlighted, label = "اشترك", className = "mt-6 w-full" }: { plan: Plan; signedIn: boolean; highlighted?: boolean; label?: string; className?: string }) {
   const [open, setOpen] = useState(false);
   if (!signedIn) {
     return (
-      <ButtonLink href="/login?callbackUrl=%2Fpricing" variant={highlighted ? "primary" : "outline"} className="mt-6 w-full">
-        اشترك
+      <ButtonLink href="/login?callbackUrl=%2Fpricing" variant={highlighted ? "primary" : "outline"} className={className}>
+        {label}
       </ButtonLink>
     );
   }
@@ -339,13 +339,13 @@ export function SubscribeButton({ plan, signedIn, highlighted }: { plan: Plan; s
     <>
       <Button
         variant={highlighted ? "primary" : "outline"}
-        className="mt-6 w-full"
+        className={className}
         onClick={() => {
           setOpen(true);
           track("paywall_open");
         }}
       >
-        اشترك
+        {label}
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title={`الاشتراك · ${plan.name}`}>
         {open && <PaymentFlow plan={plan} onClose={() => setOpen(false)} />}

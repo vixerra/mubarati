@@ -1,16 +1,30 @@
 import { Check, Ticket } from "lucide-react";
 
+import { PassChoice } from "~/components/pass-choice";
 import { SubscribeButton } from "~/components/subscribe-dialog";
 import { ButtonLink } from "~/components/ui";
 import { fmtDate } from "~/lib/concours";
 import { fmtNum } from "~/lib/utils";
+import { db } from "~/server/db";
+
+/** The cheapest active one-month full subscription, offered next to a pass. */
+const monthlyPlan = () =>
+  db.plan.findFirst({ where: { active: true, concoursId: null, durationDays: { gte: 28, lte: 31 } }, orderBy: { priceMad: "asc" }, select: { id: true, name: true, priceMad: true, durationDays: true } });
 
 export type PassPlan = { id: string; name: string; priceMad: number; durationDays: number; features: string; concours: { title: string; slug: string; examDate: Date | null } | null };
 
 /** A concours pass offer: price, what it opens, until when, and the transfer pop-up. */
-export function PassCard({ plan, signedIn, owned, showConcours }: { plan: PassPlan; signedIn: boolean; owned?: Date | null; showConcours?: boolean }) {
+export async function PassCard({ plan, signedIn, owned, showConcours }: { plan: PassPlan; signedIn: boolean; owned?: Date | null; showConcours?: boolean }) {
   const until = plan.concours?.examDate ? `حتى ${fmtDate(new Date(plan.concours.examDate.getTime() + 86_400_000))}` : `${plan.durationDays} يوما`;
   const features = plan.features.split("\n").filter(Boolean);
+  // Buying from here: the pass, with the monthly subscription as a second choice
+  if (!owned && !showConcours) {
+    const monthly = await monthlyPlan();
+    if (monthly && monthly.priceMad > plan.priceMad) {
+      const perks = ["كل امتحانات ودروس تخصصات هذه المباراة", "الامتحان الأبيض الكامل", plan.concours?.examDate ? "صالح حتى يوم الامتحان" : `صالح ${plan.durationDays} يوما`];
+      return <PassChoice pass={{ id: plan.id, name: plan.name, priceMad: plan.priceMad, durationDays: plan.durationDays }} monthly={monthly} until={until} passPerks={perks} signedIn={signedIn} />;
+    }
+  }
   return (
     <div className="rounded-2xl border border-brand-600/30 bg-gradient-to-br from-brand-50 to-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex items-start gap-3">
