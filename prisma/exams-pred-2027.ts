@@ -114,3 +114,63 @@ export const lessonPredJus2027: LessonDef = {
 ! هذه أسئلة متوقعة وليست تسريبا: هي مبنية على ما يتكرر وعلى القوانين الجديدة. لا أحد يعرف الأسئلة الحقيقية قبل يوم الامتحان.
 `,
 };
+
+/**
+ * Inspecteurs des finances (31 January 2027): public procurement reform, tax reform, audit and
+ * financial analysis, the fields the 2010 papers and the written test programme keep coming back to.
+ * Checked: decree 2.22.431 in force on 1 September 2023 with 30% reserved to SMEs; VAT cut to two
+ * rates (10% and 20%) from 1 January 2026 (finance laws 2024 to 2026).
+ */
+export const predIgf2027: ExamDef = {
+  title: "Questions probables 2027 : marchés publics, fiscalité et audit (IGF)",
+  lang: "fr",
+  durationMin: 25,
+  questions: [
+    { text: "Le décret actuellement applicable aux marchés publics au Maroc porte le numéro :", options: ["2.22.431", "2.12.349", "2.06.388", TF], answer: 0, explanation: "Le décret 2.22.431 du 8 mars 2023, entré en vigueur le 1er septembre 2023, a remplacé le décret 2.12.349 de 2013." },
+    { text: "Le décret 2.22.431 réserve aux PME, coopératives et auto-entrepreneurs au moins :", options: ["30% du montant prévisionnel des marchés", "10%", "50%", TF], answer: 0, explanation: "La part réservée est passée de 20% à 30% ; les acheteurs publics doivent en rendre compte chaque année." },
+    { text: "Le décret 2.22.431 s'applique :", options: ["À l'État, aux collectivités territoriales et aux établissements publics concernés", "Uniquement aux ministères", "Uniquement aux communes", TF], answer: 0, explanation: "Il unifie les règles pour l'État, les collectivités territoriales et les établissements publics, auparavant régis par des textes distincts." },
+    { text: "Le mode de passation de principe des marchés publics est :", options: ["L'appel d'offres", "Le marché négocié", "Le bon de commande", TF], answer: 0, explanation: "L'appel d'offres (ouvert ou restreint) est la règle ; la procédure négociée et les bons de commande sont des exceptions encadrées." },
+    { text: "Les avis et documents des marchés publics sont publiés sur :", options: ["Le portail marocain des marchés publics", "Le site de la Cour des comptes", "Le Bulletin officiel uniquement", TF], answer: 0, explanation: "www.marchespublics.gov.ma, qui permet aussi la soumission électronique." },
+    { text: "Depuis le 1er janvier 2026, la TVA marocaine compte :", options: ["Deux taux : 10% et 20%", "Quatre taux : 7%, 10%, 14% et 20%", "Un taux unique de 20%", TF], answer: 0, explanation: "La réforme lancée par la LF 2024 a supprimé progressivement les taux de 7% et 14% (2024–2026)." },
+    { text: "Avec la réforme de l'IS engagée par la LF 2023, le taux normal visé en 2026 est de :", options: ["20%", "31%", "15%", TF], answer: 0, explanation: "Convergence vers 20% ; 35% pour les bénéfices à partir de 100 millions de dirhams et 40% pour les établissements de crédit et assurances." },
+    { text: "La loi-cadre portant réforme fiscale est la loi :", options: ["69.19", "130.13", "47.06", TF], answer: 0, explanation: "Loi-cadre 69.19 (2021) : équité, neutralité, élargissement de l'assiette. 130.13 est la LOF ; 47.06 la fiscalité des collectivités locales." },
+    { text: "Selon le référentiel COSO, le contrôle interne comprend :", options: ["Cinq composantes", "Trois composantes", "Sept composantes", TF], answer: 0, explanation: "Environnement de contrôle, évaluation des risques, activités de contrôle, information et communication, pilotage (17 principes depuis 2013)." },
+    { text: "L'audit de performance apprécie principalement :", options: ["L'économie, l'efficience et l'efficacité", "Uniquement la régularité des dépenses", "La conformité fiscale des contribuables", TF], answer: 0, explanation: "Les « 3E » : économie des moyens, efficience (résultats/moyens), efficacité (résultats/objectifs)." },
+    { text: "L'efficience se mesure par le rapport entre :", options: ["Les résultats obtenus et les moyens mis en œuvre", "Les résultats obtenus et les objectifs fixés", "Les dépenses et les recettes", TF], answer: 0, explanation: "L'efficacité compare résultats et objectifs ; l'efficience rapporte les résultats aux moyens." },
+    { text: "Les normes internationales des institutions supérieures de contrôle sont les :", options: ["ISSAI de l'INTOSAI", "IFRS de l'IASB", "ISO 9001", TF], answer: 0, explanation: "ISSAI : International Standards of Supreme Audit Institutions, publiées par l'INTOSAI." },
+    { text: "Le modèle des « trois lignes » de l'IIA place l'audit interne en :", options: ["Troisième ligne, indépendante du management", "Première ligne, avec les opérationnels", "Dehors de l'organisation", TF], answer: 0, explanation: "1re ligne : management opérationnel ; 2e : fonctions de gestion des risques et conformité ; 3e : audit interne." },
+    { text: "Le fonds de roulement financier se calcule par :", options: ["Financement permanent − actif immobilisé", "Actif circulant − dettes fournisseurs", "Capitaux propres − dettes", TF], answer: 0, explanation: "Trésorerie nette = FR − BFR (présentation du bilan financier du CGNC)." },
+    { text: "Un projet d'investissement est rentable si sa VAN est :", options: ["Positive", "Négative", "Égale au coût d'investissement", TF], answer: 0, explanation: "VAN > 0 : les flux actualisés dépassent l'investissement ; le TRI est le taux qui annule la VAN." },
+    { text: "Le contrôle de la Cour des comptes sur la gestion des ordonnateurs relève de :", options: ["La discipline budgétaire et financière", "Le contrôle fiscal", "Le contrôle de constitutionnalité", TF], answer: 0, explanation: "Code des juridictions financières (loi 62.99) : jugement des comptes, discipline budgétaire et financière, contrôle de la gestion, suivi des déclarations de patrimoine." },
+    { text: "La séparation des ordonnateurs et des comptables signifie que :", options: ["Celui qui décide la dépense n'est pas celui qui la paie", "Les comptables sont nommés par le Parlement", "L'ordonnateur tient la caisse", TF], answer: 0, explanation: "Principe du règlement général de comptabilité publique : l'ordonnateur engage, liquide et ordonnance ; le comptable paie après contrôle." },
+  ],
+};
+
+/**
+ * Ministry of Industry and Trade (21 March 2027): economy, trade, quality and industrial news.
+ * Checked: Gotion High-Tech battery gigafactory agreement signed in Rabat on 6 June 2024
+ * (12.8 billion dirhams, Kenitra).
+ */
+export const predInd2027: ExamDef = {
+  title: "أسئلة متوقعة 2027: الاقتصاد والتجارة والجودة (وزارة الصناعة والتجارة)",
+  lang: "ar",
+  durationMin: 20,
+  common: true,
+  questions: [
+    { text: "أول مصنع ضخم لبطاريات السيارات الكهربائية بإفريقيا (Gigafactory) تقيمه بالمغرب شركة:", options: ["Gotion High-Tech بالقنيطرة", "Renault بطنجة", "Stellantis بالدار البيضاء", "Boeing بالنواصر"], answer: 0, explanation: "اتفاقية استثمار وقعت بالرباط في 6 يونيو 2024 بقيمة 12.8 مليار درهم، في المنطقة الحرة أطلانتيك بالقنيطرة (بطاريات LFP)." },
+    { text: "مصنع Stellantis (PSA سابقا) بالمغرب يوجد في:", options: ["القنيطرة", "طنجة", "فاس", "وجدة"], answer: 0, explanation: "افتتح سنة 2019 بالمنطقة الحرة أطلانتيك بالقنيطرة؛ ومصنع رونو بملوسة (طنجة) منذ 2012." },
+    { text: "ميناء طنجة المتوسط بدأ استغلاله سنة:", options: ["2007", "1999", "2015", "2020"], answer: 0, explanation: "دخل الخدمة سنة 2007، وأضيف إليه ميناء طنجة المتوسط 2 سنة 2019." },
+    { text: "منطقة التجارة الحرة القارية الإفريقية تعرف اختصارا بـ:", options: ["ZLECAf", "UMA", "CEDEAO", "OMC"], answer: 0, explanation: "Zone de libre-échange continentale africaine، صادق عليها المغرب سنة 2019." },
+    { text: "اتفاق الشراكة بين المغرب والاتحاد الأوروبي دخل حيز التنفيذ سنة:", options: ["2000", "1986", "2012", "2021"], answer: 0, explanation: "وقع سنة 1996 ودخل حيز التنفيذ في مارس 2000، ثم منح المغرب «الوضع المتقدم» سنة 2008." },
+    { text: "قواعد Incoterms تصدرها:", options: ["غرفة التجارة الدولية", "منظمة التجارة العالمية", "صندوق النقد الدولي", "الأمم المتحدة"], answer: 0, explanation: "آخر نسخة Incoterms 2020 وتضم 11 قاعدة (EXW، FOB، CIF، DDP…)." },
+    { text: "في قاعدة FOB تنتقل المخاطر إلى المشتري:", options: ["عند وضع البضاعة على متن السفينة في ميناء الشحن", "عند وصول البضاعة إلى مستودع المشتري", "عند خروجها من مصنع البائع", "بعد أداء الرسوم الجمركية"], answer: 0, explanation: "Free On Board: البائع يتحمل المصاريف والمخاطر إلى غاية الشحن على متن السفينة." },
+    { text: "المعيار الدولي لأنظمة تدبير الجودة هو:", options: ["ISO 9001", "ISO 14001", "ISO 45001", "ISO 27001"], answer: 0, explanation: "14001 للبيئة، 45001 للصحة والسلامة المهنية، 27001 لأمن المعلومات." },
+    { text: "المعيار المتعلق بكفاءة مختبرات الاختبار والمعايرة هو:", options: ["ISO/IEC 17025", "ISO 9001", "ISO 22000", "ISO 50001"], answer: 0, explanation: "17025 أساس اعتماد المختبرات؛ 22000 لسلامة الأغذية؛ 50001 لتدبير الطاقة." },
+    { text: "عدد الوحدات الأساسية في النظام الدولي للوحدات (SI) هو:", options: ["7", "5", "10", "12"], answer: 0, explanation: "المتر، الكيلوغرام، الثانية، الأمبير، الكلفن، المول، الشمعة (كانديلا)." },
+    { text: "القانون المتعلق بالتقييس والشهادة بالمطابقة والاعتماد هو:", options: ["12.06", "31.08", "104.12", "17.97"], answer: 0, explanation: "31.08 حماية المستهلك، 104.12 حرية الأسعار والمنافسة، 17.97 الملكية الصناعية." },
+    { text: "حماية الملكية الصناعية بالمغرب ينظمها القانون:", options: ["17.97", "15.95", "53.05", "69.99"], answer: 0, explanation: "ويطبقه المكتب المغربي للملكية الصناعية والتجارية (OMPIC)." },
+    { text: "القطاع الأول في الصادرات الصناعية المغربية خلال السنوات الأخيرة هو:", options: ["صناعة السيارات", "النسيج", "الصناعة الغذائية", "الصناعة التقليدية"], answer: 0, explanation: "تجاوزت صادرات قطاع السيارات الفوسفاط ومشتقاته وأصبحت الأولى منذ منتصف العقد الماضي." },
+    { text: "ينظم المغرب كأس العالم لكرة القدم 2030 بشراكة مع:", options: ["إسبانيا والبرتغال", "فرنسا وإيطاليا", "مصر والسعودية", "الجزائر وتونس"], answer: 0, explanation: "ملف مشترك أعلنه الاتحاد الدولي سنة 2024، مع مشاريع كبرى في البنيات التحتية والنقل." },
+    { text: "نسبة الصفقات العمومية المخصصة للمقاولات الصغرى والمتوسطة حسب المرسوم 2.22.431:", options: ["30%", "20%", "10%", "50%"], answer: 0, explanation: "تشمل المقاولات الصغرى والمتوسطة والتعاونيات والمقاولين الذاتيين، والمرسوم ساري منذ فاتح شتنبر 2023." },
+  ],
+};

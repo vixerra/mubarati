@@ -27,7 +27,7 @@ import { indAgroEco, indMecaAuto, indMetroQualite, indMissions, lessonIndMeca, l
 import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing, t4Synthese, t4TP } from "./exams-sante-tech4";
 import { igfControleAr, igfFinPub, lessonIgfFinPub, lessonIgfMethode, lessonIgfOral, lessonIgfPresentation, lessonIgfSujets } from "./exams-igf";
 import { realJus14062026 } from "./exams-jus-2026";
-import { lessonPredJus2027, predJusActu2027, predJusBureau2027, predJusDroit2027 } from "./exams-pred-2027";
+import { lessonPredJus2027, predIgf2027, predInd2027, predJusActu2027, predJusBureau2027, predJusDroit2027 } from "./exams-pred-2027";
 import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info, realFinT3Reseaux } from "./exams-real-2026";
 import { amazighExam, eduDidactique, eduSciences, eduSysteme, lessonEduDidactique, lessonEduMethode, lessonEduOrg, lessonEduReforme, lessonEduSciences, primArabe, primFrancais, primMaths, primSciences, secAnglais, secArabe, secEPS, secFrancais, secHistGeo, secInfo, secIslamique, secMaths, secPC, secPhilo, secSVT } from "./exams-education";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
@@ -256,7 +256,7 @@ export const MINISTRIES: MinistryDef[] = [
     posts: "متصرف، تقني، مهندس دولة",
     filieres: [
       S("fin-adm3-eco", "adm3", "الاقتصاد والتدبير", "chart", "الاقتصاد العام، المحاسبة، التدبير الاستراتيجي.", [ecoGenerale, "tasyir-0", "tasyir-1"], [lessonEco, "tasyir-0", "tasyir-1"]),
-      S("fin-insp", "insp-fin", "المفتشية العامة للمالية", "shield", "منهجية المقال في 5 ساعات، المالية العمومية بالفرنسية، أجهزة الرقابة، الاقتصاد والسياسات العمومية، والتحضير للشفوي.", [igfFinPub, igfControleAr, financesPubliques, "tasyir-2", fiscalite, ecoGenerale], [lessonIgfPresentation, lessonIgfMethode, lessonIgfFinPub, lessonIgfSujets, lessonIgfOral, lessonFinances, lessonFisc, lessonEco, "tasyir-2"], FIN_INSP),
+      S("fin-insp", "insp-fin", "المفتشية العامة للمالية", "shield", "منهجية المقال في 5 ساعات، المالية العمومية بالفرنسية، أجهزة الرقابة، الاقتصاد والسياسات العمومية، والتحضير للشفوي.", [igfFinPub, igfControleAr, predIgf2027, financesPubliques, "tasyir-2", fiscalite, ecoGenerale], [lessonIgfPresentation, lessonIgfMethode, lessonIgfFinPub, lessonIgfSujets, lessonIgfOral, lessonFinances, lessonFisc, lessonEco, "tasyir-2"], FIN_INSP),
       S("fin-adm3-finpub", "adm3", "المالية العامة والجبايات", "calc", "قانون المالية، الميزانية، النظام الجبائي.", ["tasyir-2", fiscalite], ["tasyir-2", lessonFisc]),
       S("fin-tech3-compta", "tech3", "تدبير المقاولات - المالية - المحاسبة", "calc", "المحاسبة العامة، الجبايات (IS، IR، TVA)، التحليل المالي، الاقتصاد وقانون الأعمال. لحاملي دبلوم تقني متخصص في المحاسبة والمالية أو محاسبة الشركات أو المحاسبة والضرائب أو المحاسبة والتسيير.", [realFinT3Compta, realChuCompta, realFinT3Culture, finComptaGenerale, finFiscalite, finEcoGestion, finCultureEco, "tasyir-0", "tasyir-2"], [lessonFinCompta, "tasyir-0", "tasyir-2"], FIN_T3(320)),
       S("fin-tech3-info", "tech3", "تنمية المعلوميات", "code", "SQL المتقدم، Merise، الخوارزميات، Java، الويب. على نمط مباراة الخزينة العامة 2014.", [realFinT3Info, realFinT3Culture, finDevInfo, tsInfoMerise, finCultureEco, "info-0", "info-1"], ["info-1", "info-0"], FIN_T3(21)),
@@ -319,18 +319,18 @@ export const MINISTRIES: MinistryDef[] = [
     description: "وزارة الصناعة والتجارة والاستثمار والإدماج الاقتصادي: مهندسون، متصرفون، تقنيون.",
     posts: "مهندس دولة، متصرف د2 ود3، تقني د3، مساعد تقني د2",
     filieres: [
-      S("ind-ing-cyber", "ing", "الأمن السيبراني والذكاء الاصطناعي", "code", "مبادئ الأمن، التشفير، الهجمات، التعلم الآلي.", [ingCyberIA, ingSI, finReseaux, indMissions], [lessonCyber, lessonIndMinistere], IND(2)),
-      S("ind-ing-indus", "ing", "الهندسة الصناعية واللوجستيك", "cog", "Lean، الجودة، تدبير المخزون، سلاسل الإمداد.", [ingIndusLog, adm2Audit, indMissions], [lessonIndMinistere], IND(9)),
-      S("ind-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil, "ing-1", indMissions], [lessonGC, "ing-1", lessonIndMinistere], IND(1)),
-      S("ind-adm2-audit", "adm2", "التدقيق ومراقبة التسيير والتدبير المالي", "chart", "المراقبة الداخلية، عتبة المردودية، الانحرافات، التحليل المالي.", [adm2Audit, finComptaGenerale, finFiscalite, indMissions], [lessonAudit, lessonFinCompta, lessonIndMinistere], IND(6)),
-      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions, droitCommercial, droitObligations], [lessonDroitAffaires, lessonIndMinistere, lessonCommercial, lessonObligations], IND(4)),
-      S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
-      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions, droitObligations, droitCommercial], [lessonDroitAffaires, "qanun-0", lessonIndMinistere, lessonObligations, lessonCommercial], IND(2)),
-      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, realFinT3Reseaux, "info-2", indMissions], ["info-2", lessonIndMinistere], IND(4, true)),
-      S("ind-ing-agro", "ing", "الاقتصاد الزراعي وهندسة التنمية الاقتصادية والاجتماعية", "chart", "تحليل المشاريع (VAN، TRI)، السياسات الفلاحية، التنمية البشرية، سلاسل القيمة.", [indAgroEco, finEcoGestion, indMissions], [lessonIndMinistere], IND(1)),
-      S("ind-adm2-metro", "adm2", "علم القياس والجودة والعلوم التحليلية", "factory", "التعيير، الارتيابات، ISO 9001 و17025، أدوات الجودة، التحاليل الكيميائية.", [indMetroQualite, adm2Audit, indMissions], [lessonIndMetro, lessonIndMinistere], IND(2)),
-      S("ind-asst2-meca", "asst2", "ميكانيك السيارات أو مصلح مركبات", "wrench", "المحرك، الفرامل، الكهرباء، التشخيص والصيانة. يشترط التوفر على رخصة السياقة صنف « ب ».", [indMecaAuto, indMissions], [lessonIndMeca, lessonIndMinistere], IND(2, true)),
-      S("ind-tech3-com", "tech3", "التجارة", "chart", "التقنيات التجارية، الهوامش، التسويق، حماية المستهلك.", [tech3Commerce, finEcoGestion, indMissions], [lessonIndMinistere], IND(1, true)),
+      S("ind-ing-cyber", "ing", "الأمن السيبراني والذكاء الاصطناعي", "code", "مبادئ الأمن، التشفير، الهجمات، التعلم الآلي.", [ingCyberIA, ingSI, finReseaux, indMissions, predInd2027], [lessonCyber, lessonIndMinistere], IND(2)),
+      S("ind-ing-indus", "ing", "الهندسة الصناعية واللوجستيك", "cog", "Lean، الجودة، تدبير المخزون، سلاسل الإمداد.", [ingIndusLog, adm2Audit, indMissions, predInd2027], [lessonIndMinistere], IND(9)),
+      S("ind-ing-gc", "ing", "الهندسة المدنية", "cog", "حساب الهياكل، الخرسانة، الهيدروليك.", [ingStructures, genieCivil, "ing-1", indMissions, predInd2027], [lessonGC, "ing-1", lessonIndMinistere], IND(1)),
+      S("ind-adm2-audit", "adm2", "التدقيق ومراقبة التسيير والتدبير المالي", "chart", "المراقبة الداخلية، عتبة المردودية، الانحرافات، التحليل المالي.", [adm2Audit, finComptaGenerale, finFiscalite, indMissions, predInd2027], [lessonAudit, lessonFinCompta, lessonIndMinistere], IND(6)),
+      S("ind-adm2-droit", "adm2", "قانون الأعمال والتجارة الدولية", "scale", "الشركات، العقود، مدونة التجارة، الاقتصاد الدولي.", [droitAffaires, finEcoGestion, indMissions, predInd2027, droitCommercial, droitObligations], [lessonDroitAffaires, lessonIndMinistere, lessonCommercial, lessonObligations], IND(4)),
+      S("ind-adm2-rh", "adm2", "التدبير الاستراتيجي للموارد البشرية", "landmark", "الوظيفة العمومية، التدبير التوقعي، التقييم، التكوين.", [adm2RH, finEcoGestion, indMissions, predInd2027], [lessonIndMinistere], IND(1)),
+      S("ind-adm3-droit", "adm3", "القانون الخاص", "scale", "الالتزامات والعقود، القانون التجاري، الشركات.", [droitAffaires, "qanun-0", indMissions, predInd2027, droitObligations, droitCommercial], [lessonDroitAffaires, "qanun-0", lessonIndMinistere, lessonObligations, lessonCommercial], IND(2)),
+      S("ind-tech3-res", "tech3", "تقنيات الشبكات المعلوماتية", "code", "العنونة IP، OSI وTCP/IP، العتاد، الأمن.", [finReseaux, tsReseaux, realFinT3Reseaux, "info-2", indMissions, predInd2027], ["info-2", lessonIndMinistere], IND(4, true)),
+      S("ind-ing-agro", "ing", "الاقتصاد الزراعي وهندسة التنمية الاقتصادية والاجتماعية", "chart", "تحليل المشاريع (VAN، TRI)، السياسات الفلاحية، التنمية البشرية، سلاسل القيمة.", [indAgroEco, finEcoGestion, indMissions, predInd2027], [lessonIndMinistere], IND(1)),
+      S("ind-adm2-metro", "adm2", "علم القياس والجودة والعلوم التحليلية", "factory", "التعيير، الارتيابات، ISO 9001 و17025، أدوات الجودة، التحاليل الكيميائية.", [indMetroQualite, adm2Audit, indMissions, predInd2027], [lessonIndMetro, lessonIndMinistere], IND(2)),
+      S("ind-asst2-meca", "asst2", "ميكانيك السيارات أو مصلح مركبات", "wrench", "المحرك، الفرامل، الكهرباء، التشخيص والصيانة. يشترط التوفر على رخصة السياقة صنف « ب ».", [indMecaAuto, indMissions, predInd2027], [lessonIndMeca, lessonIndMinistere], IND(2, true)),
+      S("ind-tech3-com", "tech3", "التجارة", "chart", "التقنيات التجارية، الهوامش، التسويق، حماية المستهلك.", [tech3Commerce, finEcoGestion, indMissions, predInd2027], [lessonIndMinistere], IND(1, true)),
     ],
   },
   {
