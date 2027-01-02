@@ -1,4 +1,5 @@
-import { CheckCircle2, Mic } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Mic } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 import { breadcrumb, JsonLd } from "~/components/json-ld";
@@ -27,8 +28,9 @@ export default async function OralPage() {
   const uid = session?.user?.id;
   const premium = uid ? !!(await activeSubscription(uid)) || (await isAdmin(uid)) : false;
   const [rows, goal] = await Promise.all([
-    db.oralQuestion.findMany({ where: { published: true }, orderBy: [{ order: "asc" }], include: { ministry: { select: { id: true, shortName: true, name: true } } } }),
-    uid ? db.user.findUnique({ where: { id: uid }, select: { goalCategory: { select: { ministryId: true } } } }) : null,
+    // Questions tied to specialties, and French ones, are shown on each specialty's own oral page
+    db.oralQuestion.findMany({ where: { published: true, lang: "ar", categories: { none: {} } }, orderBy: [{ order: "asc" }], include: { ministry: { select: { id: true, shortName: true, name: true } } } }),
+    uid ? db.user.findUnique({ where: { id: uid }, select: { goalCategory: { select: { ministryId: true, slug: true, name: true } } } }) : null,
   ]);
   // Sample answers are sent to subscribers only; the others get null (shown as locked)
   const questions: OralQ[] = rows.map((q) => ({
@@ -57,6 +59,11 @@ export default async function OralPage() {
         </div>
       </section>
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-8">
+        {goal?.goalCategory && (
+          <Link href={`/training/oral/${goal.goalCategory.slug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-brand-50 p-4 font-medium text-brand-700 ring-1 ring-brand-600/20 hover:bg-brand-100">
+            <span>الشفوي الخاص بمباراتك: {goal.goalCategory.name}، مع الأسئلة التقنية للتخصص</span><ChevronLeft className="size-4 shrink-0" />
+          </Link>
+        )}
         <OralSimulator questions={questions} ministries={ministries} defaultMinistry={defaultMinistry} premium={premium} />
         <section className="grid gap-4 md:grid-cols-3">
           {GUIDE.map(([title, items]) => (

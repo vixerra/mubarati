@@ -109,6 +109,7 @@ model Category {
   mockAttempts MockAttempt[]
   mockSessions MockSession[] @relation("MockSessionSpecialties")
   writtenTasks WrittenTask[]
+  oralQuestions OralQuestion[] @relation("OralQuestionCategories")
 
   @@index([ministryId])
   @@index([gradeId])
@@ -515,6 +516,10 @@ model OralQuestion {
   question   String
   tips       String    @default("") // how to answer, one point per line
   sample     String    @default("") // example of a good answer
+  lang       String    @default("ar") // "ar" | "fr"
+  // Scope: no ministry and no specialty = every concours; a ministry alone = all its specialties;
+  // specialties = only those (a question can be shared by specialties of several ministries)
+  categories Category[] @relation("OralQuestionCategories")
   order      Int       @default(0)
   published  Boolean   @default(true)
 

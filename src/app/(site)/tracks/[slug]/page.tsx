@@ -157,7 +157,7 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
 
             {/* The plan in 4 steps, with the one thing to do next */}
             <div className="fade-up delay-1 rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
-              <p className="mb-3 px-1 font-bold">خطتك في 4 مراحل</p>
+              <p className="mb-3 px-1 font-bold">خطتك في 5 مراحل</p>
               <ol className="space-y-2">
                 <Step n={1} title="اقرأ الدروس" text={cat.lessons.length ? `${lessonsDone} من ${cat.lessons.length} درس` : "لا دروس بعد لهذا التخصص"} done={step1Done} current={current === 1} href={`/tracks/${slug}?tab=lessons`}>
                   {nextLesson && <ButtonLink href={`/lesson/${nextLesson.id}`} className="w-full bg-ink hover:bg-ink/90">{lessonsDone ? "الدرس التالي" : "ابدأ أول درس"}<ArrowLeft className="size-4" /></ButtonLink>}
@@ -166,7 +166,8 @@ export default async function TrackPage({ params, searchParams }: { params: Prom
                   {next && <ButtonLink href={`/exam/${next.id}`} className="w-full bg-ink hover:bg-ink/90"><span className="truncate">{bestOf(next.id) == null ? "الامتحان التالي" : "أعد المحور الأضعف"}: {next.title}</span><ArrowLeft className="size-4 shrink-0" /></ButtonLink>}
                 </Step>
                 <Step n={3} title="امتحان أبيض كامل" text="نفس مدة المباراة وعدد أسئلتها" current={current === 3} href={`/training/mock/${cat.slug}`} />
-                <Step n={4} title="الكتابي والشفوي" text="مواضيع مصححة وأسئلة الشفوي المتكررة" href="/training/written" extra={<Link href="/training/oral" className="text-sm font-medium text-brand-600 hover:underline">الشفوي</Link>} />
+                <Step n={4} title="الاختبار الكتابي" text="مواضيع إنشائية ودراسات حالة مصححة" href="/training/written" />
+                <Step n={5} title="الشفوي" text="أسئلة اللجنة الخاصة بهذه المباراة، ومحاكاة بالتوقيت" href={`/training/oral/${cat.slug}`} />
               </ol>
               <Link href="/plan" className="mt-3 flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-medium text-muted hover:bg-subtle hover:text-ink"><CalendarRange className="size-4" />خطة مراجعة حسب الأيام المتبقية</Link>
               {passBlock && <div className="mt-3">{passBlock}</div>}

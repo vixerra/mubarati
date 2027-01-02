@@ -89,13 +89,13 @@ export function OralSimulator({ questions, ministries, defaultMinistry, premium 
         <h2 className="text-lg font-bold">محاكاة المقابلة</h2>
         <p className="mt-1 text-sm text-muted">5 أسئلة كما تطرحها اللجنة. لكل سؤال 30 ثانية للتفكير ثم دقيقتان للجواب بصوت مرتفع. يسجل صوتك إن سمحت بالميكروفون، والتسجيل يبقى على جهازك فقط.</p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="block">
+          {ministries.length > 0 && <label className="block">
             <span className="mb-1 block text-sm font-medium">الوزارة</span>
             <Select value={ministry} onChange={(e) => setMinistry(e.target.value)} className="min-w-60">
               <option value="">أسئلة عامة</option>
               {ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </Select>
-          </label>
+          </label>}
           <Button size="lg" onClick={draw} disabled={pool.length < 3}><Play className="size-4" />ابدأ المحاكاة</Button>
         </div>
       </Card>
@@ -109,7 +109,7 @@ export function OralSimulator({ questions, ministries, defaultMinistry, premium 
         <span>السؤال {i + 1} من {set.length}</span>
         <Badge tone="brand">{ORAL_KINDS[q.kind] ?? q.kind}</Badge>
       </div>
-      <p className="mt-4 text-xl leading-9 font-bold">{q.question}</p>
+      <p dir="auto" className="mt-4 text-start text-xl leading-9 font-bold">{q.question}</p>
 
       <div className="mt-6 flex items-center gap-4">
         <span className={cn("grid size-20 place-items-center rounded-full font-mono text-2xl font-bold tabular-nums ring-4", phase === "prep" ? "ring-brand-600/20 text-brand-700" : phase === "answer" ? (urgent ? "ring-bad/30 text-bad" : "ring-ok/30 text-ok") : "ring-line text-muted")}>
@@ -148,9 +148,9 @@ export function OralSimulator({ questions, ministries, defaultMinistry, premium 
 export function Hints({ q, premium }: { q: OralQ; premium: boolean }) {
   return (
     <div className="space-y-3">
-      {q.tips && <div className="rounded-xl bg-subtle p-3 text-sm leading-7"><p className="font-semibold">ما تنتظره اللجنة</p><p className="mt-1 whitespace-pre-line text-muted">{q.tips}</p></div>}
+      {q.tips && <div className="rounded-xl bg-subtle p-3 text-sm leading-7"><p className="font-semibold">ما تنتظره اللجنة</p><p dir="auto" className="mt-1 text-start whitespace-pre-line text-muted">{q.tips}</p></div>}
       {q.sample !== null ? (
-        q.sample && <div className="rounded-xl bg-brand-50 p-3 text-sm leading-7"><p className="font-semibold text-brand-700">مثال لجواب جيد</p><p className="mt-1 whitespace-pre-line">{q.sample}</p></div>
+        q.sample && <div className="rounded-xl bg-brand-50 p-3 text-sm leading-7"><p className="font-semibold text-brand-700">مثال لجواب جيد</p><p dir="auto" className="mt-1 text-start whitespace-pre-line">{q.sample}</p></div>
       ) : (
         !premium && <p className="flex items-center gap-2 text-sm text-muted"><Lock className="size-4" />أمثلة الأجوبة متاحة للمشتركين.</p>
       )}
@@ -179,7 +179,7 @@ export function OralBank({ questions, premium }: { questions: OralQ[]; premium: 
           <li key={q.id}>
             <button type="button" onClick={() => setOpen(open === q.id ? null : q.id)} className="flex w-full items-start gap-3 p-4 text-start hover:bg-subtle" aria-expanded={open === q.id}>
               <span className="flex-1">
-                <span className="font-medium">{q.question}</span>
+                <span dir="auto" className="block text-start font-medium">{q.question}</span>
                 <span className="mt-1 block text-xs text-muted">{ORAL_KINDS[q.kind]}{q.ministry ? ` · ${q.ministry}` : ""}</span>
               </span>
               <ChevronDown className={cn("mt-1 size-4 shrink-0 text-muted transition-transform", open === q.id && "rotate-180")} />

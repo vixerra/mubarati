@@ -96,6 +96,7 @@ export const trainingAdminRouter = createTRPCRouter({
         question: z.string().trim().min(5).max(500),
         tips: z.string().trim().max(3000).default(""),
         sample: z.string().trim().max(4000).default(""),
+        lang: z.enum(["ar", "fr"]).optional(), // left out: unchanged on edit, "ar" on create
         order: z.number().int().default(0),
         published: z.boolean(),
       }),
