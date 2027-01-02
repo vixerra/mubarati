@@ -145,6 +145,9 @@ function Card({ c, verdict }: { c: ConcoursItem; verdict: Verdict | null }) {
         ? { text: ex === null ? "الامتحان قريبا" : ex === 0 ? "الامتحان اليوم" : `الامتحان بعد ${span(ex)}`, cls: "text-brand-700", dot: "bg-brand-600" }
         : { text: "منتهية", cls: "text-muted", dot: "bg-muted" };
   const date = c.status === "open" ? (c.deadline ? `آخر أجل ${fmtDate(c.deadline)}` : "") : c.examDate ? `يوم ${fmtDate(c.examDate)}` : "";
+  // The exam date is also given while applications are open, and the number of posts in every case
+  const exam = c.status === "open" && c.examDate ? `الامتحان ${fmtDate(c.examDate)}` : "";
+  const posts = c.posts > 0 ? `${c.posts} ${c.posts === 1 ? "منصب" : c.posts <= 10 ? "مناصب" : "منصبا"}` : "";
 
   return (
     <li>
@@ -159,6 +162,8 @@ function Card({ c, verdict }: { c: ConcoursItem; verdict: Verdict | null }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span className={cn("inline-flex items-center gap-1.5 font-medium", status.cls)}><span className={cn("size-2 rounded-full", status.dot)} />{status.text}</span>
             {date && <span className="text-muted">· {date}</span>}
+            {exam && <span className="text-muted">· {exam}</span>}
+            {posts && <span className="text-muted">· {posts}</span>}
             {verdict && <VerdictBadge verdict={verdict} />}
           </p>
         </div>
