@@ -25,6 +25,7 @@ import { lessonMAE, lessonSante, maeDiplo, maeDroitIntl, maeEcoIntl, santeBiomed
 import { finIngData, finIngDev, finIngEcoQuant, finIngPolPub, finIngReseaux, finIngSecu, finIngStat, lessonFinIngData, lessonFinIngEcoStat, lessonFinIngSys } from "./exams-fin-ing";
 import { indAgroEco, indMecaAuto, indMetroQualite, indMissions, lessonIndMeca, lessonIndMetro, lessonIndMinistere } from "./exams-industrie-2027";
 import { lessonT4Marketing, lessonT4Synthese, t4Compta, t4GestInfo, t4Marketing, t4Synthese, t4TP } from "./exams-sante-tech4";
+import { igfControleAr, igfFinPub, lessonIgfFinPub, lessonIgfMethode, lessonIgfOral, lessonIgfPresentation, lessonIgfSujets } from "./exams-igf";
 import { realChuCompta, realFinT3Compta, realFinT3Culture, realFinT3Info, realFinT3Reseaux } from "./exams-real-2026";
 import { amazighExam, eduDidactique, eduSciences, eduSysteme, lessonEduDidactique, lessonEduMethode, lessonEduOrg, lessonEduReforme, lessonEduSciences, primArabe, primFrancais, primMaths, primSciences, secAnglais, secArabe, secEPS, secFrancais, secHistGeo, secInfo, secIslamique, secMaths, secPC, secPhilo, secSVT } from "./exams-education";
 import { intAttributions, intBiomedImagerie, intBiomedInstrum, intBiomedMaint, lessonIntBiomed } from "./exams-int-biomed";
@@ -203,6 +204,7 @@ export const GRADES: GradeDef[] = [
   { slug: "ing", name: "مهندس دولة من الدرجة الأولى", shortName: "مهندس دولة", scale: "السلم 11", diploma: "دبلوم مهندس دولة أو ما يعادله", description: "اختبار في التخصص، ثقافة عامة وتنظيم إداري، ثم مقابلة.", icon: "cog" },
   { slug: "adm3", name: "متصرف من الدرجة الثالثة", shortName: "متصرف د3", scale: "السلم 10", diploma: "الإجازة", description: "اقتصاد، تدبير، قانون، ومواضيع عامة.", icon: "landmark" },
   { slug: "adm2", name: "متصرف من الدرجة الثانية", shortName: "متصرف د2", scale: "السلم 11", diploma: "الماستر أو ما يعادله", description: "مستوى الماستر في القانون العام والاقتصاد والتدبير.", icon: "landmark" },
+  { slug: "insp-fin", name: "مفتش المالية", shortName: "مفتش المالية", scale: "السلم 11", diploma: "الماستر أو ما يعادله، مهندس دولة، أو خبير محاسب (30 سنة على الأكثر)", description: "المفتشية العامة للمالية: مقال بالعربية ومقال في المالية العمومية بالفرنسية (5 ساعات)، ثم عرض شفوي.", icon: "shield" },
   { slug: "attache", name: "الملحقون القضائيون", shortName: "ملحق قضائي", scale: "السلم 10", diploma: "الإجازة في العلوم القانونية أو الشريعة على الأقل", description: "ولوج سلك القضاء: اختبار انتقائي QCM، ثم أربعة اختبارات كتابية وثلاثة شفوية، وتكوين بالمعهد العالي للقضاء.", icon: "gavel" },
   { slug: "greffe", name: "هيئة كتابة الضبط", shortName: "كتابة الضبط", scale: "منتدب ومحرر قضائي", diploma: "حسب الدرجة والتخصص", description: "مباريات وزارة العدل: المنتدبون والمحررون القضائيون.", icon: "gavel" },
   { slug: "secae", name: "كاتب الشؤون الخارجية", shortName: "كاتب ش. خارجية", scale: "السلم 10", diploma: "الإجازة، مع إتقان لغتين أجنبيتين", description: "السلك الدبلوماسي والقنصلي: تحرير أو ترجمة، ثم اختبار في التخصص.", icon: "globe" },
@@ -239,6 +241,7 @@ const EDU_SEC = "آخر دورة: 28 نونبر 2026 · اختبار في ماد
 const JUS = (grade: string, posts: number) => `${grade} · مباراة 31 يناير 2027 · ${posts} منصبا · اختبار كتابي (ساعة ونصف، المعامل 5) حول منظومة العدالة ومهام الدرجة أو التخصص · شفوي أو تطبيقي (المعامل 3)`;
 const JUS_CORE = [jusSystemeJustice, jusMahamGreffe];
 const JUS_LESSONS = [lessonMethodeJustice, lessonGreffe, lessonOrg3815, lessonTablighTanfidh, lessonJusticeNumerique];
+const FIN_INSP = "مباراة 31 يناير 2027 · 25 منصبا · اختبار كتابي من جزأين (5 ساعات، المعامل 4): موضوع اقتصادي أو مالي أو اجتماعي بالعربية، وموضوع في المالية العمومية بالفرنسية أو الإنجليزية أو الإسبانية · شفوي: عرض 20 دقيقة حول المؤسسات والسياسات العمومية (المعامل 4)";
 const FIN_T3 = (posts: number) => `مباراة 27 دجنبر 2026 · ${posts} منصبا · اختبار كتابي QCM (ساعتان، المعامل 2) · 12/20 على الأقل للشفوي`;
 
 export const MINISTRIES: MinistryDef[] = [
@@ -251,6 +254,7 @@ export const MINISTRIES: MinistryDef[] = [
     posts: "متصرف، تقني، مهندس دولة",
     filieres: [
       S("fin-adm3-eco", "adm3", "الاقتصاد والتدبير", "chart", "الاقتصاد العام، المحاسبة، التدبير الاستراتيجي.", [ecoGenerale, "tasyir-0", "tasyir-1"], [lessonEco, "tasyir-0", "tasyir-1"]),
+      S("fin-insp", "insp-fin", "المفتشية العامة للمالية", "shield", "منهجية المقال في 5 ساعات، المالية العمومية بالفرنسية، أجهزة الرقابة، الاقتصاد والسياسات العمومية، والتحضير للشفوي.", [igfFinPub, igfControleAr, financesPubliques, "tasyir-2", fiscalite, ecoGenerale], [lessonIgfPresentation, lessonIgfMethode, lessonIgfFinPub, lessonIgfSujets, lessonIgfOral, lessonFinances, lessonFisc, lessonEco, "tasyir-2"], FIN_INSP),
       S("fin-adm3-finpub", "adm3", "المالية العامة والجبايات", "calc", "قانون المالية، الميزانية، النظام الجبائي.", ["tasyir-2", fiscalite], ["tasyir-2", lessonFisc]),
       S("fin-tech3-compta", "tech3", "تدبير المقاولات - المالية - المحاسبة", "calc", "المحاسبة العامة، الجبايات (IS، IR، TVA)، التحليل المالي، الاقتصاد وقانون الأعمال. لحاملي دبلوم تقني متخصص في المحاسبة والمالية أو محاسبة الشركات أو المحاسبة والضرائب أو المحاسبة والتسيير.", [realFinT3Compta, realChuCompta, realFinT3Culture, finComptaGenerale, finFiscalite, finEcoGestion, finCultureEco, "tasyir-0", "tasyir-2"], [lessonFinCompta, "tasyir-0", "tasyir-2"], FIN_T3(320)),
       S("fin-tech3-info", "tech3", "تنمية المعلوميات", "code", "SQL المتقدم، Merise، الخوارزميات، Java، الويب. على نمط مباراة الخزينة العامة 2014.", [realFinT3Info, realFinT3Culture, finDevInfo, tsInfoMerise, finCultureEco, "info-0", "info-1"], ["info-1", "info-0"], FIN_T3(21)),

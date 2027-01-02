@@ -54,6 +54,7 @@ export const EXTRA_CONTENT: Record<string, Pack> = {
   // Comptabilité, gestion, finance
   "fin-tech3-compta": merge(COMPTA, GESTION, SEC),
   "fin-adm3-eco": merge(COMPTA, GESTION, STATS, MEF_GEN, MEF_SPE),
+  "fin-insp": merge(MEF_GEN, MEF_SPE),
   "fin-adm3-finpub": merge({ exams: [gesMathsFin], lessons: [lessonMathsFin] }, MEF_GEN, MEF_SPE),
   "fin-ing-eco": merge(STATS, { exams: [gesMathsFin], lessons: [lessonMathsFin] }, MEF_SPE),
   "fin-ing-data": STATS,
