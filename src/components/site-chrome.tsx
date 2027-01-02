@@ -64,6 +64,8 @@ export function SiteFooter() {
           <Link href="/training" className="hover:text-ink">التدريب في ظروف المباراة</Link>
           <Link href="/pricing" className="hover:text-ink">الأسعار</Link>
           <Link href="/account" className="hover:text-ink">حسابي</Link>
+          <Link href="/about" className="hover:text-ink">من نحن</Link>
+          <Link href="/contact" className="hover:text-ink">اتصل بنا</Link>
         </nav>
       </div>
     </footer>
